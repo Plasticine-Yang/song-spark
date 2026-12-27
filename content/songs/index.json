@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "songs": [
+    {
+      "id": "recipe-fixture",
+      "packPath": "content/songs/recipe-fixture/pack.json",
+      "title": "ふたりのレシピ（测试夹具曲）",
+      "artist": "Song Spark Fixture",
+      "targetLang": "ja",
+      "levelHint": "N5–N4 · 抒情中慢板",
+      "durationSec": 48,
+      "estimatedMinutes": 8,
+      "segmentCount": 4
+    }
+  ]
+}

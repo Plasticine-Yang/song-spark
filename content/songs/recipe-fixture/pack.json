@@ -1,0 +1,843 @@
+{
+  "schemaVersion": 1,
+  "id": "recipe-fixture",
+  "targetLang": "ja",
+  "title": "ふたりのレシピ（测试夹具曲）",
+  "artist": "Song Spark Fixture",
+  "subtitle": "原创 N5–N4 离线联调夹具 · 涵盖全部乐段与语言标注类型",
+  "levelHint": "N5–N4 · 抒情中慢板",
+  "durationSec": 48,
+  "defaultSegmentId": "chorus-1",
+  "media": {
+    "releaseTag": "song-media",
+    "archiveFile": "recipe-fixture.tar.gz",
+    "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "vocalFile": "vocal.m4a",
+    "instFile": "inst.m4a"
+  },
+  "segments": [
+    {
+      "id": "verse-1",
+      "shortLabel": "主歌",
+      "title": "主歌 A · 清晨厨房",
+      "desc": "舒缓铺垫日常场景，熟悉基础动词与助词。",
+      "startSec": 0,
+      "endSec": 12,
+      "lines": [
+        {
+          "id": "v1-l1",
+          "startSec": 0,
+          "endSec": 6,
+          "naturalZh": "晨光里轻轻打开小窗",
+          "literalZh": "在早晨的光中把小窗轻轻地打开",
+          "lyricNotes": [
+            {
+              "tag": "助词用法",
+              "text": "「に」在这里表示动作发生的温柔时间与氛围场景。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "朝",
+              "reading": "あさ",
+              "romaji": "asa",
+              "lemma": "朝",
+              "pos": "名词",
+              "glossZh": "早晨",
+              "startSec": 0.2,
+              "endSec": 1.4
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "光",
+              "reading": "ひかり",
+              "romaji": "hikari",
+              "lemma": "光",
+              "pos": "名词",
+              "glossZh": "光芒"
+            },
+            {
+              "surface": "に",
+              "reading": "に",
+              "romaji": "ni",
+              "lemma": "に",
+              "pos": "助词",
+              "glossZh": "在……里"
+            },
+            {
+              "surface": "窓",
+              "reading": "まど",
+              "romaji": "mado",
+              "lemma": "窓",
+              "pos": "名词",
+              "glossZh": "窗户",
+              "highlight": true
+            },
+            {
+              "surface": "を",
+              "reading": "を",
+              "romaji": "o",
+              "lemma": "を",
+              "pos": "助词",
+              "glossZh": "把（宾格）"
+            },
+            {
+              "surface": "開けて",
+              "reading": "あけて",
+              "romaji": "akete",
+              "lemma": "開ける",
+              "pos": "动词",
+              "glossZh": "打开",
+              "conjugation": "て形"
+            }
+          ]
+        },
+        {
+          "id": "v1-l2",
+          "startSec": 6,
+          "endSec": 12,
+          "naturalZh": "香气缓缓飘满房间",
+          "literalZh": "温暖的香气慢慢地充满房间",
+          "tokens": [
+            {
+              "surface": "いい",
+              "reading": "いい",
+              "romaji": "ii",
+              "lemma": "良い",
+              "pos": "形容词",
+              "glossZh": "好、香"
+            },
+            {
+              "surface": "香り",
+              "reading": "かおり",
+              "romaji": "kaori",
+              "lemma": "香り",
+              "pos": "名词",
+              "glossZh": "香气",
+              "highlight": true
+            },
+            {
+              "surface": "が",
+              "reading": "が",
+              "romaji": "ga",
+              "lemma": "が",
+              "pos": "助词",
+              "glossZh": "（主格）"
+            },
+            {
+              "surface": "部屋",
+              "reading": "へや",
+              "romaji": "heya",
+              "lemma": "部屋",
+              "pos": "名词",
+              "glossZh": "房间"
+            },
+            {
+              "surface": "に",
+              "reading": "に",
+              "romaji": "ni",
+              "lemma": "に",
+              "pos": "助词",
+              "glossZh": "在……中"
+            },
+            {
+              "surface": "広がる",
+              "reading": "ひろがる",
+              "romaji": "hirogaru",
+              "lemma": "広がる",
+              "pos": "动词",
+              "glossZh": "弥漫开来",
+              "conjugation": "辞书形"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "id": "expr-mado-akete",
+          "jp": "窓を開けて",
+          "reading": "まどをあけて",
+          "romaji": "mado o akete",
+          "meaningZh": "打开窗户",
+          "usageNote": "て形可用于礼貌请求或连接下一个动作。",
+          "dailyExampleJp": "暑いから、窓を開けてもいい？",
+          "dailyExampleReading": "あついから、まどをあけてもいい？",
+          "dailyExampleZh": "有点热，可以开一下窗吗？",
+          "ttsFile": "tts/expr-mado-akete.m4a"
+        },
+        {
+          "id": "expr-ii-kaori",
+          "jp": "いい香り",
+          "reading": "いいかおり",
+          "romaji": "ii kaori",
+          "meaningZh": "好香、香气真好闻",
+          "usageNote": "日常称赞料理、咖啡或花香的高频表达。",
+          "dailyExampleJp": "コーヒーのいい香りがするね。",
+          "dailyExampleReading": "こーひーのいいかおりがするね。",
+          "dailyExampleZh": "咖啡好香呀。",
+          "ttsFile": "tts/expr-ii-kaori.m4a"
+        }
+      ],
+      "recallItems": [
+        {
+          "id": "rec-v1-1",
+          "lineId": "v1-l1",
+          "type": "choice",
+          "promptJpWithBlank": "朝の光に＿＿を開けて",
+          "targetSurface": "窓",
+          "targetReading": "まど",
+          "targetMeaningZh": "窗户",
+          "options": [
+            { "label": "窓", "reading": "まど", "isCorrect": true },
+            { "label": "部屋", "reading": "へや", "isCorrect": false },
+            { "label": "香り", "reading": "かおり", "isCorrect": false }
+          ]
+        },
+        {
+          "id": "rec-v1-2",
+          "lineId": "v1-l2",
+          "type": "flip",
+          "promptJpWithBlank": "いい＿＿が部屋に広がる",
+          "targetSurface": "香り",
+          "targetReading": "かおり",
+          "targetMeaningZh": "香气",
+          "options": [
+            { "label": "香り", "reading": "かおり", "isCorrect": true },
+            { "label": "光", "reading": "ひかり", "isCorrect": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chorus-1",
+      "shortLabel": "副歌",
+      "title": "副歌 1 · 一起做份味道",
+      "desc": "推荐首学乐段：旋律记忆点最强，包含 4 个高频日常句型与典型歌词特殊现象。",
+      "recommended": true,
+      "sharedProgressGroup": "chorus",
+      "startSec": 12,
+      "endSec": 26,
+      "lines": [
+        {
+          "id": "c1-l1",
+          "startSec": 12,
+          "endSec": 15.5,
+          "naturalZh": "一起做一道属于我们的料理吧",
+          "literalZh": "把只属于两个人的魔法[料理]一起做出来吧",
+          "lyricNotes": [
+            {
+              "tag": "当て字/义训",
+              "text": "「魔法」在歌词中按意象唱作「レシピ（食谱）」，属于典型当て字/义训。"
+            },
+            {
+              "tag": "动词变形",
+              "text": "「作ろう」是「作る」的意志形，表示“一起……吧”。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "ふたり",
+              "reading": "ふたり",
+              "romaji": "futari",
+              "lemma": "二人",
+              "pos": "名词",
+              "glossZh": "两个人",
+              "startSec": 12.1,
+              "endSec": 13.0
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "魔法",
+              "reading": "レシピ",
+              "romaji": "reshipi",
+              "lemma": "レシピ",
+              "pos": "名词",
+              "glossZh": "食谱（义训唱音）",
+              "highlight": true,
+              "atejiNote": "写作「魔法」，实际唱作外来语「レシピ」（食谱），强化浪漫感。"
+            },
+            {
+              "surface": "作ろう",
+              "reading": "つくろう",
+              "romaji": "tsukurō",
+              "lemma": "作る",
+              "pos": "动词",
+              "glossZh": "一起做吧",
+              "conjugation": "意志形",
+              "highlight": true
+            }
+          ]
+        },
+        {
+          "id": "c1-l2",
+          "startSec": 15.5,
+          "endSec": 19,
+          "naturalZh": "加一点微笑当秘密调味",
+          "literalZh": "把微笑[を]加一点点进去",
+          "lyricNotes": [
+            {
+              "tag": "省略助词",
+              "text": "「笑顔」后省略了宾格助词「を」，在歌词和口语中很常见。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "笑顔",
+              "reading": "えがお",
+              "romaji": "egao",
+              "lemma": "笑顔",
+              "pos": "名词",
+              "glossZh": "笑容",
+              "highlight": true
+            },
+            {
+              "surface": "すこし",
+              "reading": "すこし",
+              "romaji": "sukoshi",
+              "lemma": "少し",
+              "pos": "副词",
+              "glossZh": "一点点"
+            },
+            {
+              "surface": "まぜたら",
+              "reading": "まぜたら",
+              "romaji": "mazetara",
+              "lemma": "混ぜる",
+              "pos": "动词",
+              "glossZh": "拌一拌的话",
+              "conjugation": "たら形"
+            }
+          ]
+        },
+        {
+          "id": "c1-l3",
+          "startSec": 19,
+          "endSec": 22.5,
+          "naturalZh": "今天也一定是温暖的一天",
+          "literalZh": "今天也肯定正在成为温暖的日子",
+          "lyricNotes": [
+            {
+              "tag": "口语缩约",
+              "text": "「なってる」是「なっている」的口语缩约形式，省略了「い」。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "今日",
+              "reading": "きょう",
+              "romaji": "kyō",
+              "lemma": "今日",
+              "pos": "名词",
+              "glossZh": "今天"
+            },
+            {
+              "surface": "も",
+              "reading": "も",
+              "romaji": "mo",
+              "lemma": "も",
+              "pos": "助词",
+              "glossZh": "也"
+            },
+            {
+              "surface": "あったかく",
+              "reading": "あったかく",
+              "romaji": "attakaku",
+              "lemma": "暖かい",
+              "pos": "形容词",
+              "glossZh": "温暖地",
+              "conjugation": "连用形（口语）"
+            },
+            {
+              "surface": "なってる",
+              "reading": "なってる",
+              "romaji": "natteru",
+              "lemma": "なる",
+              "pos": "动词",
+              "glossZh": "变得……",
+              "conjugation": "ている缩约",
+              "highlight": true
+            }
+          ]
+        },
+        {
+          "id": "c1-l4",
+          "startSec": 22.5,
+          "endSec": 26,
+          "naturalZh": "趁热一起慢慢品尝吧",
+          "literalZh": "趁着还热的时候[を]一起品尝吧",
+          "tokens": [
+            {
+              "surface": "あたたかい",
+              "reading": "あたたかい",
+              "romaji": "atatakai",
+              "lemma": "暖かい",
+              "pos": "形容词",
+              "glossZh": "温暖的"
+            },
+            {
+              "surface": "うちに",
+              "reading": "うちに",
+              "romaji": "uchi ni",
+              "lemma": "うちに",
+              "pos": "句型",
+              "glossZh": "趁着……",
+              "highlight": true
+            },
+            {
+              "surface": "食べよう",
+              "reading": "たべよう",
+              "romaji": "tabeyō",
+              "lemma": "食べる",
+              "pos": "动词",
+              "glossZh": "一起吃吧",
+              "conjugation": "意志形"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "id": "expr-tsukurou",
+          "jp": "一緒に作ろう",
+          "reading": "いっしょにつくろう",
+          "romaji": "issho ni tsukurō",
+          "meaningZh": "一起做吧",
+          "usageNote": "动词意志形用于轻松邀约朋友或家人一起动手做某事。",
+          "dailyExampleJp": "今夜、カレーを一緒に作ろう。",
+          "dailyExampleReading": "こんや、かれーをいっしょにつくろう。",
+          "dailyExampleZh": "今晚一起做咖喱吧。",
+          "ttsFile": "tts/expr-tsukurou.m4a"
+        },
+        {
+          "id": "expr-natteru",
+          "jp": "〜なってる",
+          "reading": "なってる",
+          "romaji": "natteru",
+          "meaningZh": "（已经）变成……了",
+          "usageNote": "「なっている」的口语缩约，日常对话几乎总是说「なってる」。",
+          "dailyExampleJp": "もう遅くなってるよ。",
+          "dailyExampleReading": "もうおそくなってるよ。",
+          "dailyExampleZh": "已经很晚了哦。",
+          "ttsFile": "tts/expr-natteru.m4a"
+        },
+        {
+          "id": "expr-uchini",
+          "jp": "〜うちに",
+          "reading": "うちに",
+          "romaji": "uchi ni",
+          "meaningZh": "趁着……",
+          "usageNote": "接在形容词或动词后，表示在某个状态消失前赶快行动。",
+          "dailyExampleJp": "冷めないうちに飲んでね。",
+          "dailyExampleReading": "さめないうちにのんでね。",
+          "dailyExampleZh": "趁还没凉快喝吧。",
+          "ttsFile": "tts/expr-uchini.m4a"
+        }
+      ],
+      "recallItems": [
+        {
+          "id": "rec-c1-1",
+          "lineId": "c1-l1",
+          "type": "choice",
+          "promptJpWithBlank": "ふたりの＿＿を作ろう",
+          "targetSurface": "魔法（レシピ）",
+          "targetReading": "レシピ",
+          "targetMeaningZh": "食谱",
+          "options": [
+            { "label": "レシピ", "reading": "れしぴ", "isCorrect": true },
+            { "label": "笑顔", "reading": "えがお", "isCorrect": false },
+            { "label": "窓", "reading": "まど", "isCorrect": false }
+          ]
+        },
+        {
+          "id": "rec-c1-2",
+          "lineId": "c1-l3",
+          "type": "choice",
+          "promptJpWithBlank": "今日もあったかく＿＿",
+          "targetSurface": "なってる",
+          "targetReading": "なってる",
+          "targetMeaningZh": "变得（温暖）",
+          "options": [
+            { "label": "なってる", "reading": "なってる", "isCorrect": true },
+            { "label": "開けて", "reading": "あけて", "isCorrect": false },
+            { "label": "食べよう", "reading": "たべよう", "isCorrect": false }
+          ]
+        },
+        {
+          "id": "rec-c1-3",
+          "lineId": "c1-l4",
+          "type": "flip",
+          "promptJpWithBlank": "あたたかい＿＿食べよう",
+          "targetSurface": "うちに",
+          "targetReading": "うちに",
+          "targetMeaningZh": "趁着……",
+          "options": [
+            { "label": "うちに", "reading": "うちに", "isCorrect": true },
+            { "label": "すこし", "reading": "すこし", "isCorrect": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "shortLabel": "桥段",
+      "title": "桥段 · 放慢脚步",
+      "desc": "情绪转折短段，练习两个柔和的副词与承诺表达。",
+      "startSec": 26,
+      "endSec": 36,
+      "lines": [
+        {
+          "id": "b-l1",
+          "startSec": 26,
+          "endSec": 31,
+          "naturalZh": "就算偶尔有些慌忙也没关系",
+          "literalZh": "就算有时候匆匆忙忙的也没问题",
+          "tokens": [
+            {
+              "surface": "急がなくて",
+              "reading": "いそがなくて",
+              "romaji": "isoganakute",
+              "lemma": "急ぐ",
+              "pos": "动词",
+              "glossZh": "不用着急",
+              "conjugation": "否定て形",
+              "highlight": true
+            },
+            {
+              "surface": "も",
+              "reading": "も",
+              "romaji": "mo",
+              "lemma": "も",
+              "pos": "助词",
+              "glossZh": "也"
+            },
+            {
+              "surface": "大丈夫",
+              "reading": "だいじょうぶ",
+              "romaji": "daijōbu",
+              "lemma": "大丈夫",
+              "pos": "形容动词",
+              "glossZh": "没关系"
+            }
+          ]
+        },
+        {
+          "id": "b-l2",
+          "startSec": 31,
+          "endSec": 36,
+          "naturalZh": "慢慢来，一定刚刚好",
+          "literalZh": "慢慢地，肯定会刚刚好",
+          "tokens": [
+            {
+              "surface": "ゆっくり",
+              "reading": "ゆっくり",
+              "romaji": "yukkuri",
+              "lemma": "ゆっくり",
+              "pos": "副词",
+              "glossZh": "慢慢地",
+              "highlight": true
+            },
+            {
+              "surface": "ちょうど",
+              "reading": "ちょうど",
+              "romaji": "chōdo",
+              "lemma": "丁度",
+              "pos": "副词",
+              "glossZh": "正好"
+            },
+            {
+              "surface": "よくなる",
+              "reading": "よくなる",
+              "romaji": "yoku naru",
+              "lemma": "良くなる",
+              "pos": "动词",
+              "glossZh": "变好"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "id": "expr-daijoubu",
+          "jp": "急がなくても大丈夫",
+          "reading": "いそがなくてもだいじょうぶ",
+          "romaji": "isoganakute mo daijōbu",
+          "meaningZh": "不用着急也没关系",
+          "usageNote": "安抚别人放慢节奏时非常自然的句型。",
+          "dailyExampleJp": "明日の朝で急がなくても大丈夫です。",
+          "dailyExampleReading": "あしたのあさでいそがなくてもだいじょうぶです。",
+          "dailyExampleZh": "明早再交就好，不用着急。",
+          "ttsFile": "tts/expr-daijoubu.m4a"
+        },
+        {
+          "id": "expr-yukkuri",
+          "jp": "ゆっくり",
+          "reading": "ゆっくり",
+          "romaji": "yukkuri",
+          "meaningZh": "慢慢地、好好休息",
+          "usageNote": "可修饰走路、说话、吃饭或休息。",
+          "dailyExampleJp": "週末はゆっくり休んでね。",
+          "dailyExampleReading": "しゅうまつはゆっくりやすんでね。",
+          "dailyExampleZh": "周末好好放松一下吧。",
+          "ttsFile": "tts/expr-yukkuri.m4a"
+        }
+      ],
+      "recallItems": [
+        {
+          "id": "rec-b-1",
+          "lineId": "b-l1",
+          "type": "choice",
+          "promptJpWithBlank": "急がなくても＿＿",
+          "targetSurface": "大丈夫",
+          "targetReading": "だいじょうぶ",
+          "targetMeaningZh": "没关系",
+          "options": [
+            { "label": "大丈夫", "reading": "だいじょうぶ", "isCorrect": true },
+            { "label": "ゆっくり", "reading": "ゆっくり", "isCorrect": false }
+          ]
+        },
+        {
+          "id": "rec-b-2",
+          "lineId": "b-l2",
+          "type": "flip",
+          "promptJpWithBlank": "＿＿ちょうどよくなる",
+          "targetSurface": "ゆっくり",
+          "targetReading": "ゆっくり",
+          "targetMeaningZh": "慢慢地",
+          "options": [
+            { "label": "ゆっくり", "reading": "ゆっくり", "isCorrect": true },
+            { "label": "すこし", "reading": "すこし", "isCorrect": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chorus-2",
+      "shortLabel": "副歌",
+      "title": "副歌 2（重复）",
+      "desc": "与副歌 1 共享学习进度，适合直接进入跟唱验收巩固记忆。",
+      "sharedProgressGroup": "chorus",
+      "startSec": 36,
+      "endSec": 48,
+      "lines": [
+        {
+          "id": "c2-l1",
+          "startSec": 36,
+          "endSec": 39,
+          "naturalZh": "一起做一道属于我们的料理吧",
+          "literalZh": "把只属于两个人的魔法[料理]一起做出来吧",
+          "tokens": [
+            {
+              "surface": "ふたり",
+              "reading": "ふたり",
+              "romaji": "futari",
+              "lemma": "二人",
+              "pos": "名词",
+              "glossZh": "两个人"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "魔法",
+              "reading": "レシピ",
+              "romaji": "reshipi",
+              "lemma": "レシピ",
+              "pos": "名词",
+              "glossZh": "食谱",
+              "atejiNote": "写作「魔法」，实际唱作「レシピ」。"
+            },
+            {
+              "surface": "作ろう",
+              "reading": "つくろう",
+              "romaji": "tsukurō",
+              "lemma": "作る",
+              "pos": "动词",
+              "glossZh": "一起做吧",
+              "conjugation": "意志形"
+            }
+          ]
+        },
+        {
+          "id": "c2-l2",
+          "startSec": 39,
+          "endSec": 42,
+          "naturalZh": "加一点微笑当秘密调味",
+          "literalZh": "把微笑[を]加一点点进去",
+          "tokens": [
+            {
+              "surface": "笑顔",
+              "reading": "えがお",
+              "romaji": "egao",
+              "lemma": "笑顔",
+              "pos": "名词",
+              "glossZh": "笑容"
+            },
+            {
+              "surface": "すこし",
+              "reading": "すこし",
+              "romaji": "sukoshi",
+              "lemma": "少し",
+              "pos": "副词",
+              "glossZh": "一点点"
+            },
+            {
+              "surface": "まぜたら",
+              "reading": "まぜたら",
+              "romaji": "mazetara",
+              "lemma": "混ぜる",
+              "pos": "动词",
+              "glossZh": "拌一拌的话"
+            }
+          ]
+        },
+        {
+          "id": "c2-l3",
+          "startSec": 42,
+          "endSec": 45,
+          "naturalZh": "今天也一定是温暖的一天",
+          "literalZh": "今天也肯定正在成为温暖的日子",
+          "tokens": [
+            {
+              "surface": "今日",
+              "reading": "きょう",
+              "romaji": "kyō",
+              "lemma": "今日",
+              "pos": "名词",
+              "glossZh": "今天"
+            },
+            {
+              "surface": "も",
+              "reading": "も",
+              "romaji": "mo",
+              "lemma": "も",
+              "pos": "助词",
+              "glossZh": "也"
+            },
+            {
+              "surface": "あったかく",
+              "reading": "あったかく",
+              "romaji": "attakaku",
+              "lemma": "暖かい",
+              "pos": "形容词",
+              "glossZh": "温暖地"
+            },
+            {
+              "surface": "なってる",
+              "reading": "なってる",
+              "romaji": "natteru",
+              "lemma": "なる",
+              "pos": "动词",
+              "glossZh": "变得……"
+            }
+          ]
+        },
+        {
+          "id": "c2-l4",
+          "startSec": 45,
+          "endSec": 48,
+          "naturalZh": "趁热一起慢慢品尝吧",
+          "literalZh": "趁着还热的时候[を]一起品尝吧",
+          "tokens": [
+            {
+              "surface": "あたたかい",
+              "reading": "あたたかい",
+              "romaji": "atatakai",
+              "lemma": "暖かい",
+              "pos": "形容词",
+              "glossZh": "温暖的"
+            },
+            {
+              "surface": "うちに",
+              "reading": "うちに",
+              "romaji": "uchi ni",
+              "lemma": "うちに",
+              "pos": "句型",
+              "glossZh": "趁着……"
+            },
+            {
+              "surface": "食べよう",
+              "reading": "たべよう",
+              "romaji": "tabeyō",
+              "lemma": "食べる",
+              "pos": "动词",
+              "glossZh": "一起吃吧"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "id": "expr-egao",
+          "jp": "笑顔",
+          "reading": "えがお",
+          "romaji": "egao",
+          "meaningZh": "笑容",
+          "usageNote": "常见温暖词汇，可搭配「笑顔になる（露出笑容）」。",
+          "dailyExampleJp": "その笑顔に元気をもらった。",
+          "dailyExampleReading": "そのえがおにげんきをもらった。",
+          "dailyExampleZh": "你的笑容给了我很多能量。",
+          "ttsFile": "tts/expr-egao.m4a"
+        },
+        {
+          "id": "expr-tabeyou",
+          "jp": "一緒に食べよう",
+          "reading": "いっしょにたべよう",
+          "romaji": "issho ni tabeyō",
+          "meaningZh": "一起吃吧",
+          "usageNote": "亲近场合邀约用餐的标准说法。",
+          "dailyExampleJp": "お昼はパスタを一緒に食べよう。",
+          "dailyExampleReading": "おひるはぱすたをいっしょにたべよう。",
+          "dailyExampleZh": "午饭一起吃意面吧。",
+          "ttsFile": "tts/expr-tabeyou.m4a"
+        }
+      ],
+      "recallItems": [
+        {
+          "id": "rec-c2-1",
+          "lineId": "c2-l2",
+          "type": "choice",
+          "promptJpWithBlank": "＿＿すこしまぜたら",
+          "targetSurface": "笑顔",
+          "targetReading": "えがお",
+          "targetMeaningZh": "笑容",
+          "options": [
+            { "label": "笑顔", "reading": "えがお", "isCorrect": true },
+            { "label": "光", "reading": "ひかり", "isCorrect": false }
+          ]
+        },
+        {
+          "id": "rec-c2-2",
+          "lineId": "c2-l4",
+          "type": "flip",
+          "promptJpWithBlank": "あたたかいうちに＿＿",
+          "targetSurface": "食べよう",
+          "targetReading": "たべよう",
+          "targetMeaningZh": "一起吃吧",
+          "options": [
+            { "label": "食べよう", "reading": "たべよう", "isCorrect": true },
+            { "label": "作ろう", "reading": "つくろう", "isCorrect": false }
+          ]
+        }
+      ]
+    }
+  ]
+}
