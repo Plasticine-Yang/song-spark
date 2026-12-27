@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Song Spark · UI 原型（山下達郎 RECIPE）</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      import { RECIPE_SONG_PACK } from './data/recipe-song-pack.js';
+      import { state, subscribe } from './state.js';
+      import { bindAppEvents } from './ui-helpers.js';
+      import { mountPrototypeSwitcher } from './switcher.js';
+      import { renderVariantA } from './variants/variantA.js';
+      import { renderVariantB } from './variants/variantB.js';
+      import { renderVariantC } from './variants/variantC.js';
+
+      const root = document.getElementById('app');
+      bindAppEvents(root, RECIPE_SONG_PACK);
+
+      const switcher = mountPrototypeSwitcher(() => render());
+
+      let lastSig = '';
+      function render() {
+        const html =
+          state.variant === 'B'
+            ? renderVariantB(state)
+            : state.variant === 'C'
+              ? renderVariantC(state)
+              : renderVariantA(state);
+
+        // Preserve scrub/offset focus while audio ticks smoothly
+        const active = document.activeElement;
+        if (active && active.matches?.('input[type="range"]')) {
+          const pct = state.duration > 0 ? Math.min(100, (state.currentTime / state.duration) * 100) : 0;
+          const scrub = root.querySelector('[data-scrub]');
+          if (scrub) scrub.style.setProperty('--pct', `${pct}%`);
+          switcher.render();
+          return;
+        }
+
+        if (html !== lastSig) {
+          root.innerHTML = html;
+          lastSig = html;
+        }
+        switcher.render();
+      }
+
+      subscribe(render);
+      render();
+    </script>
+  </body>
+</html>
