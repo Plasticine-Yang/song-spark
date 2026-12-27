@@ -6,10 +6,15 @@
 
 **Blocked by:** 01: 初始化工程骨架、学习包契约校验与曲库首页到单曲壳层通路
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] 实现学习包批量校验脚本：遍历曲库索引与所有 `pack.json`，当存在非法 `schemaVersion`、时间轴倒挂/越界、缺失必要字段或媒体/TTS 引用不完整时返回非零退出码阻断构建
-- [ ] 实现媒体同步脚本：支持从 GitHub Release 下载 `<song-id>.tar.gz`、校验 `sha256` 并解压 `vocal.m4a`/`inst.m4a`/`tts/*.m4a` 至同源静态目录，且支持本地离线缓存命中跳过重复下载与本地开发测试夹具模式
-- [ ] 缺失媒体包或 `sha256` 不匹配时构建立即报错中止，绝不静默跳过产出坏曲目
-- [ ] 编写 `.github/workflows/pages.yml`，串联「同步校验媒体 → 校验学习包 → 运行单元测试 → 构建静态产物 → 部署 GitHub Pages」
-- [ ] 单元测试覆盖归档 `sha256` 校验成功/篡改失败、解压文件缺失检测与非法学习包阻断逻辑
+- [x] 实现学习包批量校验脚本：遍历曲库索引与所有 `pack.json`，当存在非法 `schemaVersion`、时间轴倒挂/越界、缺失必要字段或媒体/TTS 引用不完整时返回非零退出码阻断构建
+- [x] 实现媒体同步脚本：支持从 GitHub Release 下载 `<song-id>.tar.gz`、校验 `sha256` 并解压 `vocal.m4a`/`inst.m4a`/`tts/*.m4a` 至同源静态目录，且支持本地离线缓存命中跳过重复下载与本地开发测试夹具模式
+- [x] 缺失媒体包或 `sha256` 不匹配时构建立即报错中止，绝不静默跳过产出坏曲目
+- [x] 编写 `.github/workflows/pages.yml`，串联「同步校验媒体 → 校验学习包 → 运行单元测试 → 构建静态产物 → 部署 GitHub Pages」
+- [x] 单元测试覆盖归档 `sha256` 校验成功/篡改失败、解压文件缺失检测与非法学习包阻断逻辑
+
+## Comments
+
+- Merged into `feat/song-spark-mvp` at `3d59dea81523ddfe5fe29ead41b1e4bee90f49a4` (impl commit `a4ec30a`).
+- Verified with `node scripts/sync-song-media.mjs --fixture`, `node scripts/validate-song-packs.mjs --check-media`, `pnpm test` (incl. 15 tests in `scripts/__tests__/mediaSyncAndValidation.test.ts`), and `pnpm build`. No `public/media/` or `.cache/` files tracked.
