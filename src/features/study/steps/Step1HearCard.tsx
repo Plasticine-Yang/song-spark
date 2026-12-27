@@ -1,3 +1,5 @@
+import { getAudioEngine } from '../../../audio/engineInstance';
+import { useActiveLineId } from '../../../audio/useActiveLineId';
 import {
   getReadingAidVisibility,
   getSegmentProgressKey,
@@ -15,7 +17,10 @@ export interface Step1HearCardProps {
 }
 
 export function Step1HearCard({ pack, segment, onPlayLine }: Step1HearCardProps) {
+  const engine = getAudioEngine();
+  const syncedLineId = useActiveLineId(segment.lines, engine);
   const activeLineId = useAppStore((s) => s.activeLineId);
+  const highlightedLineId = syncedLineId ?? activeLineId;
   const readingAid = useAppStore((s) => s.readingAid);
   const translationMode = useAppStore((s) => s.translationMode);
   const peekedLineIds = useAppStore((s) => s.peekedLineIds);
@@ -34,6 +39,12 @@ export function Step1HearCard({ pack, segment, onPlayLine }: Step1HearCardProps)
 
   const handlePlayLine = (line: LyricLineV1) => {
     setActiveLineId(line.id);
+    const status = engine.getSnapshot().status;
+    if (status === 'ready' || status === 'degraded') {
+      void engine.play(line.startSec);
+    } else {
+      engine.seek(line.startSec);
+    }
     onPlayLine?.(line);
   };
 
@@ -96,7 +107,7 @@ export function Step1HearCard({ pack, segment, onPlayLine }: Step1HearCardProps)
 
       <ol className="mt-5 space-y-3">
         {segment.lines.map((line, index) => {
-          const isActive = activeLineId === line.id;
+          const isActive = highlightedLineId === line.id;
           const isPeeked = peekedLineIds.includes(line.id);
           const visibility = getReadingAidVisibility(readingAid, isPeeked);
           const translation = getTranslationDisplay(line, translationMode, isPeeked);
@@ -105,6 +116,7 @@ export function Step1HearCard({ pack, segment, onPlayLine }: Step1HearCardProps)
             <li
               key={line.id}
               data-testid={`hear-line-${line.id}`}
+              data-active={isActive ? 'true' : 'false'}
               className={`rounded-xl border p-4 transition ${
                 isActive
                   ? 'border-amber-300 bg-amber-50/60 ring-1 ring-amber-200/80'

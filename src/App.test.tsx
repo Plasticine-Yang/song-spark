@@ -55,7 +55,7 @@ describe('App catalog to study shell flow', () => {
     expect(screen.getByText('Song Spark Fixture')).toBeInTheDocument();
     expect(screen.getByText(/N5–N4 · 抒情中慢板/)).toBeInTheDocument();
     expect(screen.getByText(/8 分钟/)).toBeInTheDocument();
-    expect(screen.getByText(/0\/4 段已通关/)).toBeInTheDocument();
+    expect(screen.getByText('共 4 乐段')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /开始学习.*ふたりのレシピ/ }));
 

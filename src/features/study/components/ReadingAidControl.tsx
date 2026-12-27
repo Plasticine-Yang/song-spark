@@ -1,3 +1,4 @@
+import { READING_AID_LABELS } from '../../../domain/segments';
 import type { ReadingAidLevel, TranslationMode } from '../../../domain/types';
 
 export interface ReadingAidControlProps {
@@ -10,9 +11,9 @@ export interface ReadingAidControlProps {
 }
 
 const READING_AID_OPTIONS: Array<{ value: ReadingAidLevel; label: string; hint: string }> = [
-  { value: 'starter', label: '起步档', hint: '假名 + 罗马音' },
-  { value: 'intermediate', label: '进阶档', hint: '仅假名' },
-  { value: 'native', label: '原生档', hint: '零注音' },
+  { value: 'starter', label: READING_AID_LABELS.starter, hint: '假名 + 罗马音' },
+  { value: 'intermediate', label: READING_AID_LABELS.intermediate, hint: '仅假名' },
+  { value: 'native', label: READING_AID_LABELS.native, hint: '零注音' },
 ];
 
 const TRANSLATION_OPTIONS: Array<{ value: TranslationMode; label: string }> = [

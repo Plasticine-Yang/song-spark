@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import recipeFixture from '../../../../content/songs/recipe-fixture/pack.json';
+import * as engineInstance from '../../../audio/engineInstance';
+import type { DualStemAudioEngine, EngineSnapshot } from '../../../audio/DualStemAudioEngine';
+import type { LoopConfig } from '../../../audio/loopMath';
 import type { SongPackV1 } from '../../../domain/types';
 import {
   getReadingAidVisibility,
@@ -188,6 +191,7 @@ describe('StudyWorkbench Variant C navigation, stages, FreeLyricsView, and share
     expect(useAppStore.getState().activeLineId).toBe('c1-l1');
 
     const rail = screen.getByTestId('segment-rail');
+    expect(rail).toHaveAttribute('aria-label', '乐段导航');
     const segmentButtons = within(rail).getAllByTestId(/^segment-nav-/);
     expect(segmentButtons.map((el) => el.getAttribute('data-testid'))).toEqual([
       'segment-nav-chorus-1',
@@ -253,9 +257,134 @@ describe('StudyWorkbench Variant C navigation, stages, FreeLyricsView, and share
     expect(screen.queryByTestId('token-detail-popover')).not.toBeInTheDocument();
 
     // Return to guided flow
-    await user.click(within(freeView).getByRole('button', { name: /返回闯关引导/ }));
+    await user.click(within(freeView).getByRole('button', { name: /返回微课引导/ }));
     expect(useAppStore.getState().viewMode).toBe('guided');
     expect(screen.getByTestId('step1-hear-card')).toBeInTheDocument();
+  });
+
+  it('wires Step1HearCard and FreeLyricsView inside StudyWorkbench directly to audioEngine playback, loop state, and live useActiveLineId', async () => {
+    const user = userEvent.setup();
+    let currentTime = 0;
+    let snapshot: EngineSnapshot = {
+      status: 'ready',
+      songId: fixturePack.id,
+      durationSec: fixturePack.durationSec,
+      isPlaying: true,
+      listeningMode: 'full',
+      playbackRate: 1.0,
+      loop: { mode: 'sequence' },
+      degradedReason: null,
+      errorMessage: null,
+    };
+    const stateListeners = new Set<(s: EngineSnapshot) => void>();
+    const timeListeners = new Set<(t: number) => void>();
+    const emitState = () => {
+      for (const cb of stateListeners) {
+        cb({ ...snapshot, loop: { ...snapshot.loop } });
+      }
+    };
+    const emitTime = (t: number) => {
+      currentTime = t;
+      for (const cb of timeListeners) {
+        cb(t);
+      }
+    };
+
+    const fakeEngine = {
+      getSnapshot: () => ({ ...snapshot, loop: { ...snapshot.loop } }),
+      getCurrentTime: () => currentTime,
+      subscribeState: (cb: (s: EngineSnapshot) => void) => {
+        stateListeners.add(cb);
+        return () => stateListeners.delete(cb);
+      },
+      subscribeTime: (cb: (t: number) => void) => {
+        timeListeners.add(cb);
+        return () => timeListeners.delete(cb);
+      },
+      play: vi.fn(async (offsetSec?: number) => {
+        if (typeof offsetSec === 'number') {
+          emitTime(offsetSec);
+        }
+      }),
+      seek: vi.fn((t: number) => emitTime(t)),
+      setLoop: vi.fn((loop: LoopConfig) => {
+        snapshot = { ...snapshot, loop: { ...loop } };
+        emitState();
+      }),
+    };
+
+    const spy = vi
+      .spyOn(engineInstance, 'getAudioEngine')
+      .mockReturnValue(fakeEngine as unknown as DualStemAudioEngine);
+
+    try {
+      render(<StudyWorkbench pack={fixturePack} />);
+
+      // Step 1: clicking play line calls audioEngine.play with line.startSec
+      const line2 = chorus1.lines[1];
+      const line3 = chorus1.lines[2];
+      const hearLine2 = screen.getByTestId(`hear-line-${line2.id}`);
+      await user.click(within(hearLine2).getByRole('button', { name: /播放本句/ }));
+      expect(fakeEngine.play).toHaveBeenCalledWith(line2.startSec);
+      expect(useAppStore.getState().activeLineId).toBe(line2.id);
+
+      // Step 1: live playing-line highlight follows useActiveLineId
+      act(() => {
+        emitTime(line3.startSec + 0.2);
+      });
+      expect(screen.getByTestId(`hear-line-${line3.id}`)).toHaveAttribute('data-active', 'true');
+      expect(screen.getByTestId(`hear-line-${line2.id}`)).toHaveAttribute('data-active', 'false');
+
+      // Switch to FreeLyricsView
+      await user.click(screen.getByRole('button', { name: /整曲自由歌词台/ }));
+      const verse1 = fixturePack.segments.find((s) => s.id === 'verse-1')!;
+      const v1Line1 = verse1.lines[0];
+      const freeV1Line1 = screen.getByTestId(`free-line-${v1Line1.id}`);
+
+      // Clicking play line in FreeLyricsView invokes audioEngine.play and updates store
+      fakeEngine.play.mockClear();
+      await user.click(within(freeV1Line1).getByRole('button', { name: '播放本句' }));
+      expect(fakeEngine.play).toHaveBeenCalledWith(v1Line1.startSec);
+      expect(useAppStore.getState().activeSegmentId).toBe(verse1.id);
+      expect(useAppStore.getState().activeLineId).toBe(v1Line1.id);
+
+      // Live playing-line highlight in FreeLyricsView follows useActiveLineId
+      act(() => {
+        emitTime(line2.startSec + 0.1);
+      });
+      expect(screen.getByTestId(`free-line-${line2.id}`)).toHaveAttribute('data-active', 'true');
+      expect(screen.getByTestId(`free-line-${v1Line1.id}`)).toHaveAttribute('data-active', 'false');
+
+      // Toggling line loop updates audioEngine loop config and reflects engine state
+      const loopBtn = within(freeV1Line1).getByRole('button', { name: '单句循环' });
+      await user.click(loopBtn);
+      expect(fakeEngine.setLoop).toHaveBeenLastCalledWith({
+        mode: 'line',
+        startSec: v1Line1.startSec,
+        endSec: v1Line1.endSec,
+      });
+      expect(within(freeV1Line1).getByRole('button', { name: '循环中' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+
+      // External engine loop change immediately updates FreeLyricsView (no drifting local state)
+      act(() => {
+        fakeEngine.setLoop({ mode: 'sequence' });
+      });
+      expect(within(freeV1Line1).getByRole('button', { name: '单句循环' })).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      );
+
+      // Re-enable and click again to toggle off back to sequence
+      await user.click(within(freeV1Line1).getByRole('button', { name: '单句循环' }));
+      expect(within(freeV1Line1).getByRole('button', { name: '循环中' })).toBeInTheDocument();
+      await user.click(within(freeV1Line1).getByRole('button', { name: '循环中' }));
+      expect(fakeEngine.setLoop).toHaveBeenLastCalledWith({ mode: 'sequence' });
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('shows completion badge on both chorus-1 and chorus-2 via sharedProgressGroup', () => {

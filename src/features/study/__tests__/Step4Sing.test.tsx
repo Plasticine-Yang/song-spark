@@ -105,16 +105,24 @@ describe('Step4SingCard', () => {
     const checkboxes = within(checklist).getAllByRole('checkbox');
     expect(checkboxes).toHaveLength(3);
 
+    const confirmBtn = screen.getByRole('button', { name: /确认本段通关/ });
+    expect(confirmBtn).toBeDisabled();
+    expect(screen.getByText('请先勾选全部 3 项自检清单')).toBeInTheDocument();
+
     await user.click(checkboxes[0]);
     expect(useAppStore.getState().progress[fixturePack.id]?.segments.chorus?.checklist).toEqual([
       true,
       false,
       false,
     ]);
+    expect(confirmBtn).toBeDisabled();
 
     await user.click(checkboxes[1]);
+    expect(confirmBtn).toBeDisabled();
     await user.click(checkboxes[2]);
-    await user.click(screen.getByRole('button', { name: /确认本段通关/ }));
+    expect(confirmBtn).toBeEnabled();
+    expect(screen.queryByText('请先勾选全部 3 项自检清单')).not.toBeInTheDocument();
+    await user.click(confirmBtn);
 
     expect(useAppStore.getState().progress[fixturePack.id]?.segments.chorus?.highestBadge).toBe(
       '去罗马音 · 微导唱通关',
@@ -167,6 +175,10 @@ describe('Step4SingCard', () => {
     expect(screen.queryByTestId('song-graduated-banner')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /1\.0x 纯伴奏 · 零注音/ }));
+    const checkboxes = within(screen.getByTestId('step4-checklist')).getAllByRole('checkbox');
+    for (const checkbox of checkboxes) {
+      await user.click(checkbox);
+    }
     await user.click(screen.getByRole('button', { name: /确认本段通关/ }));
 
     // chorus-1 and chorus-2 share 'chorus', so completing chorus completes 3/3 unique groups

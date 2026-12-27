@@ -78,6 +78,10 @@ function createFakeEngine() {
       snapshot = { ...snapshot, status: 'degraded', degradedReason: reason };
       emitState();
     },
+    setError: (errorMessage: string) => {
+      snapshot = { ...snapshot, status: 'error', errorMessage };
+      emitState();
+    },
   };
 
   return engine;
@@ -150,6 +154,28 @@ describe('GlobalPlayerBar', () => {
     });
 
     expect(screen.getByRole('status')).toHaveTextContent(/AudioWorklet/);
+  });
+
+  it('guards synthetic demo loader button behind import.meta.env.DEV in error banner', () => {
+    const fake = createFakeEngine();
+    const { rerender } = render(
+      <GlobalPlayerBar pack={pack} engine={fake as unknown as DualStemAudioEngine} />,
+    );
+
+    act(() => {
+      fake.setError('未能加载双轨音频');
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent('未能加载双轨音频');
+    expect(screen.getByRole('button', { name: '加载演示音轨' })).toBeInTheDocument();
+
+    vi.stubEnv('DEV', false);
+    try {
+      rerender(<GlobalPlayerBar pack={pack} engine={fake as unknown as DualStemAudioEngine} />);
+      expect(screen.getByRole('alert')).toHaveTextContent('未能加载双轨音频');
+      expect(screen.queryByRole('button', { name: '加载演示音轨' })).not.toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('unloads song audio on unmount', () => {

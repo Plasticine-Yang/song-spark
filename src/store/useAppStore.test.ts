@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { resolveAppAssetUrl, resolveSongMediaUrl } from '../domain/assets';
+import { countCompletedUniqueSegments } from '../domain/graduation';
+import { getSegmentProgressKey } from '../domain/segments';
 import {
-  countCompletedSegments,
-  getSegmentProgressKey,
   parseHashRoute,
   routeToHash,
   useAppStore,
@@ -69,8 +69,11 @@ describe('assets & store helpers', () => {
     ]);
     store.completeSegment('recipe-fixture', 'chorus', '去罗马音 · 纯伴奏通关');
     expect(
-      countCompletedSegments('recipe-fixture', pack, pack.segments.length, useAppStore.getState().progress),
-    ).toEqual({ completed: 2, total: 4 });
+      useAppStore.getState().progress['recipe-fixture'].segments.chorus.checklist,
+    ).toEqual([true, false, false]);
+    expect(
+      countCompletedUniqueSegments(pack, useAppStore.getState().progress['recipe-fixture']),
+    ).toEqual({ completed: 1, total: 3 });
 
     store.toggleSavedExpression({ songId: 'recipe-fixture', segmentId: 'chorus-1', exprId: 'expr-tsukurou' });
     store.toggleSavedLine({ songId: 'recipe-fixture', segmentId: 'chorus-1', lineId: 'c1-l1' });

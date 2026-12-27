@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { LoopConfig } from '../loopMath';
 import {
   RECORDING_MIME_CANDIDATES,
   SelfCheckRecorder,
@@ -54,8 +55,9 @@ function createFakeAudioContext() {
   return { ctx: ctx as unknown as AudioContext, raw: ctx, createdSources };
 }
 
-function createFakeEngine(ctx: AudioContext | null) {
+function createFakeEngine(ctx: AudioContext | null, initialLoop: LoopConfig = { mode: 'sequence' }) {
   let registeredStop: (() => void) | null = null;
+  let currentLoop: LoopConfig = { ...initialLoop };
   const engine: AudioEngineLike = {
     getAudioContext: vi.fn(() => ctx),
     registerExclusiveAudio: vi.fn((_channelId: string, onStop: () => void) => {
@@ -75,10 +77,20 @@ function createFakeEngine(ctx: AudioContext | null) {
       engine.claimAudioFocus('main');
     }),
     pause: vi.fn(),
-    setLoop: vi.fn(),
-    getSnapshot: vi.fn(() => ({ status: 'ready' as const, isPlaying: false })),
+    setLoop: vi.fn((loop: LoopConfig) => {
+      currentLoop = { ...loop };
+    }),
+    getSnapshot: vi.fn(() => ({
+      status: 'ready' as const,
+      isPlaying: false,
+      loop: { ...currentLoop },
+    })),
   };
-  return { engine, triggerExternalStop: () => registeredStop?.() };
+  return {
+    engine,
+    getLoop: () => ({ ...currentLoop }),
+    triggerExternalStop: () => registeredStop?.(),
+  };
 }
 
 class FakeMediaRecorder {
@@ -302,6 +314,61 @@ describe('SelfCheckRecorder', () => {
     triggerExternalStop();
     expect(createdSources[0].stop).toHaveBeenCalledTimes(1);
     expect(recorder.getSnapshot().status).toBe('ready');
+    recorder.dispose();
+  });
+
+  it('saves and restores previous audioEngine loop config around temporary ab loops', async () => {
+    const { ctx, createdSources } = createFakeAudioContext();
+    const previousLoop: LoopConfig = { mode: 'segment', startSec: 10, endSec: 25 };
+    const { engine, getLoop } = createFakeEngine(ctx, previousLoop);
+    const { stream } = createFakeStream();
+
+    const recorder = new SelfCheckRecorder({
+      audioEngine: engine,
+      getIsSecureContext: () => true,
+      getMediaDevices: () => ({ getUserMedia: vi.fn(async () => stream) }),
+      createMediaRecorder: (s, o) => new FakeMediaRecorder(s, o) as unknown as MediaRecorder,
+    });
+
+    // 1. Recording with monitorOriginal temporarily sets ab loop, then stopRecording restores previousLoop
+    await recorder.startRecording({
+      headphoneMode: true,
+      range: { startSec: 12, endSec: 15.5 },
+      monitorOriginal: true,
+    });
+    expect(getLoop()).toEqual({ mode: 'ab', startSec: 12, endSec: 15.5 });
+
+    await recorder.stopRecording();
+    expect(getLoop()).toEqual(previousLoop);
+
+    // 2. Playing original sets ab loop; switching directly to overlay keeps the saved previousLoop;
+    //    stopping playback restores previousLoop
+    await recorder.play('original');
+    expect(getLoop()).toEqual({ mode: 'ab', startSec: 12, endSec: 15.5 });
+    await recorder.play('overlay', { offsetMs: 0 });
+    expect(getLoop()).toEqual({ mode: 'ab', startSec: 12, endSec: 15.5 });
+
+    recorder.stopPlayback();
+    expect(getLoop()).toEqual(previousLoop);
+
+    // 3. Natural end of overlay playback restores previousLoop
+    await recorder.play('overlay', { offsetMs: 0 });
+    expect(getLoop()).toEqual({ mode: 'ab', startSec: 12, endSec: 15.5 });
+    createdSources.at(-1)?.onended?.();
+    expect(getLoop()).toEqual(previousLoop);
+
+    // 4. Switching from original to recording restores previousLoop
+    await recorder.play('original');
+    expect(getLoop()).toEqual({ mode: 'ab', startSec: 12, endSec: 15.5 });
+    await recorder.play('recording');
+    expect(getLoop()).toEqual(previousLoop);
+
+    // 5. clear() and dispose() restore previousLoop
+    await recorder.play('original');
+    expect(getLoop()).toEqual({ mode: 'ab', startSec: 12, endSec: 15.5 });
+    recorder.clear();
+    expect(getLoop()).toEqual(previousLoop);
+
     recorder.dispose();
   });
 });

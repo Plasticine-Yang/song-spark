@@ -122,7 +122,7 @@ export function CollectionDrawer() {
             <div className="rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-6 text-center text-sm text-stone-500">
               <p className="font-medium text-stone-700">暂无已收藏内容</p>
               <p className="mt-1 text-xs">
-                在乐段「精学拆解」或「自由歌词台」中点击收藏，可在此跨曲目汇总并一键导出。
+                在乐段「精学拆解」或「自由歌词台」中点击收藏，可在此跨歌曲汇总并一键导出。
               </p>
             </div>
           ) : (

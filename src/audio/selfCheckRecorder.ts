@@ -1,3 +1,4 @@
+import { clampRecordingOffsetMs } from '../domain/persistence';
 import type { EngineStatus } from './DualStemAudioEngine';
 import { getAudioEngine } from './engineInstance';
 import type { LoopConfig } from './loopMath';
@@ -59,7 +60,7 @@ export interface AudioEngineLike {
   play: (offsetSec?: number) => Promise<void>;
   pause: () => void;
   setLoop: (loop: LoopConfig) => void;
-  getSnapshot: () => { status: EngineStatus; isPlaying: boolean };
+  getSnapshot: () => { status: EngineStatus; isPlaying: boolean; loop?: LoopConfig };
 }
 
 export interface SelfCheckRecorderDeps {
@@ -113,13 +114,6 @@ export function getRecordingAudioConstraints(headphoneMode: boolean): MediaStrea
       autoGainControl: enableProcessing,
     },
   };
-}
-
-function clampOffsetMs(offsetMs: number | undefined): number {
-  if (typeof offsetMs !== 'number' || !Number.isFinite(offsetMs)) {
-    return 0;
-  }
-  return Math.max(-500, Math.min(500, Math.round(offsetMs)));
 }
 
 function defaultIsSecureContext(): boolean {
@@ -212,6 +206,7 @@ export class SelfCheckRecorder {
   private stopPromiseResolver: (() => void) | null = null;
   private discardOnStop = false;
   private suppressExternalStop = false;
+  private savedLoopConfig: LoopConfig | null = null;
 
   private status: SelfCheckRecorderStatus = 'idle';
   private durationSec = 0;
@@ -335,12 +330,24 @@ export class SelfCheckRecorder {
     this.emit();
   }
 
+  private restoreSavedLoop(): void {
+    if (!this.savedLoopConfig) {
+      return;
+    }
+    const previous = this.savedLoopConfig;
+    this.savedLoopConfig = null;
+    this.audioEngine.setLoop({ ...previous });
+  }
+
   private async playEngineManaged(offsetSec: number | undefined, range: RecordingRange | null): Promise<void> {
     const snapshot = this.audioEngine.getSnapshot();
     if (snapshot.status !== 'ready' && snapshot.status !== 'degraded') {
       return;
     }
     if (range) {
+      if (this.savedLoopConfig === null && snapshot.loop) {
+        this.savedLoopConfig = { ...snapshot.loop };
+      }
       this.audioEngine.setLoop({ mode: 'ab', startSec: range.startSec, endSec: range.endSec });
     }
     this.suppressExternalStop = true;
@@ -466,6 +473,7 @@ export class SelfCheckRecorder {
   private async handleRecorderStop(blobMimeType: string | undefined): Promise<void> {
     this.releaseMediaStream();
     this.restoreAudioSessionToPlayback();
+    this.restoreSavedLoop();
     this.mediaRecorder = null;
 
     const shouldDiscard = this.discardOnStop;
@@ -515,12 +523,14 @@ export class SelfCheckRecorder {
     if (!this.mediaRecorder) {
       this.releaseMediaStream();
       this.restoreAudioSessionToPlayback();
+      this.restoreSavedLoop();
       return;
     }
 
     if (this.audioEngine.getSnapshot().isPlaying) {
       this.audioEngine.pause();
     }
+    this.restoreSavedLoop();
 
     const done = new Promise<void>((resolve) => {
       this.stopPromiseResolver = resolve;
@@ -566,12 +576,16 @@ export class SelfCheckRecorder {
   stopPlayback(): void {
     const hadSource = this.playbackSource !== null;
     this.stopRecordingSource();
-    if (this.status === 'playing' || hadSource) {
+    const hadSavedLoop = this.savedLoopConfig !== null;
+    if (this.status === 'playing' || hadSource || hadSavedLoop) {
       if (this.audioEngine.getSnapshot().isPlaying && this.playbackMode !== 'recording') {
         this.audioEngine.pause();
       }
-      this.status = this.recordedBuffer ? 'ready' : 'idle';
-      this.emit();
+      this.restoreSavedLoop();
+      if (this.status === 'playing' || hadSource) {
+        this.status = this.recordedBuffer ? 'ready' : 'idle';
+        this.emit();
+      }
     }
   }
 
@@ -597,7 +611,7 @@ export class SelfCheckRecorder {
       return;
     }
 
-    const offsetMs = clampOffsetMs(options.offsetMs);
+    const offsetMs = clampRecordingOffsetMs(options.offsetMs);
     const offsetSec = offsetMs / 1000;
     const ctx = this.getOrCreateAudioContext();
     if (ctx.state === 'suspended') {
@@ -606,6 +620,7 @@ export class SelfCheckRecorder {
 
     if (mode === 'recording') {
       this.audioEngine.claimAudioFocus(EXCLUSIVE_CHANNEL_ID);
+      this.restoreSavedLoop();
     } else if (mode === 'overlay') {
       const startSec = this.range?.startSec ?? 0;
       await this.playEngineManaged(startSec, this.range);
@@ -618,6 +633,7 @@ export class SelfCheckRecorder {
       if (this.playbackSource === source) {
         source.disconnect();
         this.playbackSource = null;
+        this.restoreSavedLoop();
         if (this.status === 'playing') {
           this.status = this.recordedBuffer ? 'ready' : 'idle';
           this.emit();
@@ -651,6 +667,7 @@ export class SelfCheckRecorder {
     this.stopRecordingSource();
     this.releaseMediaStream();
     this.restoreAudioSessionToPlayback();
+    this.restoreSavedLoop();
     this.recordedChunks = [];
     this.recordedBuffer = null;
     this.durationSec = 0;

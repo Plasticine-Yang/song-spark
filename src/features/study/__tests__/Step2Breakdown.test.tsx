@@ -95,7 +95,7 @@ describe('Step2BreakdownCard', () => {
       startSec: chorus1.lines[1].startSec,
       endSec: chorus1.lines[1].endSec,
     });
-    expect(mockEngine.seek).toHaveBeenCalledWith(chorus1.lines[1].startSec);
+    expect(mockEngine.seek).not.toHaveBeenCalled();
     expect(mockEngine.play).toHaveBeenCalledWith(chorus1.lines[1].startSec);
 
     // In-card quick ReadingAidControl switching updates store & rendered reading aids

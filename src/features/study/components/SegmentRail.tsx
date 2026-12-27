@@ -30,7 +30,7 @@ export function SegmentRail({ pack, activeSegmentId }: SegmentRailProps) {
   return (
     <aside
       data-testid="segment-rail"
-      aria-label="乐段章节导航"
+      aria-label="乐段导航"
       className="flex shrink-0 flex-col border-b border-stone-200 bg-white min-[861px]:w-[248px] min-[861px]:border-r min-[861px]:border-b-0"
     >
       <div className="border-b border-stone-100 px-4 py-3.5 min-[861px]:py-5">
@@ -113,7 +113,7 @@ export function SegmentRail({ pack, activeSegmentId }: SegmentRailProps) {
           }`}
         >
           <span aria-hidden="true">☰</span>
-          <span>{viewMode === 'free' ? '返回闯关引导' : '整曲自由歌词台'}</span>
+          <span>{viewMode === 'free' ? '返回微课引导' : '整曲自由歌词台'}</span>
         </button>
 
         <button
