@@ -1,5 +1,32 @@
 import { useEffect } from 'react';
-import { countCompletedSegments, useAppStore } from '../../store/useAppStore';
+import {
+  countCompletedUniqueSegments,
+  getBadgeRank,
+  getUniqueSegmentProgressKeys,
+} from '../../domain/graduation';
+import type { SegmentProgressV1 } from '../../domain/types';
+import { useAppStore } from '../../store/useAppStore';
+
+function getHighestUnlockedBadge(
+  segments: Record<string, SegmentProgressV1> | undefined,
+): string | undefined {
+  if (!segments) {
+    return undefined;
+  }
+  let bestLabel: string | undefined;
+  let bestRank = -1;
+  for (const seg of Object.values(segments)) {
+    if (!seg.completedAt || !seg.highestBadge) {
+      continue;
+    }
+    const rank = getBadgeRank(seg.highestBadge);
+    if (!bestLabel || rank > bestRank) {
+      bestLabel = seg.highestBadge;
+      bestRank = rank;
+    }
+  }
+  return bestLabel;
+}
 
 export function CatalogPage() {
   const songIndex = useAppStore((s) => s.songIndex);
@@ -101,13 +128,29 @@ export function CatalogPage() {
         {songIndex && (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {songIndex.songs.map((song) => {
-              const { completed, total } = countCompletedSegments(
-                song.id,
-                loadedPacks[song.id],
-                song.segmentCount,
-                progress,
-              );
-              const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+              const pack = loadedPacks[song.id];
+              const songProgress = progress[song.id];
+              const highestBadge = getHighestUnlockedBadge(songProgress?.segments);
+
+              let completed = 0;
+              let total = song.segmentCount;
+              let progressLabel = `0/${total} 段已通关`;
+              let pct = 0;
+
+              if (pack) {
+                total = getUniqueSegmentProgressKeys(pack).length;
+                completed = countCompletedUniqueSegments(pack, songProgress).completed;
+                progressLabel = `${completed}/${total} 段已通关`;
+                pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+              } else {
+                completed = Object.values(songProgress?.segments ?? {}).filter((seg) =>
+                  Boolean(seg.completedAt),
+                ).length;
+                if (completed > 0) {
+                  progressLabel = `已完成 ${completed} 段`;
+                  pct = Math.min(100, Math.round((completed / Math.max(total, completed)) * 100));
+                }
+              }
 
               return (
                 <article
@@ -129,10 +172,8 @@ export function CatalogPage() {
 
                     <div className="mt-5">
                       <div className="mb-1.5 flex items-center justify-between text-xs text-stone-600">
-                        <span>
-                          {completed}/{total} 段已通关
-                        </span>
-                        <span>{pct}%</span>
+                        <span>{progressLabel}</span>
+                        <span>{pack || completed === 0 ? `${pct}%` : ''}</span>
                       </div>
                       <div className="h-2 w-full overflow-hidden rounded-full bg-stone-100">
                         <div
@@ -140,6 +181,14 @@ export function CatalogPage() {
                           style={{ width: `${pct}%` }}
                         />
                       </div>
+                      {highestBadge && (
+                        <div className="mt-2.5">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800 ring-1 ring-emerald-200">
+                            <span aria-hidden="true">★</span>
+                            <span>{highestBadge}</span>
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
 
