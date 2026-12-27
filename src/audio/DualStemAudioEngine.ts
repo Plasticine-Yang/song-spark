@@ -86,6 +86,42 @@ function setAudioPreservesPitch(audio: HTMLAudioElement, enabled: boolean): void
   withVendor.webkitPreservesPitch = enabled;
 }
 
+function readWavDurationSec(buffer: ArrayBuffer): number {
+  if (buffer.byteLength < 12) {
+    return 0;
+  }
+  const view = new DataView(buffer);
+  const readFourCC = (offset: number) =>
+    String.fromCharCode(
+      view.getUint8(offset),
+      view.getUint8(offset + 1),
+      view.getUint8(offset + 2),
+      view.getUint8(offset + 3),
+    );
+  if (readFourCC(0) !== 'RIFF' || readFourCC(8) !== 'WAVE') {
+    return 0;
+  }
+
+  let byteRate = 0;
+  let dataSize = 0;
+  let offset = 12;
+  while (offset + 8 <= view.byteLength) {
+    const chunkId = readFourCC(offset);
+    const chunkSize = view.getUint32(offset + 4, true);
+    const chunkDataOffset = offset + 8;
+    if (chunkId === 'fmt ' && chunkSize >= 12 && chunkDataOffset + 12 <= view.byteLength) {
+      byteRate = view.getUint32(chunkDataOffset + 8, true);
+    } else if (chunkId === 'data') {
+      dataSize = Math.min(chunkSize, Math.max(0, view.byteLength - chunkDataOffset));
+    }
+    if (byteRate > 0 && dataSize > 0) {
+      return dataSize / byteRate;
+    }
+    offset = chunkDataOffset + chunkSize + (chunkSize % 2);
+  }
+  return byteRate > 0 && dataSize > 0 ? dataSize / byteRate : 0;
+}
+
 export class DualStemAudioEngine {
   private readonly deps: EngineDeps;
   private ctx: AudioContext | null = null;
@@ -426,8 +462,12 @@ export class DualStemAudioEngine {
     this.isDegraded = false;
     this.emitState();
 
-    // Preserve a copy of vocal audio bytes in case AudioWorklet init fails and we fall back to <audio>
+    // Preserve a copy of vocal audio bytes and compute fallback duration in case AudioWorklet init fails
     const vocalBackup = vocalArrayBuffer.slice(0);
+    const fallbackDurationSec = Math.max(
+      readWavDurationSec(vocalBackup),
+      readWavDurationSec(instArrayBuffer),
+    );
 
     try {
       await this.ensureGraph();
@@ -438,7 +478,7 @@ export class DualStemAudioEngine {
       const blob = new Blob([vocalBackup], { type: 'audio/wav' });
       const objectUrl = URL.createObjectURL(blob);
       this.fallbackObjectUrl = objectUrl;
-      this.setupFallbackAudio(objectUrl, 0, DEFAULT_DEGRADED_REASON);
+      this.setupFallbackAudio(objectUrl, fallbackDurationSec, DEFAULT_DEGRADED_REASON);
       this.emitState();
       this.emitTime(0);
       return;

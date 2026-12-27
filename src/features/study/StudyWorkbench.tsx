@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { getDefaultSegment } from '../../domain/segments';
 import type { SongPackV1 } from '../../domain/types';
 import { useAppStore } from '../../store/useAppStore';
 import { SegmentRail } from './components/SegmentRail';
@@ -21,8 +22,7 @@ export function StudyWorkbench({ pack }: StudyWorkbenchProps) {
   const setActiveLineId = useAppStore((s) => s.setActiveLineId);
   const setStage = useAppStore((s) => s.setStage);
 
-  const defaultSegment =
-    pack.segments.find((seg) => seg.id === pack.defaultSegmentId) ?? pack.segments[0];
+  const defaultSegment = getDefaultSegment(pack);
   const hasValidActiveSegment = Boolean(
     activeSegmentId && pack.segments.some((seg) => seg.id === activeSegmentId),
   );

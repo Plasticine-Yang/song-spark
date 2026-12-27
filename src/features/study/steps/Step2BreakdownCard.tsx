@@ -95,7 +95,6 @@ export function Step2BreakdownCard({ pack, segment }: Step2BreakdownCardProps) {
       startSec: currentLine.startSec,
       endSec: currentLine.endSec,
     });
-    engine.seek(currentLine.startSec);
     void engine.play(currentLine.startSec);
   };
 

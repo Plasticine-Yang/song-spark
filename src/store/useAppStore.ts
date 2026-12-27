@@ -7,6 +7,7 @@ import {
   savePersistedState,
   STORAGE_VERSION,
 } from '../domain/persistence';
+import { getDefaultSegment } from '../domain/segments';
 import type {
   LearningStage,
   PersistedStateV1,
@@ -120,30 +121,6 @@ function toLoadError(err: unknown): LoadErrorState {
   };
 }
 
-export function getSegmentProgressKey(segment: { id: string; sharedProgressGroup?: string }): string {
-  return segment.sharedProgressGroup ?? segment.id;
-}
-
-export function countCompletedSegments(
-  songId: string,
-  pack: SongPackV1 | undefined,
-  totalFromIndex: number,
-  progress: PersistedStateV1['progress'],
-): { completed: number; total: number } {
-  const songProgress = progress[songId]?.segments;
-  if (!pack) {
-    return { completed: 0, total: totalFromIndex };
-  }
-  let completed = 0;
-  for (const segment of pack.segments) {
-    const key = getSegmentProgressKey(segment);
-    if (songProgress?.[key]?.completedAt) {
-      completed += 1;
-    }
-  }
-  return { completed, total: pack.segments.length };
-}
-
 const initialPersisted =
   typeof window !== 'undefined' ? loadPersistedState() : createDefaultPersistedState();
 
@@ -193,9 +170,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
     }
     const existing = get().loadedPacks[songId];
-    const defaultSeg = existing
-      ? existing.segments.find((s) => s.id === existing.defaultSegmentId) ?? existing.segments[0]
-      : undefined;
+    const defaultSeg = existing ? getDefaultSegment(existing) : undefined;
     set({
       route,
       loadError: null,
@@ -240,8 +215,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       const currentActive = get().activeSegmentId;
       const belongs = currentActive && cached.segments.some((s) => s.id === currentActive);
       if (!belongs) {
-        const defaultSeg =
-          cached.segments.find((s) => s.id === cached.defaultSegmentId) ?? cached.segments[0];
+        const defaultSeg = getDefaultSegment(cached);
         set({
           activeSegmentId: defaultSeg?.id ?? null,
           activeLineId: defaultSeg?.lines[0]?.id ?? null,
@@ -280,8 +254,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
 
       const pack = await loadSongPackByPath(entry.packPath);
-      const defaultSeg =
-        pack.segments.find((s) => s.id === pack.defaultSegmentId) ?? pack.segments[0];
+      const defaultSeg = getDefaultSegment(pack);
       set((state) => {
         const nextLoaded = { ...state.loadedPacks, [songId]: pack };
         if (state.route.name === 'study' && state.route.songId === songId) {
@@ -346,7 +319,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   setHeadphoneMode: (headphoneMode) => set({ headphoneMode }),
 
   setRecordingOffsetMs: (offsetMs) =>
-    set({ recordingOffsetMs: Math.max(-500, Math.min(500, Math.round(offsetMs))) }),
+    set({ recordingOffsetMs: clampRecordingOffsetMs(offsetMs) }),
 
   setCollectionDrawerOpen: (collectionDrawerOpen) => set({ collectionDrawerOpen }),
 
@@ -383,7 +356,6 @@ export const useAppStore = create<AppState>((set, get) => ({
               ...song.segments,
               [progressKey]: {
                 ...seg,
-                checklist: [true, true, true],
                 completedAt: new Date().toISOString(),
                 highestBadge: badge ?? seg.highestBadge,
               },

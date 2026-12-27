@@ -124,18 +124,24 @@ describe('persistence, collection drawer, takeaway card, and catalog progress', 
   });
 
   it('displays deduplicated progress and highest badge on CatalogPage when pack is loaded vs unloaded', () => {
-    useAppStore.setState({
-      progress: {
-        'recipe-fixture': {
-          segments: {
-            chorus: makeDone('去罗马音 · 纯伴奏通关'),
-            'verse-1': makeDone('原唱热身通关'),
+    const { rerender } = render(<CatalogPage />);
+    // Unloaded with 0 completed: avoid misleading un-deduplicated "0/4 段已通关"
+    expect(screen.queryByText(/0\/4 段已通关/)).not.toBeInTheDocument();
+    expect(screen.getByText('共 4 乐段')).toBeInTheDocument();
+
+    act(() => {
+      useAppStore.setState({
+        progress: {
+          'recipe-fixture': {
+            segments: {
+              chorus: makeDone('去罗马音 · 纯伴奏通关'),
+              'verse-1': makeDone('原唱热身通关'),
+            },
           },
         },
-      },
+      });
     });
-
-    const { rerender } = render(<CatalogPage />);
+    rerender(<CatalogPage />);
     // Pack not loaded yet: safe persisted count + highest badge
     expect(screen.getByText('已完成 2 段')).toBeInTheDocument();
     expect(screen.getByText(/去罗马音 · 纯伴奏通关/)).toBeInTheDocument();

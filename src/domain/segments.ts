@@ -2,8 +2,15 @@ import type {
   LyricLineV1,
   ReadingAidLevel,
   SegmentV1,
+  SongPackV1,
   TranslationMode,
 } from './types';
+
+export const READING_AID_LABELS: Record<ReadingAidLevel, string> = {
+  starter: '起步档',
+  intermediate: '进阶档',
+  native: '原生档',
+};
 
 export interface ReadingAidVisibility {
   showFurigana: boolean;
@@ -18,6 +25,12 @@ export interface TranslationDisplay {
 
 export function getSegmentProgressKey(segment: Pick<SegmentV1, 'id' | 'sharedProgressGroup'>): string {
   return segment.sharedProgressGroup ?? segment.id;
+}
+
+export function getDefaultSegment(
+  pack: Pick<SongPackV1, 'segments' | 'defaultSegmentId'>,
+): SegmentV1 {
+  return pack.segments.find((seg) => seg.id === pack.defaultSegmentId) ?? pack.segments[0];
 }
 
 function segmentPriority(segment: SegmentV1, defaultSegmentId: string): number {

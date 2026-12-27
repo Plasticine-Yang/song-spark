@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { getAudioEngine } from '../../audio/engineInstance';
+import type { LoopConfig } from '../../audio/loopMath';
+import { useActiveLineId } from '../../audio/useActiveLineId';
 import { getReadingAidVisibility, getTranslationDisplay } from '../../domain/segments';
 import type { JaTokenV1, LyricLineV1, SongPackV1 } from '../../domain/types';
 import { useAppStore } from '../../store/useAppStore';
@@ -17,8 +20,19 @@ function makeTokenKey(lineId: string, tokenIndex: number): string {
 }
 
 export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyricsViewProps) {
+  const engine = getAudioEngine();
+  const allLines = useMemo(() => pack.segments.flatMap((seg) => seg.lines), [pack.segments]);
+  const syncedLineId = useActiveLineId(allLines, engine);
+  const [loopConfig, setLoopConfig] = useState<LoopConfig>(() => engine.getSnapshot().loop);
+
+  useEffect(() => {
+    setLoopConfig(engine.getSnapshot().loop);
+    return engine.subscribeState((snap) => setLoopConfig(snap.loop));
+  }, [engine]);
+
   const activeSegmentId = useAppStore((s) => s.activeSegmentId);
   const activeLineId = useAppStore((s) => s.activeLineId);
+  const highlightedLineId = syncedLineId ?? activeLineId;
   const readingAid = useAppStore((s) => s.readingAid);
   const translationMode = useAppStore((s) => s.translationMode);
   const peekedLineIds = useAppStore((s) => s.peekedLineIds);
@@ -32,8 +46,6 @@ export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyric
   const togglePeekLine = useAppStore((s) => s.togglePeekLine);
   const setViewMode = useAppStore((s) => s.setViewMode);
 
-  const [loopingLineId, setLoopingLineId] = useState<string | null>(null);
-
   const canPeek = readingAid !== 'starter' || translationMode === 'hidden';
 
   const handlePlayLine = (segmentId: string, line: LyricLineV1) => {
@@ -43,12 +55,36 @@ export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyric
     if (line.id !== activeLineId) {
       setActiveLineId(line.id);
     }
+    const status = engine.getSnapshot().status;
+    if (status === 'ready' || status === 'degraded') {
+      void engine.play(line.startSec);
+    } else {
+      engine.seek(line.startSec);
+    }
     onPlayLine?.(line);
   };
 
-  const handleToggleLoop = (line: LyricLineV1) => {
-    const nextEnabled = loopingLineId !== line.id;
-    setLoopingLineId(nextEnabled ? line.id : null);
+  const handleToggleLoop = (segmentId: string, line: LyricLineV1) => {
+    const isCurrentlyLooping =
+      loopConfig.mode === 'line' &&
+      loopConfig.startSec === line.startSec &&
+      loopConfig.endSec === line.endSec;
+    const nextEnabled = !isCurrentlyLooping;
+    if (nextEnabled) {
+      if (segmentId !== activeSegmentId) {
+        setActiveSegmentId(segmentId);
+      }
+      if (line.id !== activeLineId) {
+        setActiveLineId(line.id);
+      }
+      engine.setLoop({
+        mode: 'line',
+        startSec: line.startSec,
+        endSec: line.endSec,
+      });
+    } else {
+      engine.setLoop({ mode: 'sequence' });
+    }
     onToggleLineLoop?.(line, nextEnabled);
   };
 
@@ -88,7 +124,7 @@ export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyric
           onClick={() => setViewMode('guided')}
           className="min-h-10 shrink-0 rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-800 transition hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
         >
-          ← 返回闯关引导
+          ← 返回微课引导
         </button>
       </div>
 
@@ -124,8 +160,11 @@ export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyric
 
             <div className="space-y-2.5">
               {segment.lines.map((line) => {
-                const isActive = activeLineId === line.id;
-                const isLooping = loopingLineId === line.id;
+                const isActive = highlightedLineId === line.id;
+                const isLooping =
+                  loopConfig.mode === 'line' &&
+                  loopConfig.startSec === line.startSec &&
+                  loopConfig.endSec === line.endSec;
                 const isPeeked = peekedLineIds.includes(line.id);
                 const visibility = getReadingAidVisibility(readingAid, isPeeked);
                 const translation = getTranslationDisplay(line, translationMode, isPeeked);
@@ -144,6 +183,7 @@ export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyric
                   <article
                     key={line.id}
                     data-testid={`free-line-${line.id}`}
+                    data-active={isActive ? 'true' : 'false'}
                     className={`rounded-xl border p-4 transition ${
                       isActive
                         ? 'border-amber-300 bg-amber-50/50'
@@ -195,7 +235,7 @@ export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyric
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleToggleLoop(line)}
+                          onClick={() => handleToggleLoop(segment.id, line)}
                           aria-pressed={isLooping}
                           className={`min-h-10 rounded-lg border px-3 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
                             isLooping

@@ -234,16 +234,22 @@ export function Step4SingCard({ pack, segment }: Step4SingCardProps) {
           </button>
 
           <div className="flex flex-wrap items-center gap-3">
-            {isCompleted && (
+            {!allChecked && (
+              <span className="text-xs font-medium text-amber-800">
+                请先勾选全部 3 项自检清单
+              </span>
+            )}
+            {isCompleted && allChecked && (
               <span className="text-xs font-medium text-emerald-700">
                 已点亮：{segProgress?.highestBadge ?? candidateBadge.label}
               </span>
             )}
             <button
               type="button"
+              disabled={!allChecked}
               onClick={handleConfirmGraduation}
-              className={`min-h-11 rounded-xl px-5 py-2.5 text-sm font-semibold shadow-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                allChecked || isCompleted
+              className={`min-h-11 rounded-xl px-5 py-2.5 text-sm font-semibold shadow-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500 ${
+                allChecked
                   ? 'bg-emerald-600 text-white hover:bg-emerald-700'
                   : 'bg-stone-900 text-white hover:bg-stone-800'
               }`}

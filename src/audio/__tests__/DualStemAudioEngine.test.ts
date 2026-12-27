@@ -417,6 +417,7 @@ describe('DualStemAudioEngine', () => {
       await engine.loadFromBuffers('song-1', vocal, inst);
 
       expect(engine.getSnapshot().status).toBe('degraded');
+      expect(engine.getSnapshot().durationSec).toBeCloseTo(15, 2);
       expect(engine.getSnapshot().degradedReason).toMatch(/AudioWorklet|降级/);
       expect(fakeAudio.preservesPitch).toBe(true);
       expect(fakeAudio.src).toBe('blob:mock-vocal');

@@ -8,6 +8,8 @@ export interface TokenLineProps {
   selectedTokenIndex?: number | null;
   onSelectToken?: (index: number, token: JaTokenV1) => void;
   size?: 'md' | 'lg';
+  surface?: 'light' | 'dark';
+  emphasis?: 'normal' | 'active';
   className?: string;
 }
 
@@ -19,13 +21,37 @@ export function TokenLine({
   selectedTokenIndex = null,
   onSelectToken,
   size = 'md',
+  surface = 'light',
+  emphasis = 'normal',
   className = '',
 }: TokenLineProps) {
   const isClickable = interactive || Boolean(onSelectToken);
-  const surfaceClass = size === 'lg' ? 'text-2xl leading-relaxed sm:text-[1.75rem]' : 'text-lg leading-relaxed sm:text-xl';
+  const isDark = surface === 'dark';
+
+  const surfaceClass = isDark
+    ? emphasis === 'active'
+      ? 'text-2xl font-semibold text-amber-100 sm:text-[1.85rem]'
+      : 'text-xl font-semibold text-slate-100 sm:text-2xl'
+    : size === 'lg'
+      ? 'text-2xl font-medium leading-relaxed text-stone-900 sm:text-[1.75rem]'
+      : 'text-lg font-medium leading-relaxed text-stone-900 sm:text-xl';
+
+  const rtClass = isDark
+    ? 'text-xs font-normal tracking-normal text-amber-300/90'
+    : 'font-normal tracking-normal text-stone-500';
+
+  const romajiClass = isDark
+    ? 'mt-1 font-sans text-[11px] font-normal leading-none tracking-normal text-slate-400'
+    : 'mt-0.5 font-sans text-[11px] font-normal leading-none tracking-normal text-stone-500';
+
+  const atejiStarClass = isDark
+    ? 'ml-0.5 self-start font-sans text-xs font-bold text-amber-400'
+    : 'ml-0.5 self-start font-sans text-[10px] font-bold text-amber-600';
+
+  const gapClass = isDark ? 'gap-x-2 gap-y-2.5' : 'gap-x-1.5 gap-y-2';
 
   return (
-    <div className={`font-jp flex flex-wrap items-end gap-x-1.5 gap-y-2 ${className}`}>
+    <div className={`font-jp flex flex-wrap items-end ${gapClass} ${className}`}>
       {tokens.map((token, index) => {
         const isSelected = selectedTokenIndex === index;
         const needsRuby = showFurigana && token.reading !== token.surface;
@@ -34,31 +60,29 @@ export function TokenLine({
 
         const content = (
           <span className="inline-flex flex-col items-center leading-tight">
-            <span className={`${surfaceClass} font-medium tracking-wide text-stone-900`}>
+            <span className={`${surfaceClass} tracking-wide`}>
               {needsRuby ? (
                 <ruby>
                   {token.surface}
                   <rp>(</rp>
-                  <rt className="font-normal tracking-normal text-stone-500">{token.reading}</rt>
+                  <rt className={rtClass}>{token.reading}</rt>
                   <rp>)</rp>
                 </ruby>
               ) : (
                 token.surface
               )}
             </span>
-            {showRomaji && (
-              <span className="mt-0.5 font-sans text-[11px] font-normal leading-none tracking-normal text-stone-500">
-                {token.romaji}
-              </span>
-            )}
+            {showRomaji && <span className={romajiClass}>{token.romaji}</span>}
           </span>
         );
 
-        const markerClasses = hasAteji
-          ? 'decoration-amber-500/80 underline decoration-dotted underline-offset-4'
-          : isHighlighted
-            ? 'bg-amber-50/80'
-            : '';
+        const markerClasses = isDark
+          ? ''
+          : hasAteji
+            ? 'decoration-amber-500/80 underline decoration-dotted underline-offset-4'
+            : isHighlighted
+              ? 'bg-amber-50/80'
+              : '';
 
         if (isClickable && onSelectToken) {
           return (
@@ -83,10 +107,7 @@ export function TokenLine({
             >
               {content}
               {hasAteji && (
-                <span
-                  aria-hidden="true"
-                  className="ml-0.5 self-start text-[10px] font-sans font-bold text-amber-600"
-                >
+                <span aria-hidden="true" className={atejiStarClass}>
                   *
                 </span>
               )}
@@ -98,14 +119,11 @@ export function TokenLine({
           <span
             key={`${index}-${token.surface}`}
             title={hasAteji ? `当て字：${token.atejiNote}` : undefined}
-            className={`inline-flex items-end rounded px-0.5 ${markerClasses}`}
+            className={`inline-flex items-end rounded ${isDark ? '' : 'px-0.5'} ${markerClasses}`}
           >
             {content}
             {hasAteji && (
-              <span
-                aria-hidden="true"
-                className="ml-0.5 self-start font-sans text-[10px] font-bold text-amber-600"
-              >
+              <span aria-hidden="true" className={atejiStarClass}>
                 *
               </span>
             )}

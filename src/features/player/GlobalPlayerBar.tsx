@@ -4,6 +4,7 @@ import { getAudioEngine } from '../../audio/engineInstance';
 import { LISTENING_MODES, SPEED_PRESETS } from '../../audio/gainMap';
 import { formatTimeSec, LOOP_MODES } from '../../audio/loopMath';
 import { createSyntheticDualStemWavBuffers } from '../../audio/syntheticWav';
+import { getDefaultSegment } from '../../domain/segments';
 import type { LoopMode, LyricLineV1, SegmentV1, SongPackV1 } from '../../domain/types';
 import { useAppStore } from '../../store/useAppStore';
 
@@ -107,11 +108,7 @@ const PlayerProgress = memo(function PlayerProgress({ engine, durationSec }: Pla
 });
 
 function findActiveSegment(pack: SongPackV1, activeSegmentId: string | null): SegmentV1 {
-  return (
-    pack.segments.find((s) => s.id === activeSegmentId) ??
-    pack.segments.find((s) => s.id === pack.defaultSegmentId) ??
-    pack.segments[0]
-  );
+  return pack.segments.find((s) => s.id === activeSegmentId) ?? getDefaultSegment(pack);
 }
 
 function findActiveLine(segment: SegmentV1, activeLineId: string | null): LyricLineV1 | undefined {
@@ -244,13 +241,15 @@ export function GlobalPlayerBar({ pack, engine: engineProp }: GlobalPlayerBarPro
             className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs text-red-900"
           >
             <span className="min-w-0 truncate">{snapshot.errorMessage}</span>
-            <button
-              type="button"
-              onClick={() => void handleLoadSyntheticDemo()}
-              className="shrink-0 rounded-md border border-red-300 bg-white px-2.5 py-1 font-medium text-red-800 hover:bg-red-100"
-            >
-              加载演示音轨
-            </button>
+            {import.meta.env.DEV && (
+              <button
+                type="button"
+                onClick={() => void handleLoadSyntheticDemo()}
+                className="shrink-0 rounded-md border border-red-300 bg-white px-2.5 py-1 font-medium text-red-800 hover:bg-red-100"
+              >
+                加载演示音轨
+              </button>
+            )}
           </div>
         )}
 

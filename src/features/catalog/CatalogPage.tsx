@@ -134,7 +134,7 @@ export function CatalogPage() {
 
               let completed = 0;
               let total = song.segmentCount;
-              let progressLabel = `0/${total} 段已通关`;
+              let progressLabel = `共 ${total} 乐段`;
               let pct = 0;
 
               if (pack) {
@@ -173,7 +173,7 @@ export function CatalogPage() {
                     <div className="mt-5">
                       <div className="mb-1.5 flex items-center justify-between text-xs text-stone-600">
                         <span>{progressLabel}</span>
-                        <span>{pack || completed === 0 ? `${pct}%` : ''}</span>
+                        <span>{pack ? `${pct}%` : ''}</span>
                       </div>
                       <div className="h-2 w-full overflow-hidden rounded-full bg-stone-100">
                         <div

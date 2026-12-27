@@ -1,7 +1,13 @@
 import { getAudioEngine } from '../../../../audio/engineInstance';
+import { formatTimeSec } from '../../../../audio/loopMath';
 import { useActiveLineId } from '../../../../audio/useActiveLineId';
-import { getReadingAidVisibility, getTranslationDisplay } from '../../../../domain/segments';
+import {
+  getReadingAidVisibility,
+  getTranslationDisplay,
+  READING_AID_LABELS,
+} from '../../../../domain/segments';
 import type { LyricLineV1, ReadingAidLevel, SegmentV1, TranslationMode } from '../../../../domain/types';
+import { TokenLine } from '../../components/TokenLine';
 
 export interface TeleprompterPanelProps {
   segment: SegmentV1;
@@ -11,13 +17,6 @@ export interface TeleprompterPanelProps {
   peekedLineIds: readonly string[];
   onSelectLine: (line: LyricLineV1) => void;
   onTogglePeekLine: (lineId: string) => void;
-}
-
-function formatTime(sec: number): string {
-  const safe = Math.max(0, Math.floor(sec));
-  const mins = Math.floor(safe / 60);
-  const rem = safe % 60;
-  return `${mins}:${String(rem).padStart(2, '0')}`;
 }
 
 export function TeleprompterPanel({
@@ -55,11 +54,7 @@ export function TeleprompterPanel({
             高对比度跟唱提词器
           </h3>
           <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300">
-            {readingAid === 'starter'
-              ? '注音档位：起步档'
-              : readingAid === 'intermediate'
-                ? '注音档位：进阶档'
-                : '注音档位：原生档'}
+            注音档位：{READING_AID_LABELS[readingAid]}
           </span>
         </div>
         <p className="text-xs text-slate-400">
@@ -100,7 +95,7 @@ export function TeleprompterPanel({
                       {index + 1}
                     </span>
                     <span className="font-mono text-slate-400">
-                      {formatTime(line.startSec)} – {formatTime(line.endSec)}
+                      {formatTimeSec(line.startSec)} – {formatTimeSec(line.endSec)}
                     </span>
                     {isActive && (
                       <span className="rounded bg-amber-400/20 px-1.5 py-0.5 font-semibold text-amber-300">
@@ -109,54 +104,13 @@ export function TeleprompterPanel({
                     )}
                   </div>
 
-                  <div className="font-jp flex flex-wrap items-end gap-x-2 gap-y-2.5">
-                    {line.tokens.map((token, tokenIdx) => {
-                      const needsRuby = visibility.showFurigana && token.reading !== token.surface;
-                      const hasAteji = Boolean(token.atejiNote);
-
-                      return (
-                        <span
-                          key={`${line.id}-${tokenIdx}-${token.surface}`}
-                          className="inline-flex flex-col items-center leading-tight"
-                          title={hasAteji ? `当て字：${token.atejiNote}` : undefined}
-                        >
-                          <span
-                            className={`font-semibold tracking-wide ${
-                              isActive
-                                ? 'text-2xl text-amber-100 sm:text-[1.85rem]'
-                                : 'text-xl text-slate-100 sm:text-2xl'
-                            }`}
-                          >
-                            {needsRuby ? (
-                              <ruby>
-                                {token.surface}
-                                <rp>(</rp>
-                                <rt className="text-xs font-normal tracking-normal text-amber-300/90">
-                                  {token.reading}
-                                </rt>
-                                <rp>)</rp>
-                              </ruby>
-                            ) : (
-                              token.surface
-                            )}
-                            {hasAteji && (
-                              <span
-                                aria-hidden="true"
-                                className="ml-0.5 align-top font-sans text-xs font-bold text-amber-400"
-                              >
-                                *
-                              </span>
-                            )}
-                          </span>
-                          {visibility.showRomaji && (
-                            <span className="mt-1 font-sans text-[11px] font-normal leading-none tracking-normal text-slate-400">
-                              {token.romaji}
-                            </span>
-                          )}
-                        </span>
-                      );
-                    })}
-                  </div>
+                  <TokenLine
+                    tokens={line.tokens}
+                    showFurigana={visibility.showFurigana}
+                    showRomaji={visibility.showRomaji}
+                    surface="dark"
+                    emphasis={isActive ? 'active' : 'normal'}
+                  />
 
                   {translation.text && (
                     <p
