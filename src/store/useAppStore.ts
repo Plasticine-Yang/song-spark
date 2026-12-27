@@ -1,5 +1,12 @@
 import { create } from 'zustand';
 import { loadSongIndex, loadSongPackByPath, SongDataError } from '../domain/catalogLoader';
+import {
+  clampRecordingOffsetMs,
+  createDefaultPersistedState,
+  loadPersistedState,
+  savePersistedState,
+  STORAGE_VERSION,
+} from '../domain/persistence';
 import type {
   LearningStage,
   PersistedStateV1,
@@ -137,6 +144,9 @@ export function countCompletedSegments(
   return { completed, total: pack.segments.length };
 }
 
+const initialPersisted =
+  typeof window !== 'undefined' ? loadPersistedState() : createDefaultPersistedState();
+
 export const useAppStore = create<AppState>((set, get) => ({
   route: typeof window !== 'undefined' ? parseHashRoute(window.location.hash) : { name: 'catalog' },
   songIndex: null,
@@ -152,13 +162,13 @@ export const useAppStore = create<AppState>((set, get) => ({
   selectedTokenKey: null,
   peekedLineIds: [],
 
-  readingAid: 'starter',
-  translationMode: 'natural',
-  headphoneMode: true,
-  recordingOffsetMs: 0,
+  readingAid: initialPersisted.preferences.readingAid,
+  translationMode: initialPersisted.preferences.translationMode,
+  headphoneMode: initialPersisted.preferences.headphoneMode,
+  recordingOffsetMs: initialPersisted.preferences.recordingOffsetMs,
 
-  progress: {},
-  collections: { expressions: [], lines: [] },
+  progress: initialPersisted.progress,
+  collections: initialPersisted.collections,
   collectionDrawerOpen: false,
   takeawayModalOpen: false,
 
@@ -240,7 +250,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       return cached;
     }
 
-    set({ loadingSongId: songId, loadError: null });
+    const currentRoute = get().route;
+    const isCurrentStudySong = currentRoute.name === 'study' && currentRoute.songId === songId;
+    set(isCurrentStudySong ? { loadingSongId: songId, loadError: null } : { loadingSongId: songId });
     try {
       let index = get().songIndex;
       if (!index) {
@@ -252,34 +264,51 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
       const entry = index.songs.find((s) => s.id === songId);
       if (!entry) {
-        set({
-          loadingSongId: null,
-          loadError: {
-            kind: 'not-found',
-            message: `曲库中未找到歌曲：${songId}`,
-            issues: [],
-          },
-        });
+        set(
+          isCurrentStudySong
+            ? {
+                loadingSongId: null,
+                loadError: {
+                  kind: 'not-found',
+                  message: `曲库中未找到歌曲：${songId}`,
+                  issues: [],
+                },
+              }
+            : { loadingSongId: null },
+        );
         return null;
       }
 
       const pack = await loadSongPackByPath(entry.packPath);
       const defaultSeg =
         pack.segments.find((s) => s.id === pack.defaultSegmentId) ?? pack.segments[0];
-      set((state) => ({
-        loadedPacks: { ...state.loadedPacks, [songId]: pack },
-        loadingSongId: null,
-        loadError: null,
-        activeSegmentId: defaultSeg?.id ?? null,
-        activeLineId: defaultSeg?.lines[0]?.id ?? null,
-        stage: 'hear',
-        viewMode: 'guided',
-        selectedTokenKey: null,
-        peekedLineIds: [],
-      }));
+      set((state) => {
+        const nextLoaded = { ...state.loadedPacks, [songId]: pack };
+        if (state.route.name === 'study' && state.route.songId === songId) {
+          return {
+            loadedPacks: nextLoaded,
+            loadingSongId: null,
+            loadError: null,
+            activeSegmentId: defaultSeg?.id ?? null,
+            activeLineId: defaultSeg?.lines[0]?.id ?? null,
+            stage: 'hear',
+            viewMode: 'guided',
+            selectedTokenKey: null,
+            peekedLineIds: [],
+          };
+        }
+        return {
+          loadedPacks: nextLoaded,
+          loadingSongId: null,
+        };
+      });
       return pack;
     } catch (err) {
-      set({ loadingSongId: null, loadError: toLoadError(err) });
+      set(
+        isCurrentStudySong
+          ? { loadingSongId: null, loadError: toLoadError(err) }
+          : { loadingSongId: null },
+      );
       return null;
     }
   },
@@ -409,8 +438,36 @@ export const useAppStore = create<AppState>((set, get) => ({
       readingAid: persisted.preferences.readingAid,
       translationMode: persisted.preferences.translationMode,
       headphoneMode: persisted.preferences.headphoneMode,
-      recordingOffsetMs: Math.max(-500, Math.min(500, Math.round(persisted.preferences.recordingOffsetMs))),
+      recordingOffsetMs: clampRecordingOffsetMs(persisted.preferences.recordingOffsetMs),
       progress: persisted.progress,
       collections: persisted.collections,
     }),
 }));
+
+if (typeof window !== 'undefined') {
+  useAppStore.subscribe((state, prevState) => {
+    const changed =
+      state.readingAid !== prevState.readingAid ||
+      state.translationMode !== prevState.translationMode ||
+      state.headphoneMode !== prevState.headphoneMode ||
+      state.recordingOffsetMs !== prevState.recordingOffsetMs ||
+      state.progress !== prevState.progress ||
+      state.collections !== prevState.collections;
+
+    if (!changed) {
+      return;
+    }
+
+    savePersistedState({
+      storageVersion: STORAGE_VERSION,
+      preferences: {
+        readingAid: state.readingAid,
+        translationMode: state.translationMode,
+        headphoneMode: state.headphoneMode,
+        recordingOffsetMs: state.recordingOffsetMs,
+      },
+      progress: state.progress,
+      collections: state.collections,
+    });
+  });
+}
