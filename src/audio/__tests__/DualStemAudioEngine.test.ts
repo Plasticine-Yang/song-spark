@@ -1,0 +1,438 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { SignalsmithStretchNode } from 'signalsmith-stretch';
+import { DualStemAudioEngine } from '../DualStemAudioEngine';
+import { createSyntheticDualStemWavBuffers } from '../syntheticWav';
+
+interface ParamCall {
+  method: 'setValueAtTime' | 'linearRampToValueAtTime' | 'cancelScheduledValues';
+  value?: number;
+  time: number;
+}
+
+class MockAudioParam {
+  value: number;
+  calls: ParamCall[] = [];
+
+  constructor(initial = 0) {
+    this.value = initial;
+  }
+
+  setValueAtTime(value: number, startTime: number) {
+    this.value = value;
+    this.calls.push({ method: 'setValueAtTime', value, time: startTime });
+    return this;
+  }
+
+  linearRampToValueAtTime(value: number, endTime: number) {
+    this.value = value;
+    this.calls.push({ method: 'linearRampToValueAtTime', value, time: endTime });
+    return this;
+  }
+
+  cancelScheduledValues(cancelTime: number) {
+    this.calls.push({ method: 'cancelScheduledValues', time: cancelTime });
+    return this;
+  }
+}
+
+class MockAudioNode {
+  connections: unknown[] = [];
+  disconnected = false;
+
+  connect(dest: unknown) {
+    this.connections.push(dest);
+    return dest;
+  }
+
+  disconnect() {
+    this.disconnected = true;
+    this.connections = [];
+  }
+}
+
+class MockGainNode extends MockAudioNode {
+  gain = new MockAudioParam(1);
+}
+
+class MockBufferSourceNode extends MockAudioNode {
+  buffer: AudioBuffer | null = null;
+  playbackRate = new MockAudioParam(1);
+  loop = false;
+  loopStart = 0;
+  loopEnd = 0;
+  onended: (() => void) | null = null;
+  startedAt: { when: number; offset: number } | null = null;
+  stopped = false;
+
+  start(when = 0, offset = 0) {
+    this.startedAt = { when, offset };
+  }
+
+  stop() {
+    this.stopped = true;
+  }
+}
+
+function createMockAudioEnv(options?: {
+  stretchLatencySec?: number;
+  baseLatency?: number;
+  outputLatency?: number;
+  durationSec?: number;
+  sampleRate?: number;
+}) {
+  let currentTime = 0;
+  let rafId = 0;
+  const rafQueue = new Map<number, FrameRequestCallback>();
+
+  const gainNodes: MockGainNode[] = [];
+  const sourceNodes: MockBufferSourceNode[] = [];
+  const stretchSchedules: Array<Record<string, unknown>> = [];
+  const destination = new MockAudioNode();
+  const sampleRate = options?.sampleRate ?? 8000;
+  const fallbackDuration = options?.durationSec ?? 20;
+
+  let ctxState: AudioContextState = 'running';
+  const ctx = {
+    get state() {
+      return ctxState;
+    },
+    get currentTime() {
+      return currentTime;
+    },
+    sampleRate,
+    baseLatency: options?.baseLatency ?? 0.01,
+    outputLatency: options?.outputLatency ?? 0.02,
+    destination,
+    audioWorklet: { addModule: vi.fn().mockResolvedValue(undefined) },
+    resume: vi.fn(async () => {
+      ctxState = 'running';
+    }),
+    close: vi.fn(async () => {
+      ctxState = 'closed';
+    }),
+    createGain: vi.fn(() => {
+      const g = new MockGainNode();
+      gainNodes.push(g);
+      return g as unknown as GainNode;
+    }),
+    createBufferSource: vi.fn(() => {
+      const s = new MockBufferSourceNode();
+      sourceNodes.push(s);
+      return s as unknown as AudioBufferSourceNode;
+    }),
+    decodeAudioData: vi.fn(async (buf: ArrayBuffer) => {
+      const view = new DataView(buf);
+      const byteRate = view.byteLength >= 32 ? view.getUint32(28, true) : 0;
+      const dataBytes = view.byteLength >= 44 ? view.getUint32(40, true) : 0;
+      const computedDuration = byteRate > 0 ? dataBytes / byteRate : fallbackDuration;
+      return {
+        duration: computedDuration || fallbackDuration,
+        sampleRate,
+        numberOfChannels: 1,
+        length: Math.round((computedDuration || fallbackDuration) * sampleRate),
+      } as AudioBuffer;
+    }),
+  } as unknown as AudioContext;
+
+  const stretchNode = Object.assign(new MockAudioNode(), {
+    inputTime: 0,
+    configure: vi.fn(async () => undefined),
+    latency: vi.fn(async () => options?.stretchLatencySec ?? 0.12),
+    schedule: vi.fn(async (opts: Record<string, unknown>) => {
+      stretchSchedules.push(opts);
+      return opts;
+    }),
+    start: vi.fn(async (opts: Record<string, unknown>) => opts),
+    stop: vi.fn(async () => ({})),
+    setUpdateInterval: vi.fn(async () => undefined),
+    addBuffers: vi.fn(async () => 0),
+    dropBuffers: vi.fn(async () => ({ start: 0, end: 0 })),
+  }) as unknown as SignalsmithStretchNode;
+
+  const advanceTime = (deltaSec: number) => {
+    currentTime += deltaSec;
+    const pending = [...rafQueue.entries()];
+    rafQueue.clear();
+    for (const [, cb] of pending) {
+      cb(currentTime * 1000);
+    }
+  };
+
+  return {
+    ctx,
+    stretchNode,
+    gainNodes,
+    sourceNodes,
+    stretchSchedules,
+    advanceTime,
+    requestAnimationFrameFn: (cb: FrameRequestCallback) => {
+      rafId += 1;
+      rafQueue.set(rafId, cb);
+      return rafId;
+    },
+    cancelAnimationFrameFn: (id: number) => {
+      rafQueue.delete(id);
+    },
+  };
+}
+
+describe('DualStemAudioEngine', () => {
+  it('routes dual aligned stems through gain crossfades into a single SignalsmithStretch node', async () => {
+    const env = createMockAudioEnv();
+    const engine = new DualStemAudioEngine({
+      createAudioContext: () => env.ctx,
+      createStretchNode: async () => env.stretchNode,
+      requestAnimationFrameFn: env.requestAnimationFrameFn,
+      cancelAnimationFrameFn: env.cancelAnimationFrameFn,
+    });
+
+    const { vocal, inst } = createSyntheticDualStemWavBuffers({ durationSec: 12, sampleRate: 8000 });
+    await engine.loadFromBuffers('recipe-fixture', vocal, inst);
+
+    expect(engine.getSnapshot().status).toBe('ready');
+    expect(engine.getSnapshot().durationSec).toBeCloseTo(12, 3);
+    expect(engine.getDecodedBuffers().vocal).not.toBeNull();
+    expect(engine.getDecodedBuffers().inst).not.toBeNull();
+
+    // Gain nodes: [vocalGain, instGain, mixBus, masterGain]
+    expect(env.gainNodes).toHaveLength(4);
+    const [vocalGain, instGain, mixBus, masterGain] = env.gainNodes;
+    expect(vocalGain.connections).toContain(mixBus);
+    expect(instGain.connections).toContain(mixBus);
+    expect(mixBus.connections).toContain(env.stretchNode);
+    expect((env.stretchNode as unknown as MockAudioNode).connections).toContain(masterGain);
+
+    await engine.play(2.5);
+    expect(env.sourceNodes).toHaveLength(2);
+    const [vocalSource, instSource] = env.sourceNodes;
+    expect(vocalSource.startedAt).toEqual({ when: 0, offset: 2.5 });
+    expect(instSource.startedAt).toEqual({ when: 0, offset: 2.5 });
+    expect(vocalSource.playbackRate.value).toBe(1.0);
+    expect(instSource.playbackRate.value).toBe(1.0);
+    expect(env.stretchSchedules.at(-1)).toMatchObject({ active: true, semitones: 0, output: 0 });
+  });
+
+  it('crossfades vocal and instrumental gains over 30 ms when switching listening modes', async () => {
+    const env = createMockAudioEnv();
+    const engine = new DualStemAudioEngine({
+      createAudioContext: () => env.ctx,
+      createStretchNode: async () => env.stretchNode,
+      requestAnimationFrameFn: env.requestAnimationFrameFn,
+      cancelAnimationFrameFn: env.cancelAnimationFrameFn,
+    });
+    const { vocal, inst } = createSyntheticDualStemWavBuffers({ durationSec: 10, sampleRate: 8000 });
+    await engine.loadFromBuffers('song-1', vocal, inst);
+
+    const [vocalGain, instGain] = env.gainNodes;
+
+    engine.setListeningMode('guide');
+    expect(engine.getSnapshot().listeningMode).toBe('guide');
+    expect(vocalGain.gain.calls.at(-1)).toEqual({
+      method: 'linearRampToValueAtTime',
+      value: 0.3,
+      time: 0.03,
+    });
+    expect(instGain.gain.calls.at(-1)).toEqual({
+      method: 'linearRampToValueAtTime',
+      value: 0.9,
+      time: 0.03,
+    });
+
+    engine.setListeningMode('inst');
+    expect(vocalGain.gain.value).toBe(0);
+    expect(instGain.gain.value).toBe(1);
+  });
+
+  it('preserves pitch via SignalsmithStretch semitones when changing playback rate', async () => {
+    const env = createMockAudioEnv();
+    const engine = new DualStemAudioEngine({
+      createAudioContext: () => env.ctx,
+      createStretchNode: async () => env.stretchNode,
+      requestAnimationFrameFn: env.requestAnimationFrameFn,
+      cancelAnimationFrameFn: env.cancelAnimationFrameFn,
+    });
+    const { vocal, inst } = createSyntheticDualStemWavBuffers({ durationSec: 20, sampleRate: 8000 });
+    await engine.loadFromBuffers('song-1', vocal, inst);
+
+    await engine.play(0);
+    env.advanceTime(1.0);
+
+    engine.setPlaybackRate(0.75);
+    expect(engine.getSnapshot().playbackRate).toBe(0.75);
+
+    const [vocalSource, instSource] = env.sourceNodes;
+    expect(vocalSource.playbackRate.value).toBe(0.75);
+    expect(instSource.playbackRate.value).toBe(0.75);
+
+    const lastSchedule = env.stretchSchedules.at(-1);
+    expect(lastSchedule?.active).toBe(true);
+    expect(lastSchedule?.semitones).toBeCloseTo(4.98045, 4);
+    expect(lastSchedule?.output).toBeCloseTo(1.0, 5);
+  });
+
+  it('applies synchronized loop bounds and reports latency-compensated time via subscribeTime', async () => {
+    const env = createMockAudioEnv({ stretchLatencySec: 0.12, baseLatency: 0.01, outputLatency: 0.02 });
+    const engine = new DualStemAudioEngine({
+      createAudioContext: () => env.ctx,
+      createStretchNode: async () => env.stretchNode,
+      requestAnimationFrameFn: env.requestAnimationFrameFn,
+      cancelAnimationFrameFn: env.cancelAnimationFrameFn,
+    });
+    const { vocal, inst } = createSyntheticDualStemWavBuffers({ durationSec: 20, sampleRate: 8000 });
+    await engine.loadFromBuffers('song-1', vocal, inst);
+
+    const reportedTimes: number[] = [];
+    const unsubscribeTime = engine.subscribeTime((t) => reportedTimes.push(t));
+    const stateEvents: number[] = [];
+    const unsubscribeState = engine.subscribeState(() => stateEvents.push(1));
+
+    engine.setLoop({ mode: 'ab', startSec: 4, endSec: 6 });
+    await engine.play(4);
+
+    const [vocalSource, instSource] = env.sourceNodes;
+    expect(vocalSource.loop).toBe(true);
+    expect(vocalSource.loopStart).toBe(4);
+    expect(vocalSource.loopEnd).toBe(6);
+    expect(instSource.loop).toBe(true);
+    expect(instSource.loopStart).toBe(4);
+    expect(instSource.loopEnd).toBe(6);
+
+    const stateCountAfterPlay = stateEvents.length;
+    env.advanceTime(0.5);
+    // 4 + 0.5 - (0.12 + 0.01 + 0.02) = 4.35
+    expect(reportedTimes.at(-1)).toBeCloseTo(4.35, 4);
+
+    // Advance past loopEnd (6.0): wraps inside [4, 6)
+    env.advanceTime(2.0);
+    // raw = 4 + 2.5 = 6.5 -> compensated = 6.35 -> wrapped = 4.35
+    expect(reportedTimes.at(-1)).toBeCloseTo(4.35, 4);
+
+    // High-frequency ticks must NOT emit discrete state events
+    expect(stateEvents.length).toBe(stateCountAfterPlay);
+
+    unsubscribeTime();
+    unsubscribeState();
+  });
+
+  it('releases source nodes and nulls AudioBuffers on unload()', async () => {
+    const env = createMockAudioEnv();
+    const engine = new DualStemAudioEngine({
+      createAudioContext: () => env.ctx,
+      createStretchNode: async () => env.stretchNode,
+      requestAnimationFrameFn: env.requestAnimationFrameFn,
+      cancelAnimationFrameFn: env.cancelAnimationFrameFn,
+    });
+    const { vocal, inst } = createSyntheticDualStemWavBuffers({ durationSec: 10, sampleRate: 8000 });
+    await engine.loadFromBuffers('song-1', vocal, inst);
+    await engine.play(0);
+
+    const [vocalSource, instSource] = env.sourceNodes;
+    engine.unload();
+
+    expect(vocalSource.stopped).toBe(true);
+    expect(instSource.stopped).toBe(true);
+    expect(vocalSource.disconnected).toBe(true);
+    expect(instSource.disconnected).toBe(true);
+    expect(engine.getDecodedBuffers()).toEqual({ vocal: null, inst: null });
+    expect(engine.getSnapshot().songId).toBeNull();
+    expect(engine.getSnapshot().isPlaying).toBe(false);
+    expect(engine.getSnapshot().status).toBe('idle');
+  });
+
+  it('enforces mutual audio focus across registered channels', async () => {
+    const env = createMockAudioEnv();
+    const engine = new DualStemAudioEngine({
+      createAudioContext: () => env.ctx,
+      createStretchNode: async () => env.stretchNode,
+      requestAnimationFrameFn: env.requestAnimationFrameFn,
+      cancelAnimationFrameFn: env.cancelAnimationFrameFn,
+    });
+    const { vocal, inst } = createSyntheticDualStemWavBuffers({ durationSec: 10, sampleRate: 8000 });
+    await engine.loadFromBuffers('song-1', vocal, inst);
+
+    const stopTts = vi.fn();
+    const stopRec = vi.fn();
+    const unregTts = engine.registerExclusiveAudio('tts', stopTts);
+    engine.registerExclusiveAudio('recording', stopRec);
+
+    // Main play stops other channels
+    await engine.play(0);
+    expect(stopTts).toHaveBeenCalledTimes(1);
+    expect(stopRec).toHaveBeenCalledTimes(1);
+    expect(engine.getSnapshot().isPlaying).toBe(true);
+
+    // External channel claiming focus pauses main engine
+    engine.claimAudioFocus('recording');
+    expect(engine.getSnapshot().isPlaying).toBe(false);
+    expect(stopTts).toHaveBeenCalledTimes(2);
+    expect(stopRec).toHaveBeenCalledTimes(1);
+
+    // Unregistered channel is no longer notified
+    unregTts();
+    engine.claimAudioFocus('main');
+    expect(stopTts).toHaveBeenCalledTimes(2);
+  });
+
+  it('falls back to single-track <audio preservesPitch> when AudioWorklet init fails', async () => {
+    const env = createMockAudioEnv();
+    let audioPaused = true;
+    const fakeAudio = {
+      src: '',
+      currentTime: 0,
+      duration: 15,
+      playbackRate: 1,
+      preservesPitch: false,
+      get paused() {
+        return audioPaused;
+      },
+      play: vi.fn(async () => {
+        audioPaused = false;
+      }),
+      pause: vi.fn(() => {
+        audioPaused = true;
+      }),
+      load: vi.fn(),
+      removeAttribute: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as HTMLAudioElement;
+
+    const origCreateObjectURL = URL.createObjectURL;
+    const origRevokeObjectURL = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn(() => 'blob:mock-vocal');
+    URL.revokeObjectURL = vi.fn();
+
+    try {
+      const engine = new DualStemAudioEngine({
+        createAudioContext: () => env.ctx,
+        createStretchNode: async () => {
+          throw new Error('AudioWorklet unsupported');
+        },
+        createFallbackAudio: () => fakeAudio,
+        requestAnimationFrameFn: env.requestAnimationFrameFn,
+        cancelAnimationFrameFn: env.cancelAnimationFrameFn,
+      });
+
+      const { vocal, inst } = createSyntheticDualStemWavBuffers({ durationSec: 15, sampleRate: 8000 });
+      await engine.loadFromBuffers('song-1', vocal, inst);
+
+      expect(engine.getSnapshot().status).toBe('degraded');
+      expect(engine.getSnapshot().degradedReason).toMatch(/AudioWorklet|降级/);
+      expect(fakeAudio.preservesPitch).toBe(true);
+      expect(fakeAudio.src).toBe('blob:mock-vocal');
+
+      engine.setPlaybackRate(0.75);
+      expect(fakeAudio.playbackRate).toBe(0.75);
+
+      await engine.play(0);
+      expect(fakeAudio.play).toHaveBeenCalledTimes(1);
+
+      engine.unload();
+      expect(fakeAudio.pause).toHaveBeenCalled();
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock-vocal');
+    } finally {
+      URL.createObjectURL = origCreateObjectURL;
+      URL.revokeObjectURL = origRevokeObjectURL;
+    }
+  });
+});
