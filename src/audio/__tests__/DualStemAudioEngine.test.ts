@@ -436,4 +436,51 @@ describe('DualStemAudioEngine', () => {
       URL.revokeObjectURL = origRevokeObjectURL;
     }
   });
+
+  it('times out and falls back to <audio preservesPitch> if AudioWorklet init hangs', async () => {
+    const env = createMockAudioEnv();
+    const fakeAudio = {
+      src: '',
+      currentTime: 0,
+      duration: 10,
+      playbackRate: 1,
+      preservesPitch: false,
+      paused: true,
+      play: vi.fn(async () => {}),
+      pause: vi.fn(),
+      load: vi.fn(),
+      removeAttribute: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as HTMLAudioElement;
+
+    const origCreateObjectURL = URL.createObjectURL;
+    const origRevokeObjectURL = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn(() => 'blob:mock-timeout');
+    URL.revokeObjectURL = vi.fn();
+
+    try {
+      const engine = new DualStemAudioEngine({
+        createAudioContext: () => env.ctx,
+        createStretchNode: () => new Promise(() => {}),
+        createFallbackAudio: () => fakeAudio,
+        stretchInitTimeoutMs: 25,
+        requestAnimationFrameFn: env.requestAnimationFrameFn,
+        cancelAnimationFrameFn: env.cancelAnimationFrameFn,
+      });
+
+      const { vocal, inst } = createSyntheticDualStemWavBuffers({ durationSec: 10, sampleRate: 8000 });
+      await engine.loadFromBuffers('song-timeout', vocal, inst);
+
+      expect(engine.getSnapshot().status).toBe('degraded');
+      expect(engine.getSnapshot().durationSec).toBeCloseTo(10, 2);
+      expect(fakeAudio.preservesPitch).toBe(true);
+      expect(fakeAudio.src).toBe('blob:mock-timeout');
+
+      engine.unload();
+    } finally {
+      URL.createObjectURL = origCreateObjectURL;
+      URL.revokeObjectURL = origRevokeObjectURL;
+    }
+  });
 });

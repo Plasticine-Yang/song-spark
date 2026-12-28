@@ -17,7 +17,7 @@ export function StageStepper({ stage, onSelectStage }: StageStepperProps) {
     <nav
       aria-label="学习闭环阶段"
       data-testid="stage-stepper"
-      className="flex gap-2 overflow-x-auto rounded-2xl border border-stone-200 bg-white p-1.5 shadow-xs"
+      className="grid grid-cols-2 gap-1.5 rounded-2xl border border-stone-200 bg-white p-1.5 shadow-xs sm:flex sm:gap-2"
     >
       {STAGES.map((item) => {
         const isActive = stage === item.id;
@@ -27,7 +27,7 @@ export function StageStepper({ stage, onSelectStage }: StageStepperProps) {
             type="button"
             onClick={() => onSelectStage(item.id)}
             aria-current={isActive ? 'step' : undefined}
-            className={`flex min-h-10 min-w-[108px] flex-1 shrink-0 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 sm:text-sm ${
+            className={`flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 sm:gap-2 sm:px-3 sm:text-sm ${
               isActive
                 ? 'bg-stone-900 text-white shadow-xs'
                 : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'

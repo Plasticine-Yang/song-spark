@@ -1,5 +1,5 @@
 import type { SignalsmithStretchNode } from 'signalsmith-stretch';
-import { resolveSongMediaUrl } from '../domain/assets';
+import { resolveAppAssetUrl, resolveSongMediaUrl } from '../domain/assets';
 import type { ListeningMode, SongPackV1 } from '../domain/types';
 import {
   clampPlaybackRate,
@@ -36,6 +36,7 @@ export interface EngineDeps {
   fetchFn?: typeof fetch;
   requestAnimationFrameFn?: (cb: FrameRequestCallback) => number;
   cancelAnimationFrameFn?: (id: number) => void;
+  stretchInitTimeoutMs?: number;
 }
 
 type StateListener = (snapshot: EngineSnapshot) => void;
@@ -54,11 +55,18 @@ function defaultCreateAudioContext(): AudioContext {
   return new AudioCtx();
 }
 
+const STRETCH_INIT_TIMEOUT_MS = 5000;
+
 async function defaultCreateStretchNode(ctx: AudioContext): Promise<SignalsmithStretchNode> {
   if (typeof AudioWorkletNode === 'undefined' || !ctx.audioWorklet) {
     throw new Error('AudioWorklet is not supported in this browser.');
   }
   const { default: SignalsmithStretch } = await import('signalsmith-stretch');
+  const workletUrl = new URL(
+    resolveAppAssetUrl('vendor/SignalsmithStretch.mjs'),
+    window.location.href,
+  ).href;
+  (SignalsmithStretch as unknown as { moduleUrl?: string }).moduleUrl = workletUrl;
   return SignalsmithStretch(ctx, {
     numberOfInputs: 1,
     numberOfOutputs: 1,
@@ -294,7 +302,20 @@ export class DualStemAudioEngine {
     }
 
     const createStretch = this.deps.createStretchNode ?? defaultCreateStretchNode;
-    const stretch = await createStretch(ctx);
+    const timeoutMs = this.deps.stretchInitTimeoutMs ?? STRETCH_INIT_TIMEOUT_MS;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stretch = await Promise.race([
+      createStretch(ctx),
+      new Promise<SignalsmithStretchNode>((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error(`AudioWorklet initialization timed out after ${timeoutMs}ms.`));
+        }, timeoutMs);
+      }),
+    ]).finally(() => {
+      if (timer !== undefined) {
+        clearTimeout(timer);
+      }
+    });
     const vocalGain = ctx.createGain();
     const instGain = ctx.createGain();
     const mixBus = ctx.createGain();
