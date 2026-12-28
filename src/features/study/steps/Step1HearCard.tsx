@@ -42,7 +42,7 @@ export function Step1HearCard({ pack, segment, onPlayLine }: Step1HearCardProps)
   const handlePlayLine = (line: LyricLineV1) => {
     setActiveLineId(line.id);
     const status = engine.getSnapshot().status;
-    if (status === 'ready' || status === 'degraded') {
+    if (status === 'ready' || status === 'degraded' || status === 'loading') {
       void engine.play(line.startSec);
     } else {
       engine.seek(line.startSec);

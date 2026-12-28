@@ -1,6 +1,10 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { IconPause, IconPlay } from '../../components/Icons';
-import type { DualStemAudioEngine, EngineSnapshot } from '../../audio/DualStemAudioEngine';
+import type {
+  AudioLoadProgress,
+  DualStemAudioEngine,
+  EngineSnapshot,
+} from '../../audio/DualStemAudioEngine';
 import { getAudioEngine } from '../../audio/engineInstance';
 import { LISTENING_MODES, SPEED_PRESETS } from '../../audio/gainMap';
 import { formatTimeSec, LOOP_MODES } from '../../audio/loopMath';
@@ -138,6 +142,90 @@ function formatPresetSpeed(rate: number): string {
   return rate === 1 ? '1.0x' : `${rate}x`;
 }
 
+function formatMegabytes(bytes: number): string {
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+const RING_RADIUS = 20;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+interface LoadingProgressTrackProps {
+  loadProgress: AudioLoadProgress | null;
+  pendingPlay: boolean;
+}
+
+function LoadingProgressTrack({ loadProgress, pendingPlay }: LoadingProgressTrackProps) {
+  const phase = loadProgress?.phase ?? 'initializing';
+  const loadedBytes = loadProgress?.loadedBytes ?? 0;
+  const totalBytes = loadProgress?.totalBytes ?? null;
+  const ratio =
+    phase === 'downloading' && loadProgress?.ratio !== null && loadProgress?.ratio !== undefined
+      ? Math.max(0, Math.min(1, loadProgress.ratio))
+      : null;
+  const percent = ratio !== null ? Math.round(ratio * 100) : null;
+
+  let statusText = '正在准备双轨音频…';
+  let phaseReadout = '准备中';
+
+  if (phase === 'downloading') {
+    if (totalBytes !== null && totalBytes > 0 && percent !== null) {
+      statusText = `正在加载双轨音频 · ${formatMegabytes(loadedBytes)} / ${formatMegabytes(totalBytes)}`;
+      phaseReadout = `${percent}%`;
+    } else if (loadedBytes > 0) {
+      statusText = `正在加载双轨音频 · ${formatMegabytes(loadedBytes)}`;
+      phaseReadout = '下载中';
+    } else {
+      statusText = '正在加载双轨音频…';
+      phaseReadout = '连接中';
+    }
+  } else if (phase === 'decoding') {
+    statusText = loadProgress?.fromCache
+      ? '已从本地缓存读取，正在解码…'
+      : '正在解码双轨音频…';
+    phaseReadout = '解码中';
+  }
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      data-testid="player-loading-status"
+      className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 py-0.5"
+    >
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="min-w-0 truncate font-medium text-[var(--pd-color-accent-ink)]">
+          {statusText}
+          {pendingPlay && (
+            <span className="ml-1.5 font-semibold text-[var(--pd-color-coral)]">
+              · 就绪后自动播放
+            </span>
+          )}
+        </span>
+        <span className="octo-nums shrink-0 font-semibold text-[var(--pd-color-coral)]">
+          {phaseReadout}
+        </span>
+      </div>
+      <div
+        role="progressbar"
+        aria-label="音频加载进度"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent ?? undefined}
+        className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--pd-color-accent-ink)]/18"
+      >
+        {ratio !== null ? (
+          <div
+            className="octo-progress-fill h-full w-full rounded-full bg-[var(--pd-color-coral)]"
+            style={{ transform: `scaleX(${Math.max(0.03, ratio)})` }}
+          />
+        ) : (
+          <div className="octo-load-bar h-full w-2/5 rounded-full bg-[var(--pd-color-coral)]" />
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function GlobalPlayerBar({ pack, engine: engineProp }: GlobalPlayerBarProps) {
   const engine = useMemo(() => engineProp ?? getAudioEngine(), [engineProp]);
   const [snapshot, setSnapshot] = useState<EngineSnapshot>(() => engine.getSnapshot());
@@ -261,39 +349,133 @@ export function GlobalPlayerBar({ pack, engine: engineProp }: GlobalPlayerBarPro
               className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--pd-radius-sm)] bg-[var(--pd-color-danger)]/25 px-3 py-1.5 text-xs text-[var(--pd-color-accent-ink)]"
             >
               <span className="min-w-0 truncate">{snapshot.errorMessage}</span>
-              {import.meta.env.DEV && (
+              <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => void handleLoadSyntheticDemo()}
+                  onClick={() => void engine.loadSong(pack)}
                   className="octo-press shrink-0 rounded-full bg-[var(--pd-color-surface-raised)] px-3 py-1 font-semibold text-[var(--pd-color-ink)]"
                 >
-                  加载演示音轨
+                  重新加载
                 </button>
-              )}
+                {import.meta.env.DEV && (
+                  <button
+                    type="button"
+                    onClick={() => void handleLoadSyntheticDemo()}
+                    className="octo-press shrink-0 rounded-full bg-[var(--pd-color-accent-ink)]/18 px-3 py-1 font-semibold text-[var(--pd-color-accent-ink)]"
+                  >
+                    加载演示音轨
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
           <div className="flex flex-wrap items-center gap-3">
-            {/* Primary transport + scrubber */}
+            {/* Primary transport + scrubber / loading progress */}
             <div className="flex min-w-[220px] flex-1 items-center gap-3">
-              <button
-                type="button"
-                aria-label={snapshot.isPlaying ? '暂停' : '播放'}
-                onClick={() => void engine.togglePlay()}
-                disabled={snapshot.status === 'loading' || snapshot.status === 'error'}
-                className={`octo-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-[var(--octo-shadow-pill)] disabled:cursor-not-allowed disabled:opacity-45 ${
-                  snapshot.isPlaying
-                    ? 'bg-[var(--pd-color-coral)] text-[var(--pd-color-navy)]'
-                    : 'bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-navy)]'
-                }`}
-              >
-                {snapshot.isPlaying ? (
-                  <IconPause className="h-4 w-4" />
-                ) : (
-                  <IconPlay className="h-4 w-4 translate-x-px" />
-                )}
-              </button>
-              <PlayerProgress engine={engine} durationSec={displayDuration} />
+              {snapshot.status === 'loading' ? (
+                (() => {
+                  const lp = snapshot.loadProgress;
+                  const determinateRatio =
+                    lp?.phase === 'downloading' && lp.ratio !== null
+                      ? Math.max(0, Math.min(1, lp.ratio))
+                      : null;
+                  const loadingPercent =
+                    determinateRatio !== null ? Math.round(determinateRatio * 100) : null;
+                  const loadingLabel = snapshot.pendingPlay
+                    ? '音频加载中，已预约就绪后自动播放，点击取消'
+                    : loadingPercent !== null
+                      ? `音频加载中 ${loadingPercent}%，点击预约就绪后自动播放`
+                      : '音频加载中，点击预约就绪后自动播放';
+                  return (
+                    <button
+                      type="button"
+                      aria-busy="true"
+                      aria-label={loadingLabel}
+                      onClick={() => void engine.togglePlay()}
+                      className={`octo-press relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
+                        snapshot.pendingPlay
+                          ? 'bg-[var(--pd-color-coral)]/18 text-[var(--pd-color-coral)]'
+                          : 'bg-[var(--pd-color-accent-ink)]/12 text-[var(--pd-color-accent-ink)]'
+                      }`}
+                    >
+                      <svg
+                        viewBox="0 0 44 44"
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 h-full w-full"
+                      >
+                        <circle
+                          cx="22"
+                          cy="22"
+                          r={RING_RADIUS}
+                          fill="none"
+                          stroke="var(--pd-color-accent-ink)"
+                          strokeOpacity="0.18"
+                          strokeWidth="2.5"
+                        />
+                        {determinateRatio !== null ? (
+                          <circle
+                            cx="22"
+                            cy="22"
+                            r={RING_RADIUS}
+                            fill="none"
+                            stroke="var(--pd-color-coral)"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeDasharray={RING_CIRCUMFERENCE}
+                            strokeDashoffset={RING_CIRCUMFERENCE * (1 - determinateRatio)}
+                            transform="rotate(-90 22 22)"
+                            className="octo-ring-progress"
+                          />
+                        ) : (
+                          <circle
+                            cx="22"
+                            cy="22"
+                            r={RING_RADIUS}
+                            fill="none"
+                            stroke="var(--pd-color-coral)"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeDasharray="34 92"
+                            className="octo-ring-spin"
+                          />
+                        )}
+                      </svg>
+                      <IconPlay
+                        className={`h-3.5 w-3.5 translate-x-px ${
+                          snapshot.pendingPlay ? '' : 'opacity-85'
+                        }`}
+                      />
+                    </button>
+                  );
+                })()
+              ) : (
+                <button
+                  type="button"
+                  aria-label={snapshot.isPlaying ? '暂停' : '播放'}
+                  onClick={() => void engine.togglePlay()}
+                  disabled={snapshot.status === 'error'}
+                  className={`octo-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-[var(--octo-shadow-pill)] disabled:cursor-not-allowed disabled:opacity-45 ${
+                    snapshot.isPlaying
+                      ? 'bg-[var(--pd-color-coral)] text-[var(--pd-color-navy)]'
+                      : 'bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-navy)]'
+                  }`}
+                >
+                  {snapshot.isPlaying ? (
+                    <IconPause className="h-4 w-4" />
+                  ) : (
+                    <IconPlay className="h-4 w-4 translate-x-px" />
+                  )}
+                </button>
+              )}
+              {snapshot.status === 'loading' ? (
+                <LoadingProgressTrack
+                  loadProgress={snapshot.loadProgress}
+                  pendingPlay={snapshot.pendingPlay}
+                />
+              ) : (
+                <PlayerProgress engine={engine} durationSec={displayDuration} />
+              )}
             </div>
 
             {/* Listening modes (4-tier crossfade, Octopot bright inner pill on navy dock) */}

@@ -24,6 +24,9 @@ function createFakeEngine() {
     loop: { mode: 'sequence' },
     degradedReason: null,
     errorMessage: null,
+    loadProgress: null,
+    pendingPlay: false,
+    audioSource: null,
   };
 
   const emitState = () => {
@@ -47,7 +50,11 @@ function createFakeEngine() {
     loadFromBuffers: vi.fn(async () => undefined),
     unload: vi.fn(() => undefined),
     togglePlay: vi.fn(async () => {
-      snapshot = { ...snapshot, isPlaying: !snapshot.isPlaying };
+      if (snapshot.status === 'loading') {
+        snapshot = { ...snapshot, pendingPlay: !snapshot.pendingPlay };
+      } else {
+        snapshot = { ...snapshot, isPlaying: !snapshot.isPlaying };
+      }
       emitState();
     }),
     seek: vi.fn((t: number) => {
@@ -79,7 +86,14 @@ function createFakeEngine() {
       emitState();
     },
     setError: (errorMessage: string) => {
-      snapshot = { ...snapshot, status: 'error', errorMessage };
+      snapshot = { ...snapshot, status: 'error', errorMessage, loadProgress: null, pendingPlay: false };
+      emitState();
+    },
+    setLoading: (
+      loadProgress: NonNullable<ReturnType<DualStemAudioEngine['getSnapshot']>['loadProgress']>,
+      pendingPlay = false,
+    ) => {
+      snapshot = { ...snapshot, status: 'loading', loadProgress, pendingPlay };
       emitState();
     },
   };
@@ -156,7 +170,52 @@ describe('GlobalPlayerBar', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/AudioWorklet/);
   });
 
-  it('guards synthetic demo loader button behind import.meta.env.DEV in error banner', () => {
+  it('shows determinate loading progress, cache-hit decoding message, and arms/cancels autoplay on click', async () => {
+    const user = userEvent.setup();
+    const fake = createFakeEngine();
+    render(<GlobalPlayerBar pack={pack} engine={fake as unknown as DualStemAudioEngine} />);
+
+    act(() => {
+      fake.setLoading({
+        phase: 'downloading',
+        ratio: 0.42,
+        loadedBytes: 2.8 * 1024 * 1024,
+        totalBytes: 6.8 * 1024 * 1024,
+        fromCache: false,
+      });
+    });
+
+    expect(screen.getByTestId('player-loading-status')).toHaveTextContent('2.8 MB / 6.8 MB');
+    expect(screen.getByTestId('player-loading-status')).toHaveTextContent('42%');
+    expect(screen.getByRole('progressbar', { name: '音频加载进度' })).toHaveAttribute('aria-valuenow', '42');
+
+    const loadingBtn = screen.getByRole('button', { name: '音频加载中 42%，点击预约就绪后自动播放' });
+    expect(loadingBtn).toBeEnabled();
+    expect(loadingBtn).toHaveAttribute('aria-busy', 'true');
+
+    await user.click(loadingBtn);
+    expect(fake.togglePlay).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('player-loading-status')).toHaveTextContent('就绪后自动播放');
+
+    const armedBtn = screen.getByRole('button', { name: '音频加载中，已预约就绪后自动播放，点击取消' });
+    await user.click(armedBtn);
+    expect(screen.getByTestId('player-loading-status')).not.toHaveTextContent('就绪后自动播放');
+
+    act(() => {
+      fake.setLoading({
+        phase: 'decoding',
+        ratio: 1,
+        loadedBytes: 6.8 * 1024 * 1024,
+        totalBytes: 6.8 * 1024 * 1024,
+        fromCache: true,
+      });
+    });
+    expect(screen.getByTestId('player-loading-status')).toHaveTextContent('已从本地缓存读取，正在解码');
+    expect(screen.getByTestId('player-loading-status')).toHaveTextContent('解码中');
+  });
+
+  it('guards synthetic demo loader behind DEV while keeping retry button visible in production', async () => {
+    const user = userEvent.setup();
     const fake = createFakeEngine();
     const { rerender } = render(
       <GlobalPlayerBar pack={pack} engine={fake as unknown as DualStemAudioEngine} />,
@@ -167,12 +226,17 @@ describe('GlobalPlayerBar', () => {
     });
     expect(screen.getByRole('alert')).toHaveTextContent('未能加载双轨音频');
     expect(screen.getByRole('button', { name: '加载演示音轨' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '重新加载' })).toBeInTheDocument();
 
     vi.stubEnv('DEV', false);
     try {
       rerender(<GlobalPlayerBar pack={pack} engine={fake as unknown as DualStemAudioEngine} />);
       expect(screen.getByRole('alert')).toHaveTextContent('未能加载双轨音频');
       expect(screen.queryByRole('button', { name: '加载演示音轨' })).not.toBeInTheDocument();
+      const retryBtn = screen.getByRole('button', { name: '重新加载' });
+      expect(retryBtn).toBeInTheDocument();
+      await user.click(retryBtn);
+      expect(fake.loadSong).toHaveBeenCalledTimes(2);
     } finally {
       vi.unstubAllEnvs();
     }

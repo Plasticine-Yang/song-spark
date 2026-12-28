@@ -483,4 +483,132 @@ describe('DualStemAudioEngine', () => {
       URL.revokeObjectURL = origRevokeObjectURL;
     }
   });
+
+  it('emits loading progress phases, reuses cache on second load, and queues autoplay while loading', async () => {
+    const env = createMockAudioEnv();
+    const cacheMap = new Map<string, ArrayBuffer>();
+    const memoryCache = {
+      get: vi.fn(async (url: string, version?: string) => {
+        const hit = cacheMap.get(`${url}?v=${version ?? ''}`);
+        return hit ? hit.slice(0) : null;
+      }),
+      put: vi.fn(async (url: string, buffer: ArrayBuffer, opts?: { version?: string }) => {
+        cacheMap.set(`${url}?v=${opts?.version ?? ''}`, buffer.slice(0));
+      }),
+    };
+
+    const { vocal, inst } = createSyntheticDualStemWavBuffers({ durationSec: 8, sampleRate: 8000 });
+    let releaseFetch!: () => void;
+    const fetchGate = new Promise<void>((resolve) => {
+      releaseFetch = resolve;
+    });
+    const fetchFn = vi.fn(async (input: RequestInfo | URL) => {
+      await fetchGate;
+      const bytes = String(input).includes('vocal') ? vocal : inst;
+      return new Response(bytes.slice(0), {
+        status: 200,
+        headers: {
+          'Content-Type': 'audio/wav',
+          'Content-Length': String(bytes.byteLength),
+        },
+      });
+    }) as unknown as typeof fetch;
+
+    const engine = new DualStemAudioEngine({
+      createAudioContext: () => env.ctx,
+      createStretchNode: async () => env.stretchNode,
+      fetchFn,
+      audioCache: memoryCache,
+      requestAnimationFrameFn: env.requestAnimationFrameFn,
+      cancelAnimationFrameFn: env.cancelAnimationFrameFn,
+    });
+
+    const phases: Array<string | undefined> = [];
+    const pendingFlags: boolean[] = [];
+    engine.subscribeState((snap) => {
+      phases.push(snap.loadProgress?.phase);
+      pendingFlags.push(snap.pendingPlay);
+    });
+
+    const loadPromise = engine.loadFromUrls('song-cache', './vocal.wav', './inst.wav', {
+      cacheVersion: 'sha-1',
+    });
+    await Promise.resolve();
+
+    // Queue play while still loading
+    await engine.play(2.0);
+    expect(engine.getSnapshot().status).toBe('loading');
+    expect(engine.getSnapshot().pendingPlay).toBe(true);
+
+    // Release fetch and finish loading
+    releaseFetch();
+    await loadPromise;
+    await Promise.resolve();
+
+    expect(phases).toContain('initializing');
+    expect(phases).toContain('downloading');
+    expect(phases).toContain('decoding');
+    expect(pendingFlags).toContain(true);
+    expect(engine.getSnapshot().status).toBe('ready');
+    expect(engine.getSnapshot().audioSource).toBe('network');
+    expect(engine.getSnapshot().pendingPlay).toBe(false);
+    expect(engine.getSnapshot().isPlaying).toBe(true);
+    expect(env.sourceNodes[0].startedAt?.offset).toBeCloseTo(2.0, 2);
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+
+    // Second load hits cache with zero extra fetch calls
+    await engine.loadFromUrls('song-cache', './vocal.wav', './inst.wav', {
+      cacheVersion: 'sha-1',
+    });
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+    expect(engine.getSnapshot().audioSource).toBe('cache');
+    expect(engine.getSnapshot().status).toBe('ready');
+  });
+
+  it('cancels queued autoplay on second togglePlay or unload during loading', async () => {
+    const env = createMockAudioEnv();
+    let releaseFetch!: () => void;
+    const fetchGate = new Promise<void>((resolve) => {
+      releaseFetch = resolve;
+    });
+    const { vocal, inst } = createSyntheticDualStemWavBuffers({ durationSec: 6, sampleRate: 8000 });
+    const fetchFn = vi.fn(async (input: RequestInfo | URL) => {
+      await fetchGate;
+      return new Response((String(input).includes('vocal') ? vocal : inst).slice(0), {
+        status: 200,
+      });
+    }) as unknown as typeof fetch;
+
+    const engine = new DualStemAudioEngine({
+      createAudioContext: () => env.ctx,
+      createStretchNode: async () => env.stretchNode,
+      fetchFn,
+      audioCache: { get: async () => null, put: async () => undefined },
+      requestAnimationFrameFn: env.requestAnimationFrameFn,
+      cancelAnimationFrameFn: env.cancelAnimationFrameFn,
+    });
+
+    const loadPromise = engine.loadFromUrls('song-cancel', './vocal.wav', './inst.wav');
+    await Promise.resolve();
+
+    await engine.togglePlay();
+    expect(engine.getSnapshot().pendingPlay).toBe(true);
+
+    await engine.togglePlay();
+    expect(engine.getSnapshot().pendingPlay).toBe(false);
+
+    releaseFetch();
+    await loadPromise;
+    await Promise.resolve();
+    expect(engine.getSnapshot().isPlaying).toBe(false);
+
+    // Verify unload clears pendingPlay
+    const loadPromise2 = engine.loadFromUrls('song-cancel', './vocal.wav', './inst.wav');
+    await Promise.resolve();
+    await engine.play(1);
+    expect(engine.getSnapshot().pendingPlay).toBe(true);
+    engine.unload();
+    expect(engine.getSnapshot().pendingPlay).toBe(false);
+    await loadPromise2;
+  });
 });

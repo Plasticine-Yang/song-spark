@@ -2,6 +2,13 @@ import type { SignalsmithStretchNode } from 'signalsmith-stretch';
 import { resolveAppAssetUrl, resolveSongMediaUrl } from '../domain/assets';
 import type { ListeningMode, SongPackV1 } from '../domain/types';
 import {
+  AudioHttpError,
+  createBrowserAudioCache,
+  loadAudioBufferWithCache,
+  type AudioCacheStore,
+  type AudioFetchProgress,
+} from './audioCache';
+import {
   clampPlaybackRate,
   CROSSFADE_DURATION_SEC,
   getGainsForListeningMode,
@@ -17,6 +24,18 @@ import {
 
 export type EngineStatus = 'idle' | 'loading' | 'ready' | 'degraded' | 'error';
 
+export type AudioLoadPhase = 'initializing' | 'downloading' | 'decoding';
+
+export type AudioSourceKind = 'network' | 'cache' | 'buffer';
+
+export interface AudioLoadProgress {
+  phase: AudioLoadPhase;
+  ratio: number | null;
+  loadedBytes: number;
+  totalBytes: number | null;
+  fromCache: boolean;
+}
+
 export interface EngineSnapshot {
   status: EngineStatus;
   songId: string | null;
@@ -27,6 +46,9 @@ export interface EngineSnapshot {
   loop: LoopConfig;
   degradedReason: string | null;
   errorMessage: string | null;
+  loadProgress: AudioLoadProgress | null;
+  pendingPlay: boolean;
+  audioSource: AudioSourceKind | null;
 }
 
 export interface EngineDeps {
@@ -34,6 +56,7 @@ export interface EngineDeps {
   createStretchNode?: (ctx: AudioContext) => Promise<SignalsmithStretchNode>;
   createFallbackAudio?: () => HTMLAudioElement;
   fetchFn?: typeof fetch;
+  audioCache?: AudioCacheStore;
   requestAnimationFrameFn?: (cb: FrameRequestCallback) => number;
   cancelAnimationFrameFn?: (id: number) => void;
   stretchInitTimeoutMs?: number;
@@ -158,6 +181,9 @@ export class DualStemAudioEngine {
   private loop: LoopConfig = { mode: 'sequence' };
   private degradedReason: string | null = null;
   private errorMessage: string | null = null;
+  private loadProgress: AudioLoadProgress | null = null;
+  private audioSource: AudioSourceKind | null = null;
+  private pendingPlayOffsetSec: number | null = null;
 
   private anchorCtxTime = 0;
   private anchorOffsetSec = 0;
@@ -192,6 +218,9 @@ export class DualStemAudioEngine {
       loop: { ...this.loop },
       degradedReason: this.degradedReason,
       errorMessage: this.errorMessage,
+      loadProgress: this.loadProgress ? { ...this.loadProgress } : null,
+      pendingPlay: this.pendingPlayOffsetSec !== null,
+      audioSource: this.audioSource,
     };
   }
 
@@ -476,11 +505,21 @@ export class DualStemAudioEngine {
   ): Promise<void> {
     this.unload();
     const token = ++this.loadToken;
+    const totalBytes = vocalArrayBuffer.byteLength + instArrayBuffer.byteLength;
     this.songId = songId;
     this.status = 'loading';
     this.errorMessage = null;
     this.degradedReason = null;
     this.isDegraded = false;
+    this.audioSource = null;
+    this.pendingPlayOffsetSec = null;
+    this.loadProgress = {
+      phase: 'decoding',
+      ratio: null,
+      loadedBytes: totalBytes,
+      totalBytes,
+      fromCache: false,
+    };
     this.emitState();
 
     // Preserve a copy of vocal audio bytes and compute fallback duration in case AudioWorklet init fails
@@ -500,8 +539,15 @@ export class DualStemAudioEngine {
       const objectUrl = URL.createObjectURL(blob);
       this.fallbackObjectUrl = objectUrl;
       this.setupFallbackAudio(objectUrl, fallbackDurationSec, DEFAULT_DEGRADED_REASON);
+      this.loadProgress = null;
+      this.audioSource = 'buffer';
+      const queuedOffset = this.pendingPlayOffsetSec;
+      this.pendingPlayOffsetSec = null;
       this.emitState();
       this.emitTime(0);
+      if (queuedOffset !== null) {
+        void this.play(queuedOffset);
+      }
       return;
     }
 
@@ -524,8 +570,15 @@ export class DualStemAudioEngine {
       this.anchorCtxTime = this.ctx.currentTime;
       this.status = 'ready';
       this.errorMessage = null;
+      this.loadProgress = null;
+      this.audioSource = 'buffer';
+      const queuedOffset = this.pendingPlayOffsetSec;
+      this.pendingPlayOffsetSec = null;
       this.emitState();
       this.emitTime(0);
+      if (queuedOffset !== null) {
+        void this.play(queuedOffset);
+      }
     } catch (err) {
       if (token !== this.loadToken) {
         return;
@@ -533,6 +586,8 @@ export class DualStemAudioEngine {
       this.vocalBuffer = null;
       this.instBuffer = null;
       this.status = 'error';
+      this.loadProgress = null;
+      this.pendingPlayOffsetSec = null;
       this.errorMessage = err instanceof Error ? err.message : '音频解码失败。';
       this.emitState();
     }
@@ -542,7 +597,7 @@ export class DualStemAudioEngine {
     songId: string,
     vocalUrl: string,
     instUrl: string,
-    options?: { fallbackDurationSec?: number },
+    options?: { fallbackDurationSec?: number; cacheVersion?: string },
   ): Promise<void> {
     this.unload();
     const token = ++this.loadToken;
@@ -553,6 +608,15 @@ export class DualStemAudioEngine {
     this.errorMessage = null;
     this.degradedReason = null;
     this.isDegraded = false;
+    this.audioSource = null;
+    this.pendingPlayOffsetSec = null;
+    this.loadProgress = {
+      phase: 'initializing',
+      ratio: null,
+      loadedBytes: 0,
+      totalBytes: null,
+      fromCache: false,
+    };
     this.emitState();
 
     try {
@@ -566,29 +630,104 @@ export class DualStemAudioEngine {
         options?.fallbackDurationSec ?? 0,
         DEFAULT_DEGRADED_REASON,
       );
+      this.loadProgress = null;
+      this.audioSource = 'network';
+      const queuedOffset = this.pendingPlayOffsetSec;
+      this.pendingPlayOffsetSec = null;
       this.emitState();
       this.emitTime(0);
+      if (queuedOffset !== null) {
+        void this.play(queuedOffset);
+      }
       return;
     }
 
+    if (token !== this.loadToken || abortController.signal.aborted) {
+      return;
+    }
+
+    this.loadProgress = {
+      phase: 'downloading',
+      ratio: null,
+      loadedBytes: 0,
+      totalBytes: null,
+      fromCache: false,
+    };
+    this.emitState();
+
     const fetchImpl = this.deps.fetchFn ?? fetch;
-    try {
-      const [vocalRes, instRes] = await Promise.all([
-        fetchImpl(vocalUrl, { signal: abortController.signal }),
-        fetchImpl(instUrl, { signal: abortController.signal }),
-      ]);
-      if (!vocalRes.ok || !instRes.ok) {
-        throw new Error(
-          `未能加载双轨音频（人声 ${vocalRes.status} / 伴奏 ${instRes.status}）。请先运行 pnpm sync:media 或使用演示合成音轨。`,
-        );
-      }
-      const [vocalBuf, instBuf] = await Promise.all([vocalRes.arrayBuffer(), instRes.arrayBuffer()]);
-      if (token !== this.loadToken || !this.ctx) {
+    const cacheStore = this.deps.audioCache ?? createBrowserAudioCache();
+
+    let vocalProg: AudioFetchProgress = { loadedBytes: 0, totalBytes: null };
+    let instProg: AudioFetchProgress = { loadedBytes: 0, totalBytes: null };
+    let lastEmitAt = 0;
+
+    const emitDownloadProgress = (force = false) => {
+      if (token !== this.loadToken || abortController.signal.aborted) {
         return;
       }
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      if (!force && now - lastEmitAt < 50) {
+        return;
+      }
+      lastEmitAt = now;
+      const loadedBytes = vocalProg.loadedBytes + instProg.loadedBytes;
+      const totalBytes =
+        vocalProg.totalBytes !== null && instProg.totalBytes !== null
+          ? vocalProg.totalBytes + instProg.totalBytes
+          : null;
+      const ratio = totalBytes !== null && totalBytes > 0 ? Math.min(1, loadedBytes / totalBytes) : null;
+      this.loadProgress = {
+        phase: 'downloading',
+        ratio,
+        loadedBytes,
+        totalBytes,
+        fromCache: false,
+      };
+      this.emitState();
+    };
+
+    try {
+      const [vocalResult, instResult] = await Promise.all([
+        loadAudioBufferWithCache(vocalUrl, {
+          version: options?.cacheVersion,
+          fetchFn: fetchImpl,
+          cache: cacheStore,
+          signal: abortController.signal,
+          onProgress: (p) => {
+            vocalProg = p;
+            emitDownloadProgress(false);
+          },
+        }),
+        loadAudioBufferWithCache(instUrl, {
+          version: options?.cacheVersion,
+          fetchFn: fetchImpl,
+          cache: cacheStore,
+          signal: abortController.signal,
+          onProgress: (p) => {
+            instProg = p;
+            emitDownloadProgress(false);
+          },
+        }),
+      ]);
+      if (token !== this.loadToken || !this.ctx || abortController.signal.aborted) {
+        return;
+      }
+
+      const fromCache = vocalResult.fromCache && instResult.fromCache;
+      const totalBytes = vocalResult.buffer.byteLength + instResult.buffer.byteLength;
+      this.loadProgress = {
+        phase: 'decoding',
+        ratio: 1,
+        loadedBytes: totalBytes,
+        totalBytes,
+        fromCache,
+      };
+      this.emitState();
+
       const [decodedVocal, decodedInst] = await Promise.all([
-        this.ctx.decodeAudioData(vocalBuf),
-        this.ctx.decodeAudioData(instBuf),
+        this.ctx.decodeAudioData(vocalResult.buffer),
+        this.ctx.decodeAudioData(instResult.buffer),
       ]);
       if (token !== this.loadToken) {
         return;
@@ -600,8 +739,15 @@ export class DualStemAudioEngine {
       this.anchorCtxTime = this.ctx.currentTime;
       this.status = 'ready';
       this.errorMessage = null;
+      this.loadProgress = null;
+      this.audioSource = fromCache ? 'cache' : 'network';
+      const queuedOffset = this.pendingPlayOffsetSec;
+      this.pendingPlayOffsetSec = null;
       this.emitState();
       this.emitTime(0);
+      if (queuedOffset !== null) {
+        void this.play(queuedOffset);
+      }
     } catch (err) {
       if (token !== this.loadToken || abortController.signal.aborted) {
         return;
@@ -609,7 +755,13 @@ export class DualStemAudioEngine {
       this.vocalBuffer = null;
       this.instBuffer = null;
       this.status = 'error';
-      this.errorMessage = err instanceof Error ? err.message : '音频加载失败。';
+      this.loadProgress = null;
+      this.pendingPlayOffsetSec = null;
+      if (err instanceof AudioHttpError) {
+        this.errorMessage = `未能加载双轨音频（HTTP ${err.status}）。请检查网络或稍后重试。`;
+      } else {
+        this.errorMessage = err instanceof Error ? err.message : '音频加载失败。';
+      }
       this.emitState();
     } finally {
       if (this.activeAbort === abortController) {
@@ -623,11 +775,31 @@ export class DualStemAudioEngine {
     const instUrl = resolveSongMediaUrl(pack.id, pack.media.instFile);
     await this.loadFromUrls(pack.id, vocalUrl, instUrl, {
       fallbackDurationSec: pack.durationSec,
+      cacheVersion: pack.media.sha256,
     });
   }
 
   async play(offsetSec?: number): Promise<void> {
-    if (this.status === 'idle' || this.status === 'loading' || this.status === 'error') {
+    if (this.status === 'loading') {
+      const target = typeof offsetSec === 'number' ? Math.max(0, offsetSec) : this.anchorOffsetSec;
+      this.pendingPlayOffsetSec = target;
+      if (typeof offsetSec === 'number') {
+        this.anchorOffsetSec = target;
+      }
+      // Unlock AudioContext synchronously within the user gesture so auto-play succeeds once decoded.
+      try {
+        const ctx = this.ensureAudioContext();
+        if (ctx.state === 'suspended') {
+          void ctx.resume();
+        }
+      } catch {
+        // Ignore unlock errors; ensureGraph/loadFromUrls will surface fallback or error.
+      }
+      this.emitState();
+      return;
+    }
+
+    if (this.status === 'idle' || this.status === 'error') {
       return;
     }
 
@@ -698,8 +870,13 @@ export class DualStemAudioEngine {
 
   pause(): void {
     if (!this.isPlaying) {
+      if (this.pendingPlayOffsetSec !== null) {
+        this.pendingPlayOffsetSec = null;
+        this.emitState();
+      }
       return;
     }
+    this.pendingPlayOffsetSec = null;
     const pausedTime = this.getCurrentTime();
     this.stopRaf();
 
@@ -719,6 +896,15 @@ export class DualStemAudioEngine {
   }
 
   async togglePlay(): Promise<void> {
+    if (this.status === 'loading') {
+      if (this.pendingPlayOffsetSec !== null) {
+        this.pendingPlayOffsetSec = null;
+        this.emitState();
+      } else {
+        await this.play();
+      }
+      return;
+    }
     if (this.isPlaying) {
       this.pause();
     } else {
@@ -843,6 +1029,9 @@ export class DualStemAudioEngine {
     this.status = 'idle';
     this.degradedReason = null;
     this.errorMessage = null;
+    this.loadProgress = null;
+    this.audioSource = null;
+    this.pendingPlayOffsetSec = null;
     this.emitState();
     this.emitTime(0);
   }

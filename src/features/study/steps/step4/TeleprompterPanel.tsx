@@ -42,7 +42,7 @@ export function TeleprompterPanel({
     onSelectLine(line);
     engine.seek(line.startSec);
     const status = engine.getSnapshot().status;
-    if (status === 'ready' || status === 'degraded') {
+    if (status === 'ready' || status === 'degraded' || status === 'loading') {
       void engine.play(line.startSec);
     }
   };

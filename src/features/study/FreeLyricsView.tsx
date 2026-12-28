@@ -57,7 +57,7 @@ export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyric
       setActiveLineId(line.id);
     }
     const status = engine.getSnapshot().status;
-    if (status === 'ready' || status === 'degraded') {
+    if (status === 'ready' || status === 'degraded' || status === 'loading') {
       void engine.play(line.startSec);
     } else {
       engine.seek(line.startSec);

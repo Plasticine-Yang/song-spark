@@ -275,6 +275,9 @@ describe('StudyWorkbench Variant C navigation, stages, FreeLyricsView, and share
       loop: { mode: 'sequence' },
       degradedReason: null,
       errorMessage: null,
+      loadProgress: null,
+      pendingPlay: false,
+      audioSource: null,
     };
     const stateListeners = new Set<(s: EngineSnapshot) => void>();
     const timeListeners = new Set<(t: number) => void>();
