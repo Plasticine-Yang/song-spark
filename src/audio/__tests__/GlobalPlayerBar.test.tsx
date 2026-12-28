@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import recipeFixture from '../../../content/songs/recipe-fixture/pack.json';
+import recipeFixture from '../../test/fixtures/recipe-fixture-pack.json';
 import type { SongPackV1 } from '../../domain/types';
 import { GlobalPlayerBar } from '../../features/player/GlobalPlayerBar';
 import { DualStemAudioEngine } from '../DualStemAudioEngine';

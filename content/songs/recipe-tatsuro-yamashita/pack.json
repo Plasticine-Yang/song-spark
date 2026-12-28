@@ -1,0 +1,2474 @@
+{
+  "schemaVersion": 1,
+  "id": "recipe-tatsuro-yamashita",
+  "targetLang": "ja",
+  "title": "RECIPE（レシピ）",
+  "artist": "山下達郎",
+  "subtitle": "TBS日曜劇場『グランメゾン東京』主題歌",
+  "levelHint": "N5–N4 · 抒情中慢板",
+  "durationSec": 221.51,
+  "defaultSegmentId": "chorus",
+  "media": {
+    "releaseTag": "song-media",
+    "archiveFile": "recipe-tatsuro-yamashita.tar.gz",
+    "sha256": "a85f92f5a78d7299b728f27ab62f4de6ad3588b15c1d795277844b6c04afe89d",
+    "vocalFile": "vocal.m4a",
+    "instFile": "inst.m4a"
+  },
+  "segments": [
+    {
+      "id": "verse1",
+      "shortLabel": "主歌 A",
+      "title": "主歌 A · Verse 1",
+      "desc": "开篇点题：为“你”挑选幸福的食谱，点燃蜡烛，把今天融进安心的汤里。",
+      "startSec": 1.18,
+      "endSec": 36.7,
+      "lines": [
+        {
+          "id": "L1",
+          "startSec": 1.18,
+          "endSec": 9.35,
+          "naturalZh": "为你挑选的幸福食谱",
+          "literalZh": "为了你 挑选了的 幸福的 食谱[を]…（连到下一句“开始吧”）",
+          "lyricNotes": [
+            {
+              "tag": "助词用法",
+              "text": "「〜のため（に）」＝为了……。「君のため選んだ」修饰后面的「レシピ」。"
+            },
+            {
+              "tag": "歌词修辞",
+              "text": "跨行句：宾语「レシピを」和动词「始めよう」拆成上下两行，接唱不断气感很强。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "君",
+              "reading": "きみ",
+              "romaji": "kimi",
+              "lemma": "君",
+              "pos": "代词",
+              "glossZh": "你"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "ため",
+              "reading": "ため",
+              "romaji": "tame",
+              "lemma": "為",
+              "pos": "名词",
+              "glossZh": "为了",
+              "highlight": true
+            },
+            {
+              "surface": "選んだ",
+              "reading": "えらんだ",
+              "romaji": "eranda",
+              "lemma": "選ぶ",
+              "pos": "动词",
+              "glossZh": "挑选了（过去/修饰）",
+              "conjugation": "五段「選ぶ」→ た形「選んだ」"
+            },
+            {
+              "surface": "しあわせ",
+              "reading": "しあわせ",
+              "romaji": "shiawase",
+              "lemma": "幸せ",
+              "pos": "名词",
+              "glossZh": "幸福"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "レシピ",
+              "reading": "れしぴ",
+              "romaji": "reshipi",
+              "lemma": "レシピ",
+              "pos": "名词",
+              "glossZh": "食谱"
+            },
+            {
+              "surface": "を",
+              "reading": "を",
+              "romaji": "o",
+              "lemma": "を",
+              "pos": "助词",
+              "glossZh": "把（连向下一行「始めよう」）"
+            }
+          ]
+        },
+        {
+          "id": "L2",
+          "startSec": 10.05,
+          "endSec": 18.15,
+          "naturalZh": "今晚也点起蜡烛，开始吧",
+          "literalZh": "开始吧 今晚也 [把]蜡烛 点亮着",
+          "lyricNotes": [
+            {
+              "tag": "动词变形",
+              "text": "「始めよう」＝一段动词「始める」意向形；「灯して」＝「灯す（点亮）」て形。"
+            },
+            {
+              "tag": "歌词修辞",
+              "text": "正常语序是「今夜もキャンドルを灯して始めよう」，歌词倒装把「始めよう」提前强调。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "始めよう",
+              "reading": "はじめよう",
+              "romaji": "hajimeyou",
+              "lemma": "始める",
+              "pos": "动词",
+              "glossZh": "开始吧",
+              "conjugation": "一段「始める」→ 意向形「始めよう」",
+              "highlight": true
+            },
+            {
+              "surface": "今夜",
+              "reading": "こんや",
+              "romaji": "konya",
+              "lemma": "今夜",
+              "pos": "名词",
+              "glossZh": "今晚"
+            },
+            {
+              "surface": "も",
+              "reading": "も",
+              "romaji": "mo",
+              "lemma": "も",
+              "pos": "助词",
+              "glossZh": "也"
+            },
+            {
+              "surface": "キャンドル",
+              "reading": "きゃんどる",
+              "romaji": "kyandoru",
+              "lemma": "キャンドル",
+              "pos": "名词",
+              "glossZh": "蜡烛（candle）"
+            },
+            {
+              "surface": "を",
+              "reading": "を",
+              "romaji": "o",
+              "lemma": "を",
+              "pos": "助词",
+              "glossZh": "把"
+            },
+            {
+              "surface": "灯して",
+              "reading": "ともして",
+              "romaji": "tomoshite",
+              "lemma": "灯す",
+              "pos": "动词",
+              "glossZh": "点亮（并）",
+              "conjugation": "五段「灯す」→ て形「灯して」"
+            }
+          ]
+        },
+        {
+          "id": "L3",
+          "startSec": 18.4,
+          "endSec": 26.85,
+          "naturalZh": "将今日融化进安宁的汤中",
+          "literalZh": "在安宁的 汤里 [把]今天的这一天 融化着",
+          "lyricNotes": [
+            {
+              "tag": "助词用法",
+              "text": "「に」表示动作落点/溶入的容器；「今日の日（きょうのひ）」强调“今天这一整天”。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "やすらぎ",
+              "reading": "やすらぎ",
+              "romaji": "yasuragi",
+              "lemma": "安らぎ",
+              "pos": "名词",
+              "glossZh": "安宁、慰藉"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "スープ",
+              "reading": "すーぷ",
+              "romaji": "suupu",
+              "lemma": "スープ",
+              "pos": "名词",
+              "glossZh": "汤（soup）"
+            },
+            {
+              "surface": "に",
+              "reading": "に",
+              "romaji": "ni",
+              "lemma": "に",
+              "pos": "助词",
+              "glossZh": "往……里面"
+            },
+            {
+              "surface": "今日",
+              "reading": "きょう",
+              "romaji": "kyou",
+              "lemma": "今日",
+              "pos": "名词",
+              "glossZh": "今天"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "日",
+              "reading": "ひ",
+              "romaji": "hi",
+              "lemma": "日",
+              "pos": "名词",
+              "glossZh": "日子"
+            },
+            {
+              "surface": "を",
+              "reading": "を",
+              "romaji": "o",
+              "lemma": "を",
+              "pos": "助词",
+              "glossZh": "把"
+            },
+            {
+              "surface": "溶かして",
+              "reading": "とかして",
+              "romaji": "tokashite",
+              "lemma": "溶かす",
+              "pos": "动词",
+              "glossZh": "融化、溶解",
+              "conjugation": "他动词「溶かす」→ て形「溶かして」",
+              "highlight": true
+            }
+          ]
+        },
+        {
+          "id": "L4",
+          "startSec": 27.7,
+          "endSec": 36.7,
+          "naturalZh": "给亲吻的法式肉冻，添上一抹鼓励的果冻酱",
+          "literalZh": "在亲吻的 法式冻上 [把]鼓励的 果冻酱[を] 添上",
+          "lyricNotes": [
+            {
+              "tag": "省略助词",
+              "text": "「はげましのジュレ[を]添えて」——为了贴合旋律拍节，歌词省略了宾格助词「を」。"
+            },
+            {
+              "tag": "外来语",
+              "text": "テリーヌ（terrine，法式冻）、ジュレ（gelée，法式啫喱/果冻酱）均呼应日剧《东京大饭店》。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "くちづけ",
+              "reading": "くちづけ",
+              "romaji": "kuchizuke",
+              "lemma": "口づけ",
+              "pos": "名词",
+              "glossZh": "亲吻（较书面/诗意）"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "テリーヌ",
+              "reading": "てりーぬ",
+              "romaji": "teriinu",
+              "lemma": "テリーヌ",
+              "pos": "名词",
+              "glossZh": "法式冻/肉冻（terrine）"
+            },
+            {
+              "surface": "に",
+              "reading": "に",
+              "romaji": "ni",
+              "lemma": "に",
+              "pos": "助词",
+              "glossZh": "给/在……上"
+            },
+            {
+              "surface": "はげまし",
+              "reading": "はげまし",
+              "romaji": "hagemashi",
+              "lemma": "励まし",
+              "pos": "名词",
+              "glossZh": "鼓励"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "ジュレ",
+              "reading": "じゅれ",
+              "romaji": "jure",
+              "lemma": "ジュレ",
+              "pos": "名词",
+              "glossZh": "法式啫喱/酱汁（gelée）"
+            },
+            {
+              "surface": "添えて",
+              "reading": "そえて",
+              "romaji": "soete",
+              "lemma": "添える",
+              "pos": "动词",
+              "glossZh": "点缀、添上",
+              "conjugation": "一段「添える」→ て形「添えて」",
+              "highlight": true
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "id": "expr-notame",
+          "jp": "君のために",
+          "reading": "きみのために",
+          "romaji": "kimi no tame ni",
+          "meaningZh": "为了你",
+          "usageNote": "歌词省略了「に」，日常会话通常说完整「〜のために」或「あなたのために」。",
+          "dailyExampleJp": "君のために、温かいコーヒーをいれたよ。",
+          "dailyExampleReading": "きみのために、あたたかいこーひーをいれたよ。",
+          "dailyExampleZh": "我给你泡了一杯热咖啡哦。",
+          "ttsFile": "tts/expr-notame.m4a"
+        },
+        {
+          "id": "expr-hajimeyou",
+          "jp": "始めよう",
+          "reading": "はじめよう",
+          "romaji": "hajimeyou",
+          "meaningZh": "开始吧！",
+          "usageNote": "日常工作中常听「じゃあ、始めようか」（那我们开始吧），礼貌形是「始めましょう」。",
+          "dailyExampleJp": "準備ができたら、そろそろ始めよう。",
+          "dailyExampleReading": "じゅんびができたら、そろそろはじめよう。",
+          "dailyExampleZh": "准备好了的话，咱们差不多开始吧。",
+          "ttsFile": "tts/expr-hajimeyou.m4a"
+        },
+        {
+          "id": "expr-tokashite",
+          "jp": "〜に〜を溶かす",
+          "reading": "〜に〜をとかす",
+          "romaji": "~ ni ~ o tokasu",
+          "meaningZh": "把……融化进……里",
+          "usageNote": "日常做饭、泡咖啡/奶粉极其高频（他动词「溶かす」，别和自动词「溶ける」搞混）。",
+          "dailyExampleJp": "お湯にスープの素を溶かして、よく混ぜます。",
+          "dailyExampleReading": "おゆにすーぷのもとをとかして、よくまぜます。",
+          "dailyExampleZh": "把汤料放进热水里化开，搅拌均匀。",
+          "ttsFile": "tts/expr-tokashite.m4a"
+        }
+      ],
+      "recallItems": [
+        {
+          "id": "rc-v1-1",
+          "lineId": "L1",
+          "type": "choice",
+          "promptJpWithBlank": "君のため ＿＿＿＿ しあわせの レシピを",
+          "targetSurface": "選んだ",
+          "targetReading": "えらんだ",
+          "targetMeaningZh": "挑选了的",
+          "options": [
+            {
+              "label": "選んだ",
+              "reading": "えらんだ",
+              "isCorrect": true
+            },
+            {
+              "label": "灯して",
+              "reading": "ともして",
+              "isCorrect": false
+            },
+            {
+              "label": "添えて",
+              "reading": "そえて",
+              "isCorrect": false
+            },
+            {
+              "label": "溶かして",
+              "reading": "とかして",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "rc-v1-2",
+          "lineId": "L2",
+          "type": "flip",
+          "promptJpWithBlank": "今夜も キャンドルを ＿＿＿＿",
+          "targetSurface": "灯して",
+          "targetReading": "ともして",
+          "targetMeaningZh": "点亮着",
+          "options": [
+            {
+              "label": "溶かして",
+              "reading": "とかして",
+              "isCorrect": false
+            },
+            {
+              "label": "灯して",
+              "reading": "ともして",
+              "isCorrect": true
+            },
+            {
+              "label": "煮込めば",
+              "reading": "にこめば",
+              "isCorrect": false
+            },
+            {
+              "label": "炙って",
+              "reading": "あぶって",
+              "isCorrect": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prechorus",
+      "shortLabel": "导歌 B",
+      "title": "导歌 B · Pre-Chorus",
+      "desc": "情绪升温：把寂寞与迷茫用烹饪动词“炙烤、慢炖”，熬出两个人的香气。",
+      "startSec": 37.0,
+      "endSec": 71.95,
+      "lines": [
+        {
+          "id": "L5",
+          "startSec": 37.0,
+          "endSec": 44.95,
+          "naturalZh": "炙烤着寂寞，慢炖着迷茫",
+          "literalZh": "把寂寞 炙烤着、把迷茫 如果慢炖的话",
+          "lyricNotes": [
+            {
+              "tag": "动词变形",
+              "text": "「煮込めば」＝「煮込む（慢炖）」假定形（ば形），意思是“只要慢炖的话……”。"
+            },
+            {
+              "tag": "歌词修辞",
+              "text": "把负面情绪（寂寞、迷茫）当成食材料理，是全曲最巧妙的意象。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "さみしさ",
+              "reading": "さみしさ",
+              "romaji": "samishisa",
+              "lemma": "寂しい",
+              "pos": "名词",
+              "glossZh": "寂寞（い形容词→さ名词化）"
+            },
+            {
+              "surface": "を",
+              "reading": "を",
+              "romaji": "o",
+              "lemma": "を",
+              "pos": "助词",
+              "glossZh": "把"
+            },
+            {
+              "surface": "炙って",
+              "reading": "あぶって",
+              "romaji": "abutte",
+              "lemma": "炙る",
+              "pos": "动词",
+              "glossZh": "炙烤",
+              "conjugation": "五段「炙る」→ て形「炙って」"
+            },
+            {
+              "surface": "とまどい",
+              "reading": "とまどい",
+              "romaji": "tomadoi",
+              "lemma": "戸惑い",
+              "pos": "名词",
+              "glossZh": "迷茫、不知所措"
+            },
+            {
+              "surface": "を",
+              "reading": "を",
+              "romaji": "o",
+              "lemma": "を",
+              "pos": "助词",
+              "glossZh": "把"
+            },
+            {
+              "surface": "煮込めば",
+              "reading": "にこめば",
+              "romaji": "nikomeba",
+              "lemma": "煮込む",
+              "pos": "动词",
+              "glossZh": "如果慢炖的话",
+              "conjugation": "五段「煮込む」→ ば形「煮込めば」",
+              "highlight": true
+            }
+          ]
+        },
+        {
+          "id": "L6",
+          "startSec": 45.75,
+          "endSec": 53.65,
+          "naturalZh": "我和你的心意，终会交融飘香",
+          "literalZh": "我和你的 心意[が] 不久 合为一处 散发出香气",
+          "lyricNotes": [
+            {
+              "tag": "省略助词",
+              "text": "「僕と君の想い[が]」——省略主格助词「が」。"
+            },
+            {
+              "tag": "动词变形",
+              "text": "「薫り出す」＝「薫る（飘香）」＋「〜出す（开始……起来）」，表示开始散发香气。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "僕",
+              "reading": "ぼく",
+              "romaji": "boku",
+              "lemma": "僕",
+              "pos": "代词",
+              "glossZh": "我（男性常用柔和自称）"
+            },
+            {
+              "surface": "と",
+              "reading": "と",
+              "romaji": "to",
+              "lemma": "と",
+              "pos": "助词",
+              "glossZh": "和"
+            },
+            {
+              "surface": "君",
+              "reading": "きみ",
+              "romaji": "kimi",
+              "lemma": "君",
+              "pos": "代词",
+              "glossZh": "你"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "想い",
+              "reading": "おもい",
+              "romaji": "omoi",
+              "lemma": "想い",
+              "pos": "名词",
+              "glossZh": "心意、思念（含情感）"
+            },
+            {
+              "surface": "やがて",
+              "reading": "やがて",
+              "romaji": "yagate",
+              "lemma": "やがて",
+              "pos": "副词",
+              "glossZh": "不久、终将"
+            },
+            {
+              "surface": "ひとつ",
+              "reading": "ひとつ",
+              "romaji": "hitotsu",
+              "lemma": "一つ",
+              "pos": "名词",
+              "glossZh": "一个、一体"
+            },
+            {
+              "surface": "に",
+              "reading": "に",
+              "romaji": "ni",
+              "lemma": "に",
+              "pos": "助词",
+              "glossZh": "成为（变化结果）"
+            },
+            {
+              "surface": "薫り出す",
+              "reading": "かおりだす",
+              "romaji": "kaoridasu",
+              "lemma": "薫り出す",
+              "pos": "动词",
+              "glossZh": "开始飘出香气",
+              "conjugation": "复合动词「〜出す」＝开始…",
+              "highlight": true
+            }
+          ]
+        },
+        {
+          "id": "L7",
+          "startSec": 54.25,
+          "endSec": 67.1,
+          "naturalZh": "就连忧郁的香料，若能统统丢进微笑的炖菜里",
+          "literalZh": "忧郁的 香料也 往微笑的 炖菜里 如果能扔进去完的话",
+          "lyricNotes": [
+            {
+              "tag": "动词变形",
+              "text": "「投げ込んでしまえれば」＝「投げ込む（丢进）」＋「〜てしまう（彻底做完）」＋可能假定形（えれば）＝“要是能一口气丢进去的话”。"
+            },
+            {
+              "tag": "外来语",
+              "text": "ポトフ（pot-au-feu，法式家常蔬菜炖肉汤）。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "ゆううつな",
+              "reading": "ゆううつな",
+              "romaji": "yuuutsu na",
+              "lemma": "憂鬱",
+              "pos": "な形容词",
+              "glossZh": "忧郁的"
+            },
+            {
+              "surface": "スパイス",
+              "reading": "すぱいす",
+              "romaji": "supaisu",
+              "lemma": "スパイス",
+              "pos": "名词",
+              "glossZh": "香料（spice）"
+            },
+            {
+              "surface": "も",
+              "reading": "も",
+              "romaji": "mo",
+              "lemma": "も",
+              "pos": "助词",
+              "glossZh": "也、就连"
+            },
+            {
+              "surface": "ほほえみ",
+              "reading": "ほほえみ",
+              "romaji": "hohoemi",
+              "lemma": "微笑み",
+              "pos": "名词",
+              "glossZh": "微笑"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "ポトフ",
+              "reading": "ぽとふ",
+              "romaji": "potofu",
+              "lemma": "ポトフ",
+              "pos": "名词",
+              "glossZh": "法式炖菜（pot-au-feu）"
+            },
+            {
+              "surface": "に",
+              "reading": "に",
+              "romaji": "ni",
+              "lemma": "に",
+              "pos": "助词",
+              "glossZh": "往……里面"
+            },
+            {
+              "surface": "投げ込んで",
+              "reading": "なげこんで",
+              "romaji": "nagekonde",
+              "lemma": "投げ込む",
+              "pos": "动词",
+              "glossZh": "扔进去",
+              "conjugation": "「投げ込む」→ て形"
+            },
+            {
+              "surface": "しまえれば",
+              "reading": "しまえれば",
+              "romaji": "shimaereba",
+              "lemma": "しまう",
+              "pos": "助动词",
+              "glossZh": "如果能彻底…完的话",
+              "conjugation": "「しまう」→ 可能假定「しまえれば」",
+              "highlight": true
+            }
+          ]
+        },
+        {
+          "id": "L8",
+          "startSec": 68.55,
+          "endSec": 71.95,
+          "naturalZh": "连痕迹都不会留下",
+          "literalZh": "形状也 不残留",
+          "lyricNotes": [
+            {
+              "tag": "助词用法",
+              "text": "「も」配合否定「残らない」，构成“连……也不……”的强调。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "形",
+              "reading": "かたち",
+              "romaji": "katachi",
+              "lemma": "形",
+              "pos": "名词",
+              "glossZh": "形状、痕迹"
+            },
+            {
+              "surface": "も",
+              "reading": "も",
+              "romaji": "mo",
+              "lemma": "も",
+              "pos": "助词",
+              "glossZh": "（连）……也（不）"
+            },
+            {
+              "surface": "残らない",
+              "reading": "のこらない",
+              "romaji": "nokoranai",
+              "lemma": "残る",
+              "pos": "动词",
+              "glossZh": "不会留下",
+              "conjugation": "五段「残る」→ ない形「残らない」"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "id": "expr-kaoridasu",
+          "jp": "〜出す（薫り出す）",
+          "reading": "〜だす（かおりだす）",
+          "romaji": "~ dasu (kaoridasu)",
+          "meaningZh": "开始……起来（接动词ます形词干）",
+          "usageNote": "超好用 N4 语法！如 降り出す（开始下雨）、笑い出す（笑出声）、走り出す（跑起来）。",
+          "dailyExampleJp": "オーブンを開けると、焼きたてのパンが香り出す。",
+          "dailyExampleReading": "おーぶんをあけると、やきたてのぱんがかおりだす。",
+          "dailyExampleZh": "一打开烤箱，刚烤好的面包就开始飘香了。",
+          "ttsFile": "tts/expr-kaoridasu.m4a"
+        },
+        {
+          "id": "expr-shimaereba",
+          "jp": "〜てしまえれば",
+          "reading": "〜てしまえれば",
+          "romaji": "~ te shimaereba",
+          "meaningZh": "要是能一口气……完的话",
+          "usageNote": "日常更常拆分用「〜てしまえば」（干脆做完）或「〜できれば」（要是能做）。",
+          "dailyExampleJp": "今日中に仕事を終わらせてしまえれば、明日はゆっくり休める。",
+          "dailyExampleReading": "きょうじゅうにしごとをおわらせてしまえれば、あしたはゆっくりやすめる。",
+          "dailyExampleZh": "要是今天内能把工作干完，明天就能好好休息了。",
+          "ttsFile": "tts/expr-shimaereba.m4a"
+        }
+      ],
+      "recallItems": [
+        {
+          "id": "rc-pc-1",
+          "lineId": "L6",
+          "type": "choice",
+          "promptJpWithBlank": "やがて ひとつに ＿＿＿＿",
+          "targetSurface": "薫り出す",
+          "targetReading": "かおりだす",
+          "targetMeaningZh": "开始飘香",
+          "options": [
+            {
+              "label": "残らない",
+              "reading": "のこらない",
+              "isCorrect": false
+            },
+            {
+              "label": "薫り出す",
+              "reading": "かおりだす",
+              "isCorrect": true
+            },
+            {
+              "label": "混ざり合って",
+              "reading": "まざりあって",
+              "isCorrect": false
+            },
+            {
+              "label": "届いた",
+              "reading": "とどいた",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "rc-pc-2",
+          "lineId": "L8",
+          "type": "flip",
+          "promptJpWithBlank": "形も ＿＿＿＿",
+          "targetSurface": "残らない",
+          "targetReading": "のこらない",
+          "targetMeaningZh": "不会留下",
+          "options": [
+            {
+              "label": "残らない",
+              "reading": "のこらない",
+              "isCorrect": true
+            },
+            {
+              "label": "残りたい",
+              "reading": "のこりたい",
+              "isCorrect": false
+            },
+            {
+              "label": "煮込めば",
+              "reading": "にこめば",
+              "isCorrect": false
+            },
+            {
+              "label": "味わいたい",
+              "reading": "あじわいたい",
+              "isCorrect": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chorus",
+      "shortLabel": "副歌",
+      "title": "副歌 · Chorus（推荐首学）",
+      "desc": "全曲最核心、重复度最高的 4 句。5 分钟就能看懂、记住并跟着唱下来！",
+      "recommended": true,
+      "sharedProgressGroup": "chorus",
+      "startSec": 72.95,
+      "endSec": 92.75,
+      "lines": [
+        {
+          "id": "L9",
+          "startSec": 72.95,
+          "endSec": 78.55,
+          "naturalZh": "和你一起，用幸福的食谱",
+          "literalZh": "和君（一起） 幸福的 食谱（通过/用）",
+          "lyricNotes": [
+            {
+              "tag": "语体提示",
+              "text": "「君（きみ）」在歌词中极常用，日常对不熟的人不宜直呼，多用对方名字 + さん。"
+            },
+            {
+              "tag": "助词用法",
+              "text": "「で」在这里表示手段、材料或方式：“用……来做”。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "君",
+              "reading": "きみ",
+              "romaji": "kimi",
+              "lemma": "君",
+              "pos": "代词",
+              "glossZh": "你（偏亲密/歌词常用）"
+            },
+            {
+              "surface": "と",
+              "reading": "と",
+              "romaji": "to",
+              "lemma": "と",
+              "pos": "助词",
+              "glossZh": "和……（一起）"
+            },
+            {
+              "surface": "しあわせ",
+              "reading": "しあわせ",
+              "romaji": "shiawase",
+              "lemma": "幸せ",
+              "pos": "な形容词",
+              "glossZh": "幸福（此处写作平假名）",
+              "highlight": true
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的（连接名词）"
+            },
+            {
+              "surface": "レシピ",
+              "reading": "れしぴ",
+              "romaji": "reshipi",
+              "lemma": "レシピ",
+              "pos": "名词",
+              "glossZh": "食谱、配方（法语外来语 recipe）"
+            },
+            {
+              "surface": "で",
+              "reading": "で",
+              "romaji": "de",
+              "lemma": "で",
+              "pos": "助词",
+              "glossZh": "用、凭借（方式/材料）"
+            }
+          ]
+        },
+        {
+          "id": "L10",
+          "startSec": 78.95,
+          "endSec": 82.95,
+          "naturalZh": "一起来创造幸福吧",
+          "literalZh": "[把]幸福 一起做吧！",
+          "lyricNotes": [
+            {
+              "tag": "动词变形",
+              "text": "「作ろう」是「作る（制作）」的意向形（う段→おう段），表示“一起做吧”。"
+            },
+            {
+              "tag": "语体提示",
+              "text": "句尾「よ」给邀请增加轻快、亲切的感情色彩。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "しあわせ",
+              "reading": "しあわせ",
+              "romaji": "shiawase",
+              "lemma": "幸せ",
+              "pos": "名词",
+              "glossZh": "幸福"
+            },
+            {
+              "surface": "を",
+              "reading": "を",
+              "romaji": "o",
+              "lemma": "を",
+              "pos": "助词",
+              "glossZh": "把（宾语标记）"
+            },
+            {
+              "surface": "作ろう",
+              "reading": "つくろう",
+              "romaji": "tsukurou",
+              "lemma": "作る",
+              "pos": "动词",
+              "glossZh": "做吧、创造吧",
+              "conjugation": "五段「作る」→ 意向形「作ろう」",
+              "highlight": true
+            },
+            {
+              "surface": "よ",
+              "reading": "よ",
+              "romaji": "yo",
+              "lemma": "よ",
+              "pos": "终助词",
+              "glossZh": "吧、哟（亲切邀请）"
+            }
+          ]
+        },
+        {
+          "id": "L11",
+          "startSec": 83.25,
+          "endSec": 87.45,
+          "naturalZh": "用幸福的食谱",
+          "literalZh": "幸福的 食谱（用）",
+          "lyricNotes": [
+            {
+              "tag": "重复强化",
+              "text": "副歌连续重复「しあわせのレシピで」，最适合切到「进阶档（去罗马音）」练直接读假名。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "しあわせ",
+              "reading": "しあわせ",
+              "romaji": "shiawase",
+              "lemma": "幸せ",
+              "pos": "な形容词",
+              "glossZh": "幸福（此处写作平假名）"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "レシピ",
+              "reading": "れしぴ",
+              "romaji": "reshipi",
+              "lemma": "レシピ",
+              "pos": "名词",
+              "glossZh": "食谱、配方"
+            },
+            {
+              "surface": "で",
+              "reading": "で",
+              "romaji": "de",
+              "lemma": "で",
+              "pos": "助词",
+              "glossZh": "用、凭借"
+            }
+          ]
+        },
+        {
+          "id": "L12",
+          "startSec": 88.05,
+          "endSec": 92.75,
+          "naturalZh": "想更深地品味爱",
+          "literalZh": "[把]爱 更多地 想品味",
+          "lyricNotes": [
+            {
+              "tag": "动词变形",
+              "text": "「味わいたい」＝「味わう（品尝/体会）」ます形词干「味わい」＋「たい（想做…）」。"
+            },
+            {
+              "tag": "歌词修辞",
+              "text": "「味わう」既指品尝料理，也指细细体会爱与人生，全曲紧扣「料理」比喻。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "愛",
+              "reading": "あい",
+              "romaji": "ai",
+              "lemma": "愛",
+              "pos": "名词",
+              "glossZh": "爱、爱意"
+            },
+            {
+              "surface": "を",
+              "reading": "を",
+              "romaji": "o",
+              "lemma": "を",
+              "pos": "助词",
+              "glossZh": "把（宾语标记）"
+            },
+            {
+              "surface": "もっと",
+              "reading": "もっと",
+              "romaji": "motto",
+              "lemma": "もっと",
+              "pos": "副词",
+              "glossZh": "更多、更加"
+            },
+            {
+              "surface": "味わいたい",
+              "reading": "あじわいたい",
+              "romaji": "ajiwaitai",
+              "lemma": "味わう",
+              "pos": "动词",
+              "glossZh": "想品尝、想体会",
+              "conjugation": "「味わう」→ 愿望形「味わいたい」",
+              "highlight": true
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "id": "expr-tsukurou",
+          "jp": "〜を作ろうよ",
+          "reading": "〜をつくろうよ",
+          "romaji": "~ o tsukurou yo",
+          "meaningZh": "一起来做 / 创造……吧",
+          "usageNote": "「〜ようよ」是亲近朋友或恋人间的轻松提议，比「〜ましょう」更口语温暖。",
+          "dailyExampleJp": "いっしょに、あたらしい思い出を作ろうよ。",
+          "dailyExampleReading": "いっしょに、あたらしいおもいでをつくろうよ。",
+          "dailyExampleZh": "我们一起创造新的回忆吧。",
+          "ttsFile": "tts/expr-tsukurou.m4a"
+        },
+        {
+          "id": "expr-ajiwaitai",
+          "jp": "もっと味わいたい",
+          "reading": "もっとあじわいたい",
+          "romaji": "motto ajiwaitai",
+          "meaningZh": "想更多地品尝 / 细细体会",
+          "usageNote": "日常吃美食、旅行或感受心情都能用；对长辈/陌生人可加「です」。",
+          "dailyExampleJp": "せっかくの旅行だから、地元の料理をもっと味わいたい。",
+          "dailyExampleReading": "せっかくのりょこうだから、じもとのりょうりをもっとあじわいたい。",
+          "dailyExampleZh": "难得出来旅行，想多尝尝当地的料理。",
+          "ttsFile": "tts/expr-ajiwaitai.m4a"
+        }
+      ],
+      "recallItems": [
+        {
+          "id": "rc-chorus-1",
+          "lineId": "L10",
+          "type": "choice",
+          "promptJpWithBlank": "しあわせを ＿＿＿＿ よ",
+          "targetSurface": "作ろう",
+          "targetReading": "つくろう",
+          "targetMeaningZh": "一起创造吧",
+          "options": [
+            {
+              "label": "作ろう",
+              "reading": "つくろう",
+              "isCorrect": true
+            },
+            {
+              "label": "作らない",
+              "reading": "つくらない",
+              "isCorrect": false
+            },
+            {
+              "label": "作った",
+              "reading": "つくった",
+              "isCorrect": false
+            },
+            {
+              "label": "作れる",
+              "reading": "つくれる",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "rc-chorus-2",
+          "lineId": "L12",
+          "type": "flip",
+          "promptJpWithBlank": "愛を もっと ＿＿＿＿",
+          "targetSurface": "味わいたい",
+          "targetReading": "あじわいたい",
+          "targetMeaningZh": "想品味 / 想体会",
+          "options": [
+            {
+              "label": "始めよう",
+              "reading": "はじめよう",
+              "isCorrect": false
+            },
+            {
+              "label": "味わいたい",
+              "reading": "あじわいたい",
+              "isCorrect": true
+            },
+            {
+              "label": "溶かして",
+              "reading": "とかして",
+              "isCorrect": false
+            },
+            {
+              "label": "残らない",
+              "reading": "のこらない",
+              "isCorrect": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "shortLabel": "桥段",
+      "title": "桥段 · 法餐意象串烧",
+      "desc": "节奏轻快的一串法式料理名词汇，适合练外来语长音和「混ざり合う」。",
+      "startSec": 93.6,
+      "endSec": 131.6,
+      "lines": [
+        {
+          "id": "L13",
+          "startSec": 93.6,
+          "endSec": 101.8,
+          "naturalZh": "温柔的黄油煎鱼，美丽的腌渍冷盘",
+          "literalZh": "温柔的 ムニエル、美丽的 マリネ",
+          "lyricNotes": [
+            {
+              "tag": "外来语",
+              "text": "ムニエル（meunière，黄油香煎鱼）、マリネ（mariné，腌渍菜）。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "やさしさ",
+              "reading": "やさしさ",
+              "romaji": "yasashisa",
+              "lemma": "優しい",
+              "pos": "名词",
+              "glossZh": "温柔（名词化）"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "ムニエル",
+              "reading": "むにえる",
+              "romaji": "munieru",
+              "lemma": "ムニエル",
+              "pos": "名词",
+              "glossZh": "香煎黄油鱼（meunière）"
+            },
+            {
+              "surface": "美しい",
+              "reading": "うつくしい",
+              "romaji": "utsukushii",
+              "lemma": "美しい",
+              "pos": "い形容词",
+              "glossZh": "美丽的"
+            },
+            {
+              "surface": "マリネ",
+              "reading": "まりね",
+              "romaji": "marine",
+              "lemma": "マリネ",
+              "pos": "名词",
+              "glossZh": "腌渍菜（mariné）"
+            }
+          ]
+        },
+        {
+          "id": "L14",
+          "startSec": 102.48,
+          "endSec": 109.84,
+          "naturalZh": "令人心焦的炭烤料理，香气四溢的奶酪",
+          "literalZh": "烧焦胸口[を]的 烤物、飘香的 奶酪",
+          "lyricNotes": [
+            {
+              "tag": "省略助词",
+              "text": "「胸[を]焦がす」是固定惯用表达，意为“魂牵梦绕、心痒焦急”，此处省略「を」。"
+            },
+            {
+              "tag": "外来语",
+              "text": "グリエ（grillé，烤物）、フロマージュ（fromage，奶酪）。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "胸焦がす",
+              "reading": "むねこがす",
+              "romaji": "mune kogasu",
+              "lemma": "胸を焦がす",
+              "pos": "惯用句",
+              "glossZh": "令人心焦/魂牵梦绕",
+              "conjugation": "省略助词「を」",
+              "highlight": true
+            },
+            {
+              "surface": "グリエ",
+              "reading": "ぐりえ",
+              "romaji": "gurie",
+              "lemma": "グリエ",
+              "pos": "名词",
+              "glossZh": "炭烤料理（grillé）"
+            },
+            {
+              "surface": "匂い立つ",
+              "reading": "においたつ",
+              "romaji": "nioitatsu",
+              "lemma": "匂い立つ",
+              "pos": "动词",
+              "glossZh": "香气扑鼻"
+            },
+            {
+              "surface": "フロマージュ",
+              "reading": "ふろまーじゅ",
+              "romaji": "furomaaju",
+              "lemma": "フロマージュ",
+              "pos": "名词",
+              "glossZh": "奶酪（fromage）"
+            }
+          ]
+        },
+        {
+          "id": "L15",
+          "startSec": 110.04,
+          "endSec": 117.72,
+          "naturalZh": "满溢而出的心，加上一小撮嫉妒",
+          "literalZh": "溢出出来的 心、一小撮的 嫉妒",
+          "lyricNotes": [
+            {
+              "tag": "语体提示",
+              "text": "「ひとつまみ」指“用手指捏起来的一小撮”，做菜食谱里超级常见！"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "こぼれ出る",
+              "reading": "こぼれでる",
+              "romaji": "koborederu",
+              "lemma": "こぼれ出る",
+              "pos": "动词",
+              "glossZh": "满溢出来"
+            },
+            {
+              "surface": "心",
+              "reading": "こころ",
+              "romaji": "kokoro",
+              "lemma": "心",
+              "pos": "名词",
+              "glossZh": "心"
+            },
+            {
+              "surface": "ひとつまみ",
+              "reading": "ひとつまみ",
+              "romaji": "hitotsumami",
+              "lemma": "一つまみ",
+              "pos": "名词",
+              "glossZh": "一小撮（食谱高频量词）",
+              "highlight": true
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "ジェラシー",
+              "reading": "じぇらしー",
+              "romaji": "jerashii",
+              "lemma": "ジェラシー",
+              "pos": "名词",
+              "glossZh": "嫉妒（jealousy）"
+            }
+          ]
+        },
+        {
+          "id": "L16",
+          "startSec": 117.72,
+          "endSec": 127.1,
+          "naturalZh": "总有一天全部融合在一起，变成澄澈美好的爱",
+          "literalZh": "总有一天 大家 互相融合 变成漂亮的 爱",
+          "lyricNotes": [
+            {
+              "tag": "动词变形",
+              "text": "「混ざり合う」＝「混ざる（混合）」＋「〜合う（互相）」，表示“互相融合”。"
+            },
+            {
+              "tag": "语体提示",
+              "text": "「きれい」虽然以 い 结尾，却是な形容词，接名词要加「な」→「きれいな愛」。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "いつか",
+              "reading": "いつか",
+              "romaji": "itsuka",
+              "lemma": "いつか",
+              "pos": "副词",
+              "glossZh": "总有一天"
+            },
+            {
+              "surface": "みんな",
+              "reading": "みんな",
+              "romaji": "minna",
+              "lemma": "皆",
+              "pos": "名词",
+              "glossZh": "大家、全部"
+            },
+            {
+              "surface": "混ざり合って",
+              "reading": "まざりあって",
+              "romaji": "mazariatte",
+              "lemma": "混ざり合う",
+              "pos": "动词",
+              "glossZh": "互相融合",
+              "conjugation": "「混ざり合う」→ て形",
+              "highlight": true
+            },
+            {
+              "surface": "きれいな",
+              "reading": "きれいな",
+              "romaji": "kirei na",
+              "lemma": "綺麗",
+              "pos": "な形容词",
+              "glossZh": "美丽/纯净的（な形容词）"
+            },
+            {
+              "surface": "愛",
+              "reading": "あい",
+              "romaji": "ai",
+              "lemma": "愛",
+              "pos": "名词",
+              "glossZh": "爱"
+            },
+            {
+              "surface": "になる",
+              "reading": "になる",
+              "romaji": "ni naru",
+              "lemma": "になる",
+              "pos": "句型",
+              "glossZh": "变成……"
+            }
+          ]
+        },
+        {
+          "id": "L17",
+          "startSec": 128.34,
+          "endSec": 131.6,
+          "naturalZh": "无与伦比的盛宴",
+          "literalZh": "出类拔萃的 法式料理",
+          "lyricNotes": [
+            {
+              "tag": "外来语",
+              "text": "キュイジーヌ（cuisine，料理、菜肴）。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "とびきりの",
+              "reading": "とびきりの",
+              "romaji": "tobikiri no",
+              "lemma": "飛び切り",
+              "pos": "修饰语",
+              "glossZh": "极好的、顶级的",
+              "highlight": true
+            },
+            {
+              "surface": "キュイジーヌ",
+              "reading": "きゅいじーぬ",
+              "romaji": "kyuijiinu",
+              "lemma": "キュイジーヌ",
+              "pos": "名词",
+              "glossZh": "料理、烹饪（cuisine）"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "id": "expr-hitotsumami",
+          "jp": "ひとつまみ",
+          "reading": "ひとつまみ",
+          "romaji": "hitotsumami",
+          "meaningZh": "一小撮（调料/盐等）",
+          "usageNote": "看日本料理视频和食谱几乎每期必遇！指拇指、食指和中指捏起的少量。",
+          "dailyExampleJp": "仕上げに塩をひとつまみ入れてください。",
+          "dailyExampleReading": "しあげにしおをひとつまみいれてください。",
+          "dailyExampleZh": "最后请放一小撮盐收尾。",
+          "ttsFile": "tts/expr-hitotsumami.m4a"
+        },
+        {
+          "id": "expr-mazariatte",
+          "jp": "混ざり合う",
+          "reading": "まざりあう",
+          "romaji": "mazariau",
+          "meaningZh": "彼此融合、交织",
+          "usageNote": "「动词ます形 + 合う」非常实用：話し合う（商量）、助け合う（互助）、笑い合う（相视而笑）。",
+          "dailyExampleJp": "いろんな国の文化が混ざり合って、面白い街になる。",
+          "dailyExampleReading": "いろんなくにのぶんかがまざりあって、おもしろいまちになる。",
+          "dailyExampleZh": "各国文化互相融合，变成一座有趣的城市。",
+          "ttsFile": "tts/expr-mazariatte.m4a"
+        },
+        {
+          "id": "expr-tobikiri",
+          "jp": "とびきりの〜",
+          "reading": "とびきりの〜",
+          "romaji": "tobikiri no ~",
+          "meaningZh": "绝佳的、顶级的、最棒的",
+          "usageNote": "口语里夸笑容、甜点、礼物非常自然且比单纯说「いい」更有画面感。",
+          "dailyExampleJp": "今日はとびきりの笑顔を見せてくれたね。",
+          "dailyExampleReading": "きょうはとびきりのえがおをみせてくれたね。",
+          "dailyExampleZh": "今天你露出了最灿烂的笑容呢。",
+          "ttsFile": "tts/expr-tobikiri.m4a"
+        }
+      ],
+      "recallItems": [
+        {
+          "id": "rc-br-1",
+          "lineId": "L15",
+          "type": "choice",
+          "promptJpWithBlank": "＿＿＿＿ の ジェラシー",
+          "targetSurface": "ひとつまみ",
+          "targetReading": "ひとつまみ",
+          "targetMeaningZh": "一小撮",
+          "options": [
+            {
+              "label": "ひとつまみ",
+              "reading": "ひとつまみ",
+              "isCorrect": true
+            },
+            {
+              "label": "とびきり",
+              "reading": "とびきり",
+              "isCorrect": false
+            },
+            {
+              "label": "もうひとつ",
+              "reading": "もうひとつ",
+              "isCorrect": false
+            },
+            {
+              "label": "やすらぎ",
+              "reading": "やすらぎ",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "rc-br-2",
+          "lineId": "L16",
+          "type": "flip",
+          "promptJpWithBlank": "いつかみんな ＿＿＿＿ きれいな愛になる",
+          "targetSurface": "混ざり合って",
+          "targetReading": "まざりあって",
+          "targetMeaningZh": "互相融合",
+          "options": [
+            {
+              "label": "こぼれ出る",
+              "reading": "こぼれでる",
+              "isCorrect": false
+            },
+            {
+              "label": "投げ込んで",
+              "reading": "なげこんで",
+              "isCorrect": false
+            },
+            {
+              "label": "混ざり合って",
+              "reading": "まざりあって",
+              "isCorrect": true
+            },
+            {
+              "label": "頬張って",
+              "reading": "ほおばって",
+              "isCorrect": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verse2",
+      "shortLabel": "尾段",
+      "title": "尾段 & 副歌变奏 · Verse 2",
+      "desc": "甜点收尾：「作ろうよ（一起创造）」变成「なろうよ（变得幸福吧）」，注意助词「を」→「に」！",
+      "startSec": 133.88,
+      "endSec": 171.6,
+      "lines": [
+        {
+          "id": "L18",
+          "startSec": 133.88,
+          "endSec": 142.18,
+          "naturalZh": "今晚再来一份道晚安的焦糖布蕾",
+          "literalZh": "晚安的 布蕾[を] 再一个 今晚",
+          "lyricNotes": [
+            {
+              "tag": "外来语",
+              "text": "ブリュレ（crème brûlée，法式焦糖布蕾）。"
+            },
+            {
+              "tag": "语体提示",
+              "text": "「もうひとつ」＝再来一个（点单/加菜神句）。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "おやすみ",
+              "reading": "おやすみ",
+              "romaji": "oyasumi",
+              "lemma": "お休み",
+              "pos": "名词",
+              "glossZh": "晚安"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "ブリュレ",
+              "reading": "ぶりゅれ",
+              "romaji": "buryure",
+              "lemma": "ブリュレ",
+              "pos": "名词",
+              "glossZh": "焦糖布蕾（brûlée）"
+            },
+            {
+              "surface": "を",
+              "reading": "を",
+              "romaji": "o",
+              "lemma": "を",
+              "pos": "助词",
+              "glossZh": "把"
+            },
+            {
+              "surface": "もうひとつ",
+              "reading": "もうひとつ",
+              "romaji": "mou hitotsu",
+              "lemma": "もう一つ",
+              "pos": "副词",
+              "glossZh": "再来一个",
+              "highlight": true
+            },
+            {
+              "surface": "今夜",
+              "reading": "こんや",
+              "romaji": "konya",
+              "lemma": "今夜",
+              "pos": "名词",
+              "glossZh": "今晚"
+            },
+            {
+              "surface": "は",
+              "reading": "は",
+              "romaji": "wa",
+              "lemma": "は",
+              "pos": "助词",
+              "glossZh": "（至于）今晚"
+            }
+          ]
+        },
+        {
+          "id": "L19",
+          "startSec": 142.64,
+          "endSec": 151.5,
+          "naturalZh": "大口含住浅眠的困意，愿它抵达梦乡",
+          "literalZh": "[把]困倦 塞满嘴地吃着 愿能抵达梦中",
+          "lyricNotes": [
+            {
+              "tag": "助词用法",
+              "text": "「〜ように」放句尾表示祈愿：“愿能够……、希望……”。"
+            },
+            {
+              "tag": "歌词修辞",
+              "text": "「頬張る（ほおばる）」＝塞满腮帮子大口吃，形容可爱地拥抱睡意。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "まどろみ",
+              "reading": "まどろみ",
+              "romaji": "madoromi",
+              "lemma": "微睡み",
+              "pos": "名词",
+              "glossZh": "浅眠、微醺的困意"
+            },
+            {
+              "surface": "を",
+              "reading": "を",
+              "romaji": "o",
+              "lemma": "を",
+              "pos": "助词",
+              "glossZh": "把"
+            },
+            {
+              "surface": "ほおばって",
+              "reading": "ほおばって",
+              "romaji": "hoobatte",
+              "lemma": "頬張る",
+              "pos": "动词",
+              "glossZh": "大口塞进嘴里",
+              "conjugation": "五段「頬張る」→ て形"
+            },
+            {
+              "surface": "夢",
+              "reading": "ゆめ",
+              "romaji": "yume",
+              "lemma": "夢",
+              "pos": "名词",
+              "glossZh": "梦乡"
+            },
+            {
+              "surface": "へと",
+              "reading": "へと",
+              "romaji": "e to",
+              "lemma": "へと",
+              "pos": "助词",
+              "glossZh": "朝向（加强文学感）"
+            },
+            {
+              "surface": "届く",
+              "reading": "とどく",
+              "romaji": "todoku",
+              "lemma": "届く",
+              "pos": "动词",
+              "glossZh": "传达、抵达"
+            },
+            {
+              "surface": "ように",
+              "reading": "ように",
+              "romaji": "you ni",
+              "lemma": "ように",
+              "pos": "句型",
+              "glossZh": "愿能够……",
+              "highlight": true
+            }
+          ]
+        },
+        {
+          "id": "L20",
+          "startSec": 152.5,
+          "endSec": 158.1,
+          "naturalZh": "和你一起，用幸福的食谱",
+          "literalZh": "和君（一起） 幸福的 食谱（用）",
+          "lyricNotes": [
+            {
+              "tag": "重复强化",
+              "text": "再次进入副歌旋律，试着只看假名或关闭注音跟唱！"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "君",
+              "reading": "きみ",
+              "romaji": "kimi",
+              "lemma": "君",
+              "pos": "代词",
+              "glossZh": "你"
+            },
+            {
+              "surface": "と",
+              "reading": "と",
+              "romaji": "to",
+              "lemma": "と",
+              "pos": "助词",
+              "glossZh": "和"
+            },
+            {
+              "surface": "しあわせ",
+              "reading": "しあわせ",
+              "romaji": "shiawase",
+              "lemma": "幸せ",
+              "pos": "な形容词",
+              "glossZh": "幸福"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "レシピ",
+              "reading": "れしぴ",
+              "romaji": "reshipi",
+              "lemma": "レシピ",
+              "pos": "名词",
+              "glossZh": "食谱、配方"
+            },
+            {
+              "surface": "で",
+              "reading": "で",
+              "romaji": "de",
+              "lemma": "で",
+              "pos": "助词",
+              "glossZh": "用、凭借"
+            }
+          ]
+        },
+        {
+          "id": "L21",
+          "startSec": 158.45,
+          "endSec": 162.45,
+          "naturalZh": "一起变得幸福吧",
+          "literalZh": "变成幸福吧！",
+          "lyricNotes": [
+            {
+              "tag": "动词变形",
+              "text": "从「作ろうよ（创造）」变奏为「なろうよ（成为/变得）」，助词也从「を」变成「に」。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "しあわせ",
+              "reading": "しあわせ",
+              "romaji": "shiawase",
+              "lemma": "幸せ",
+              "pos": "な形容词",
+              "glossZh": "幸福"
+            },
+            {
+              "surface": "に",
+              "reading": "に",
+              "romaji": "ni",
+              "lemma": "に",
+              "pos": "助词",
+              "glossZh": "变成……（变化结果）"
+            },
+            {
+              "surface": "なろう",
+              "reading": "なろう",
+              "romaji": "narou",
+              "lemma": "なる",
+              "pos": "动词",
+              "glossZh": "变成吧",
+              "conjugation": "五段「なる」→ 意向形「なろう」",
+              "highlight": true
+            },
+            {
+              "surface": "よ",
+              "reading": "よ",
+              "romaji": "yo",
+              "lemma": "よ",
+              "pos": "终助词",
+              "glossZh": "吧、哟"
+            }
+          ]
+        },
+        {
+          "id": "L22",
+          "startSec": 162.8,
+          "endSec": 167.0,
+          "naturalZh": "用幸福的食谱",
+          "literalZh": "幸福的 食谱（用）",
+          "lyricNotes": [
+            {
+              "tag": "重复强化",
+              "text": "高频重复核心短语，建立听觉条件反射。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "しあわせ",
+              "reading": "しあわせ",
+              "romaji": "shiawase",
+              "lemma": "幸せ",
+              "pos": "な形容词",
+              "glossZh": "幸福（此处写作平假名）"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "レシピ",
+              "reading": "れしぴ",
+              "romaji": "reshipi",
+              "lemma": "レシピ",
+              "pos": "名词",
+              "glossZh": "食谱、配方"
+            },
+            {
+              "surface": "で",
+              "reading": "で",
+              "romaji": "de",
+              "lemma": "で",
+              "pos": "助词",
+              "glossZh": "用、凭借"
+            }
+          ]
+        },
+        {
+          "id": "L23",
+          "startSec": 167.45,
+          "endSec": 171.6,
+          "naturalZh": "想更深地感受你",
+          "literalZh": "[把]你 更多地 想品味",
+          "lyricNotes": [
+            {
+              "tag": "歌词修辞",
+              "text": "宾语由「愛を」变成「君を」，情感升华为珍惜眼前人。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "君",
+              "reading": "きみ",
+              "romaji": "kimi",
+              "lemma": "君",
+              "pos": "代词",
+              "glossZh": "你"
+            },
+            {
+              "surface": "を",
+              "reading": "を",
+              "romaji": "o",
+              "lemma": "を",
+              "pos": "助词",
+              "glossZh": "把（宾语标记）"
+            },
+            {
+              "surface": "もっと",
+              "reading": "もっと",
+              "romaji": "motto",
+              "lemma": "もっと",
+              "pos": "副词",
+              "glossZh": "更多、更加"
+            },
+            {
+              "surface": "味わいたい",
+              "reading": "あじわいたい",
+              "romaji": "ajiwaitai",
+              "lemma": "味わう",
+              "pos": "动词",
+              "glossZh": "想细细感受、想品味",
+              "conjugation": "「味わう」→ 愿望形「味わいたい」",
+              "highlight": true
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "id": "expr-mouhitotsu",
+          "jp": "もうひとつ",
+          "reading": "もうひとつ",
+          "romaji": "mou hitotsu",
+          "meaningZh": "再来一个 / 还有一个",
+          "usageNote": "旅行点餐超实用！想礼貌地说“再来一个”直接接「〜をお願いします」。",
+          "dailyExampleJp": "すみません、同じコーヒーをもうひとつお願いします。",
+          "dailyExampleReading": "すみません、おなじこーひーをもうひとつおねがいします。",
+          "dailyExampleZh": "不好意思，同样的咖啡请再来一杯。",
+          "ttsFile": "tts/expr-mouhitotsu.m4a"
+        },
+        {
+          "id": "expr-youni",
+          "jp": "〜（よ）うに",
+          "reading": "〜ように",
+          "romaji": "~ you ni",
+          "meaningZh": "愿……、希望能够……",
+          "usageNote": "前接动词可能形或非意志动词原形，表达美好祝愿（如「届くように」愿能传达到）。",
+          "dailyExampleJp": "明日は晴れて、みんなの願いが届くように。",
+          "dailyExampleReading": "あしたははれて、みんなのねがいがとどくように。",
+          "dailyExampleZh": "愿明天放晴，大家的心愿都能实现。",
+          "ttsFile": "tts/expr-youni.m4a"
+        }
+      ],
+      "recallItems": [
+        {
+          "id": "rc-fn-1",
+          "lineId": "L19",
+          "type": "choice",
+          "promptJpWithBlank": "夢へと 届く ＿＿＿＿",
+          "targetSurface": "ように",
+          "targetReading": "ように",
+          "targetMeaningZh": "愿能够……",
+          "options": [
+            {
+              "label": "ように",
+              "reading": "ように",
+              "isCorrect": true
+            },
+            {
+              "label": "ために",
+              "reading": "ために",
+              "isCorrect": false
+            },
+            {
+              "label": "けれど",
+              "reading": "けれど",
+              "isCorrect": false
+            },
+            {
+              "label": "だから",
+              "reading": "だから",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "rc-fn-2",
+          "lineId": "L21",
+          "type": "choice",
+          "promptJpWithBlank": "しあわせ＿＿ なろうよ",
+          "targetSurface": "に",
+          "targetReading": "に",
+          "targetMeaningZh": "变得（幸福）",
+          "options": [
+            {
+              "label": "を",
+              "reading": "を",
+              "isCorrect": false
+            },
+            {
+              "label": "に",
+              "reading": "に",
+              "isCorrect": true
+            },
+            {
+              "label": "で",
+              "reading": "で",
+              "isCorrect": false
+            },
+            {
+              "label": "と",
+              "reading": "と",
+              "isCorrect": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "outro-chorus",
+      "shortLabel": "终曲副歌",
+      "title": "终曲副歌 · Outro Chorus",
+      "desc": "与推荐首学的副歌共享通关进度！试着直接切到「原生档 + 纯伴奏」完整跟唱收官。",
+      "sharedProgressGroup": "chorus",
+      "startSec": 171.62,
+      "endSec": 211.1,
+      "lines": [
+        {
+          "id": "L24",
+          "startSec": 171.62,
+          "endSec": 175.95,
+          "naturalZh": "用幸福的食谱",
+          "literalZh": "幸福的 食谱（用）",
+          "lyricNotes": [
+            {
+              "tag": "重复强化",
+              "text": "与主副歌共享学习进度，适合做纯伴奏验收。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "しあわせ",
+              "reading": "しあわせ",
+              "romaji": "shiawase",
+              "lemma": "幸せ",
+              "pos": "な形容词",
+              "glossZh": "幸福（此处写作平假名）"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "レシピ",
+              "reading": "れしぴ",
+              "romaji": "reshipi",
+              "lemma": "レシピ",
+              "pos": "名词",
+              "glossZh": "食谱、配方"
+            },
+            {
+              "surface": "で",
+              "reading": "で",
+              "romaji": "de",
+              "lemma": "で",
+              "pos": "助词",
+              "glossZh": "用、凭借"
+            }
+          ]
+        },
+        {
+          "id": "L25",
+          "startSec": 175.95,
+          "endSec": 180.35,
+          "naturalZh": "一起来创造幸福吧",
+          "literalZh": "[把]幸福 一起做吧！",
+          "tokens": [
+            {
+              "surface": "しあわせ",
+              "reading": "しあわせ",
+              "romaji": "shiawase",
+              "lemma": "幸せ",
+              "pos": "名词",
+              "glossZh": "幸福"
+            },
+            {
+              "surface": "を",
+              "reading": "を",
+              "romaji": "o",
+              "lemma": "を",
+              "pos": "助词",
+              "glossZh": "把（宾语标记）"
+            },
+            {
+              "surface": "作ろう",
+              "reading": "つくろう",
+              "romaji": "tsukurou",
+              "lemma": "作る",
+              "pos": "动词",
+              "glossZh": "做吧、创造吧",
+              "conjugation": "五段「作る」→ 意向形「作ろう」",
+              "highlight": true
+            },
+            {
+              "surface": "よ",
+              "reading": "よ",
+              "romaji": "yo",
+              "lemma": "よ",
+              "pos": "终助词",
+              "glossZh": "吧、哟（亲切邀请）"
+            }
+          ]
+        },
+        {
+          "id": "L26",
+          "startSec": 180.35,
+          "endSec": 184.75,
+          "naturalZh": "用幸福的食谱",
+          "literalZh": "幸福的 食谱（用）",
+          "tokens": [
+            {
+              "surface": "しあわせ",
+              "reading": "しあわせ",
+              "romaji": "shiawase",
+              "lemma": "幸せ",
+              "pos": "な形容词",
+              "glossZh": "幸福（此处写作平假名）"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "レシピ",
+              "reading": "れしぴ",
+              "romaji": "reshipi",
+              "lemma": "レシピ",
+              "pos": "名词",
+              "glossZh": "食谱、配方"
+            },
+            {
+              "surface": "で",
+              "reading": "で",
+              "romaji": "de",
+              "lemma": "で",
+              "pos": "助词",
+              "glossZh": "用、凭借"
+            }
+          ]
+        },
+        {
+          "id": "L27",
+          "startSec": 184.75,
+          "endSec": 189.2,
+          "naturalZh": "想更深地品味爱",
+          "literalZh": "[把]爱 更多地 想品味",
+          "tokens": [
+            {
+              "surface": "愛",
+              "reading": "あい",
+              "romaji": "ai",
+              "lemma": "愛",
+              "pos": "名词",
+              "glossZh": "爱、爱意"
+            },
+            {
+              "surface": "を",
+              "reading": "を",
+              "romaji": "o",
+              "lemma": "を",
+              "pos": "助词",
+              "glossZh": "把（宾语标记）"
+            },
+            {
+              "surface": "もっと",
+              "reading": "もっと",
+              "romaji": "motto",
+              "lemma": "もっと",
+              "pos": "副词",
+              "glossZh": "更多、更加"
+            },
+            {
+              "surface": "味わいたい",
+              "reading": "あじわいたい",
+              "romaji": "ajiwaitai",
+              "lemma": "味わう",
+              "pos": "动词",
+              "glossZh": "想品尝、想体会",
+              "conjugation": "「味わう」→ 愿望形「味わいたい」",
+              "highlight": true
+            }
+          ]
+        },
+        {
+          "id": "L28",
+          "startSec": 189.22,
+          "endSec": 193.6,
+          "naturalZh": "用幸福的食谱",
+          "literalZh": "幸福的 食谱（用）",
+          "tokens": [
+            {
+              "surface": "しあわせ",
+              "reading": "しあわせ",
+              "romaji": "shiawase",
+              "lemma": "幸せ",
+              "pos": "な形容词",
+              "glossZh": "幸福（此处写作平假名）"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "レシピ",
+              "reading": "れしぴ",
+              "romaji": "reshipi",
+              "lemma": "レシピ",
+              "pos": "名词",
+              "glossZh": "食谱、配方"
+            },
+            {
+              "surface": "で",
+              "reading": "で",
+              "romaji": "de",
+              "lemma": "で",
+              "pos": "助词",
+              "glossZh": "用、凭借"
+            }
+          ]
+        },
+        {
+          "id": "L29",
+          "startSec": 193.6,
+          "endSec": 198.05,
+          "naturalZh": "一起变得幸福吧",
+          "literalZh": "变成幸福吧！",
+          "tokens": [
+            {
+              "surface": "しあわせ",
+              "reading": "しあわせ",
+              "romaji": "shiawase",
+              "lemma": "幸せ",
+              "pos": "な形容词",
+              "glossZh": "幸福"
+            },
+            {
+              "surface": "に",
+              "reading": "に",
+              "romaji": "ni",
+              "lemma": "に",
+              "pos": "助词",
+              "glossZh": "变成……（变化结果）"
+            },
+            {
+              "surface": "なろう",
+              "reading": "なろう",
+              "romaji": "narou",
+              "lemma": "なる",
+              "pos": "动词",
+              "glossZh": "变成吧",
+              "conjugation": "五段「なる」→ 意向形「なろう」",
+              "highlight": true
+            },
+            {
+              "surface": "よ",
+              "reading": "よ",
+              "romaji": "yo",
+              "lemma": "よ",
+              "pos": "终助词",
+              "glossZh": "吧、哟"
+            }
+          ]
+        },
+        {
+          "id": "L30",
+          "startSec": 198.05,
+          "endSec": 202.45,
+          "naturalZh": "用幸福的食谱",
+          "literalZh": "幸福的 食谱（用）",
+          "tokens": [
+            {
+              "surface": "しあわせ",
+              "reading": "しあわせ",
+              "romaji": "shiawase",
+              "lemma": "幸せ",
+              "pos": "な形容词",
+              "glossZh": "幸福（此处写作平假名）"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "レシピ",
+              "reading": "れしぴ",
+              "romaji": "reshipi",
+              "lemma": "レシピ",
+              "pos": "名词",
+              "glossZh": "食谱、配方"
+            },
+            {
+              "surface": "で",
+              "reading": "で",
+              "romaji": "de",
+              "lemma": "で",
+              "pos": "助词",
+              "glossZh": "用、凭借"
+            }
+          ]
+        },
+        {
+          "id": "L31",
+          "startSec": 202.45,
+          "endSec": 206.95,
+          "naturalZh": "想更深地感受你",
+          "literalZh": "[把]你 更多地 想品味",
+          "tokens": [
+            {
+              "surface": "君",
+              "reading": "きみ",
+              "romaji": "kimi",
+              "lemma": "君",
+              "pos": "代词",
+              "glossZh": "你"
+            },
+            {
+              "surface": "を",
+              "reading": "を",
+              "romaji": "o",
+              "lemma": "を",
+              "pos": "助词",
+              "glossZh": "把（宾语标记）"
+            },
+            {
+              "surface": "もっと",
+              "reading": "もっと",
+              "romaji": "motto",
+              "lemma": "もっと",
+              "pos": "副词",
+              "glossZh": "更多、更加"
+            },
+            {
+              "surface": "味わいたい",
+              "reading": "あじわいたい",
+              "romaji": "ajiwaitai",
+              "lemma": "味わう",
+              "pos": "动词",
+              "glossZh": "想细细感受、想品味",
+              "conjugation": "「味わう」→ 愿望形「味わいたい」",
+              "highlight": true
+            }
+          ]
+        },
+        {
+          "id": "L32",
+          "startSec": 206.95,
+          "endSec": 211.1,
+          "naturalZh": "用幸福的食谱……（渐弱收尾）",
+          "literalZh": "幸福的 食谱（用）……",
+          "lyricNotes": [
+            {
+              "tag": "重复强化",
+              "text": "全曲在「しあわせのレシピで…」的余韵中淡出。"
+            }
+          ],
+          "tokens": [
+            {
+              "surface": "しあわせ",
+              "reading": "しあわせ",
+              "romaji": "shiawase",
+              "lemma": "幸せ",
+              "pos": "な形容词",
+              "glossZh": "幸福（此处写作平假名）"
+            },
+            {
+              "surface": "の",
+              "reading": "の",
+              "romaji": "no",
+              "lemma": "の",
+              "pos": "助词",
+              "glossZh": "的"
+            },
+            {
+              "surface": "レシピ",
+              "reading": "れしぴ",
+              "romaji": "reshipi",
+              "lemma": "レシピ",
+              "pos": "名词",
+              "glossZh": "食谱、配方"
+            },
+            {
+              "surface": "で",
+              "reading": "で",
+              "romaji": "de",
+              "lemma": "で",
+              "pos": "助词",
+              "glossZh": "用、凭借"
+            }
+          ]
+        }
+      ],
+      "expressions": [],
+      "recallItems": [
+        {
+          "id": "rc-out-1",
+          "lineId": "L29",
+          "type": "choice",
+          "promptJpWithBlank": "しあわせに ＿＿＿＿ よ",
+          "targetSurface": "なろう",
+          "targetReading": "なろう",
+          "targetMeaningZh": "变成吧",
+          "options": [
+            {
+              "label": "なろう",
+              "reading": "なろう",
+              "isCorrect": true
+            },
+            {
+              "label": "作ろう",
+              "reading": "つくろう",
+              "isCorrect": false
+            },
+            {
+              "label": "選んだ",
+              "reading": "えらんだ",
+              "isCorrect": false
+            },
+            {
+              "label": "届く",
+              "reading": "とどく",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "id": "rc-out-2",
+          "lineId": "L31",
+          "type": "flip",
+          "promptJpWithBlank": "＿＿＿＿ を もっと 味わいたい",
+          "targetSurface": "君",
+          "targetReading": "きみ",
+          "targetMeaningZh": "你",
+          "options": [
+            {
+              "label": "君",
+              "reading": "きみ",
+              "isCorrect": true
+            },
+            {
+              "label": "愛",
+              "reading": "あい",
+              "isCorrect": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

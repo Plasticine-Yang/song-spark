@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import indexFixture from '../../../../content/songs/index.json';
-import recipeFixture from '../../../../content/songs/recipe-fixture/pack.json';
+import indexFixture from '../../../test/fixtures/index-fixture.json';
+import recipeFixture from '../../../test/fixtures/recipe-fixture-pack.json';
 import { STORAGE_KEY, loadPersistedState } from '../../../domain/persistence';
 import type { SegmentProgressV1, SongIndexV1, SongPackV1 } from '../../../domain/types';
 import { CatalogPage } from '../../catalog/CatalogPage';

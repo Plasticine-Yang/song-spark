@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import recipeFixture from '../../../content/songs/recipe-fixture/pack.json';
+import recipeFixture from '../../test/fixtures/recipe-fixture-pack.json';
 import {
   buildExportGroups,
   downloadTextFile,

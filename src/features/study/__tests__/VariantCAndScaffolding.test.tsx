@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import recipeFixture from '../../../../content/songs/recipe-fixture/pack.json';
+import recipeFixture from '../../../test/fixtures/recipe-fixture-pack.json';
 import * as engineInstance from '../../../audio/engineInstance';
 import type { DualStemAudioEngine, EngineSnapshot } from '../../../audio/DualStemAudioEngine';
 import type { LoopConfig } from '../../../audio/loopMath';

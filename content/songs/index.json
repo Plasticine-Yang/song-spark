@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "songs": [
     {
-      "id": "recipe-fixture",
-      "packPath": "content/songs/recipe-fixture/pack.json",
-      "title": "ふたりのレシピ（测试夹具曲）",
-      "artist": "Song Spark Fixture",
+      "id": "recipe-tatsuro-yamashita",
+      "packPath": "content/songs/recipe-tatsuro-yamashita/pack.json",
+      "title": "RECIPE（レシピ）",
+      "artist": "山下達郎",
       "targetLang": "ja",
       "levelHint": "N5–N4 · 抒情中慢板",
-      "durationSec": 48,
-      "estimatedMinutes": 8,
-      "segmentCount": 4
+      "durationSec": 221.51,
+      "estimatedMinutes": 25,
+      "segmentCount": 6
     }
   ]
 }

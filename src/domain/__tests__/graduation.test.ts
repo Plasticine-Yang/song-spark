@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import recipeFixture from '../../../content/songs/recipe-fixture/pack.json';
+import recipeFixture from '../../test/fixtures/recipe-fixture-pack.json';
 import type { SegmentProgressV1, SongPackV1 } from '../types';
 import {
   SING_PRESETS,

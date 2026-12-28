@@ -1,6 +1,7 @@
 node_modules/
 dist/
 public/media/
+.cache/
 .venv/
 .DS_Store
 *.local

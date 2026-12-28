@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import recipeFixture from '../../../../content/songs/recipe-fixture/pack.json';
+import recipeFixture from '../../../test/fixtures/recipe-fixture-pack.json';
 import type { SongPackV1 } from '../../../domain/types';
 import { getAudioEngine } from '../../../audio/engineInstance';
 import { useAppStore } from '../../../store/useAppStore';

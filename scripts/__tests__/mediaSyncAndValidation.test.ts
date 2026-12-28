@@ -32,10 +32,10 @@ function copyFixtureCatalog(rootDir: string): {
   pack: Record<string, any>;
 } {
   const index = JSON.parse(
-    fs.readFileSync(path.join(REPO_ROOT, 'content/songs/index.json'), 'utf8'),
+    fs.readFileSync(path.join(REPO_ROOT, 'src/test/fixtures/index-fixture.json'), 'utf8'),
   );
   const pack = JSON.parse(
-    fs.readFileSync(path.join(REPO_ROOT, 'content/songs/recipe-fixture/pack.json'), 'utf8'),
+    fs.readFileSync(path.join(REPO_ROOT, 'src/test/fixtures/recipe-fixture-pack.json'), 'utf8'),
   );
   const indexPath = path.join(rootDir, 'content/songs/index.json');
   const packPath = path.join(rootDir, 'content/songs/recipe-fixture/pack.json');

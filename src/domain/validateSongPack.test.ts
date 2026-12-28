@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import indexFixture from '../../content/songs/index.json';
-import recipeFixture from '../../content/songs/recipe-fixture/pack.json';
+import indexFixture from '../test/fixtures/index-fixture.json';
+import recipeFixture from '../test/fixtures/recipe-fixture-pack.json';
+import prodIndex from '../../content/songs/index.json';
+import recipeProdPack from '../../content/songs/recipe-tatsuro-yamashita/pack.json';
 import { validateSongIndex, validateSongPack } from './validateSongPack';
 import type { SongIndexV1, SongPackV1 } from './types';
 
@@ -363,6 +365,22 @@ describe('validateSongPack', () => {
       expect(entry?.durationSec).toBe(packRes.data.durationSec);
       expect(packRes.data.segments[0].id).toBe('verse-1');
       expect(packRes.data.defaultSegmentId).toBe('chorus-1');
+    }
+  });
+
+  it('validates the production index.json and recipe-tatsuro-yamashita/pack.json', () => {
+    const idxRes = validateSongIndex(prodIndex);
+    expect(idxRes.ok).toBe(true);
+
+    const packRes = validateSongPack(recipeProdPack);
+    expect(packRes.ok).toBe(true);
+
+    if (idxRes.ok && packRes.ok) {
+      const entry = idxRes.data.songs.find((s) => s.id === packRes.data.id);
+      expect(entry).toBeDefined();
+      expect(entry?.segmentCount).toBe(packRes.data.segments.length);
+      expect(entry?.durationSec).toBe(packRes.data.durationSec);
+      expect(packRes.data.defaultSegmentId).toBe('chorus');
     }
   });
 });

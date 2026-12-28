@@ -8,7 +8,7 @@ import {
   useAppStore,
 } from './useAppStore';
 import type { SongPackV1 } from '../domain/types';
-import recipeFixture from '../../content/songs/recipe-fixture/pack.json';
+import recipeFixture from '../test/fixtures/recipe-fixture-pack.json';
 
 describe('assets & store helpers', () => {
   beforeEach(() => {

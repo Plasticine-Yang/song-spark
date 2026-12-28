@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import indexFixture from '../content/songs/index.json';
-import recipeFixture from '../content/songs/recipe-fixture/pack.json';
+import indexFixture from './test/fixtures/index-fixture.json';
+import recipeFixture from './test/fixtures/recipe-fixture-pack.json';
 import { App } from './App';
 import { useAppStore } from './store/useAppStore';
 
