@@ -1,27 +1,471 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
+
+@theme {
+  --font-display: var(--pd-font-display);
+  --font-sans: var(--pd-font-body);
+  --font-mono: var(--pd-font-mono);
+  --radius-sm: var(--pd-radius-sm);
+  --radius-md: var(--pd-radius-md);
+  --radius-lg: var(--pd-radius-lg);
+  --radius-xl: var(--pd-radius-xl);
+  --radius-full: var(--pd-radius-full);
+}
 
 :root {
   color-scheme: light;
-  --font-jp: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", "Meiryo", sans-serif;
-  --font-ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-jp: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
+  --octo-shadow-stage: 0 28px 64px -28px color-mix(in oklch, var(--pd-color-navy) 24%, transparent),
+    0 8px 20px -12px color-mix(in oklch, var(--pd-color-navy) 10%, transparent);
+  --octo-shadow-card: 0 10px 28px -20px color-mix(in oklch, var(--pd-color-navy) 18%, transparent),
+    0 2px 6px -2px color-mix(in oklch, var(--pd-color-navy) 6%, transparent);
+  --octo-shadow-dock: 0 18px 40px -16px color-mix(in oklch, var(--pd-color-navy) 46%, transparent),
+    0 4px 12px -4px color-mix(in oklch, var(--pd-color-navy) 22%, transparent);
+  --octo-shadow-pill: 0 2px 8px -2px color-mix(in oklch, var(--pd-color-navy) 14%, transparent);
+  --octo-focus-ring: 0 0 0 3px color-mix(in oklch, var(--pd-color-accent) 28%, transparent);
+  --octo-focus-ring-dark: 0 0 0 3px color-mix(in oklch, var(--pd-color-coral) 48%, transparent);
 }
 
-html,
-body,
-#root {
-  min-height: 100%;
-}
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100dvh;
+  }
 
-body {
-  font-family: var(--font-ui);
+  body {
+    font-family: var(--pd-font-body);
+    font-size: var(--pd-text-base);
+    line-height: var(--pd-leading-base);
+    color: var(--pd-color-ink);
+    background-color: var(--pd-color-bg);
+    caret-color: var(--pd-color-accent);
+    scrollbar-color: var(--pd-color-border) transparent;
+    scrollbar-width: thin;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--pd-font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  ::selection {
+    background-color: var(--pd-color-coral-soft);
+    color: var(--pd-color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--octo-focus-ring);
+  }
+
+  .octo-dark-surface :focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--octo-focus-ring-dark);
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
 }
 
 .font-jp {
   font-family: var(--font-jp);
 }
 
+.font-display {
+  font-family: var(--pd-font-display);
+}
+
+.octo-nums {
+  font-family: var(--pd-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Octopot Stage & Surfaces ---------- */
+
+.octo-stage {
+  min-height: 100dvh;
+  background-color: var(--pd-color-bg);
+}
+
+@media (min-width: 640px) {
+  .octo-stage {
+    background-image: linear-gradient(
+      135deg,
+      var(--pd-color-sage-light) 0%,
+      var(--pd-color-sage-mist) 52%,
+      var(--pd-color-sage-deep) 100%
+    );
+    padding: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .octo-stage {
+    padding: 28px;
+  }
+}
+
+.octo-canvas {
+  background-color: var(--pd-color-bg);
+  min-height: 100dvh;
+}
+
+@media (min-width: 640px) {
+  .octo-canvas {
+    min-height: calc(100dvh - 40px);
+    border-radius: var(--pd-radius-xl);
+    border: 1px solid color-mix(in oklch, var(--pd-color-surface) 75%, var(--pd-color-border));
+    box-shadow: var(--octo-shadow-stage);
+  }
+}
+
+@media (min-width: 1024px) {
+  .octo-canvas {
+    min-height: calc(100dvh - 56px);
+  }
+}
+
+.octo-card {
+  background-color: var(--pd-color-surface);
+  border: 1px solid var(--pd-color-border);
+  border-radius: var(--pd-radius-lg);
+  box-shadow: var(--octo-shadow-card);
+}
+
+.octo-recessed {
+  background-color: var(--pd-color-surface-recessed);
+  border-radius: var(--pd-radius-md);
+}
+
+.octo-navy-banner {
+  background-image: radial-gradient(
+      circle at 92% 14%,
+      var(--pd-color-navy-soft) 0%,
+      transparent 52%
+    ),
+    linear-gradient(135deg, var(--pd-color-navy) 0%, color-mix(in oklch, var(--pd-color-navy-soft) 84%, var(--pd-color-navy)) 100%);
+  color: var(--pd-color-accent-ink);
+  border-radius: var(--pd-radius-lg);
+}
+
+.octo-teleprompter {
+  background-image: radial-gradient(
+      circle at 88% 8%,
+      var(--pd-color-navy-soft) 0%,
+      transparent 48%
+    ),
+    linear-gradient(160deg, var(--pd-color-navy) 0%, color-mix(in oklch, var(--pd-color-navy-soft) 68%, var(--pd-color-navy)) 100%);
+  color: var(--pd-color-accent-ink);
+  border: 1px solid color-mix(in oklch, var(--pd-color-accent-ink) 12%, transparent);
+  border-radius: var(--pd-radius-lg);
+  box-shadow: var(--octo-shadow-card);
+}
+
+.octo-player-dock {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--pd-color-navy-soft) 72%, var(--pd-color-navy)) 0%,
+    var(--pd-color-navy) 100%
+  );
+  color: var(--pd-color-accent-ink);
+  box-shadow: var(--octo-shadow-dock);
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+@media (min-width: 640px) {
+  .octo-player-dock {
+    border-radius: var(--pd-radius-lg);
+    padding-bottom: 12px;
+  }
+}
+
+.octo-popover-surface {
+  background-color: var(--pd-color-surface-raised);
+  border: 1px solid color-mix(in oklch, var(--pd-color-accent) 28%, var(--pd-color-border));
+  border-radius: var(--pd-radius-md);
+  box-shadow: var(--octo-shadow-card);
+}
+
+/* ---------- Ruby & Mora-separated Romaji ---------- */
+
+ruby {
+  ruby-align: center;
+}
+
 ruby rt {
-  font-size: 0.56em;
-  line-height: 1.1;
-  color: rgb(87 83 78);
+  font-size: 0.54em;
+  line-height: 1.15;
+  color: var(--pd-color-ink-muted);
+}
+
+.octo-dark-surface ruby rt {
+  color: color-mix(in oklch, var(--pd-color-coral) 86%, var(--pd-color-accent-ink));
+}
+
+.mora-romaji {
+  --mora-dot-color: color-mix(in oklch, var(--pd-color-accent) 52%, var(--pd-color-ink-muted) 48%);
+  display: inline;
+  font-family: var(--pd-font-body);
+  letter-spacing: 0.01em;
+}
+
+.mora-romaji-dark {
+  --mora-dot-color: color-mix(in oklch, var(--pd-color-coral) 74%, var(--pd-color-accent-ink) 26%);
+}
+
+.mora-word {
+  display: inline;
+  white-space: nowrap;
+}
+
+.mora-unit + .mora-unit::before {
+  content: "·";
+  display: inline-block;
+  margin-inline: 0.14em;
+  color: var(--mora-dot-color);
+  font-weight: 700;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------- Tactile Motion ---------- */
+
+.octo-press {
+  transition-property: transform, background-color, border-color, color, opacity;
+  transition-duration: var(--pd-motion-fast);
+  transition-timing-function: var(--pd-motion-ease);
+}
+
+.octo-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .octo-lift {
+    transition-property: transform, border-color, box-shadow;
+    transition-duration: var(--pd-motion-base);
+    transition-timing-function: var(--pd-motion-ease);
+  }
+
+  .octo-lift:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklch, var(--pd-color-accent) 34%, var(--pd-color-border));
+  }
+}
+
+.octo-progress-fill {
+  transform-origin: left center;
+  transition-property: transform;
+  transition-duration: var(--pd-motion-base);
+  transition-timing-function: var(--pd-motion-ease);
+}
+
+@keyframes octo-surface-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes octo-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes octo-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.octo-surface-enter {
+  animation: octo-surface-in var(--pd-motion-base) var(--pd-motion-ease) both;
+}
+
+.octo-modal-enter {
+  animation: octo-modal-in var(--pd-motion-base) var(--pd-motion-spring) both;
+}
+
+.octo-drawer-enter {
+  animation: octo-drawer-in var(--pd-motion-base) var(--pd-motion-ease) both;
+}
+
+/* ---------- Custom Form Controls (no bare native chrome) ---------- */
+
+.octo-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.octo-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--pd-radius-full);
+  background-color: var(--pd-color-surface-recessed);
+}
+
+.octo-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: var(--pd-radius-full);
+  background-color: var(--pd-color-accent);
+  border: 2px solid var(--pd-color-surface-raised);
+  box-shadow: var(--octo-shadow-pill);
+  transition: transform var(--pd-motion-fast) var(--pd-motion-ease);
+}
+
+.octo-range:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.octo-range::-moz-range-track {
+  height: 6px;
+  border-radius: var(--pd-radius-full);
+  background-color: var(--pd-color-surface-recessed);
+}
+
+.octo-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--pd-radius-full);
+  background-color: var(--pd-color-accent);
+  border: 2px solid var(--pd-color-surface-raised);
+  box-shadow: var(--octo-shadow-pill);
+}
+
+.octo-range-overlay {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.octo-range-overlay::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+}
+
+.octo-range-overlay::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--pd-radius-full);
+  background-color: var(--pd-color-surface-raised);
+  border: 2px solid var(--pd-color-coral);
+  box-shadow: var(--octo-shadow-pill);
+  opacity: 0;
+  transition: opacity var(--pd-motion-fast) var(--pd-motion-ease);
+}
+
+.octo-range-overlay:hover::-webkit-slider-thumb,
+.octo-range-overlay:focus-visible::-webkit-slider-thumb,
+.octo-range-overlay:active::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+.octo-range-overlay::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--pd-radius-full);
+  background-color: var(--pd-color-surface-raised);
+  border: 2px solid var(--pd-color-coral);
+  box-shadow: var(--octo-shadow-pill);
+}
+
+.octo-checkbox {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: var(--pd-radius-sm);
+  border: 1.5px solid color-mix(in oklch, var(--pd-color-ink-muted) 68%, var(--pd-color-border));
+  background-color: var(--pd-color-surface-raised);
+  transition-property: background-color, border-color, transform;
+  transition-duration: var(--pd-motion-fast);
+  transition-timing-function: var(--pd-motion-ease);
+  cursor: pointer;
+}
+
+.octo-checkbox::before {
+  content: "";
+  width: 11px;
+  height: 6px;
+  border-left: 2px solid var(--pd-color-accent-ink);
+  border-bottom: 2px solid var(--pd-color-accent-ink);
+  transform: translateY(-1px) rotate(-45deg) scale(0);
+  transition: transform var(--pd-motion-fast) var(--pd-motion-spring);
+}
+
+.octo-checkbox:checked {
+  background-color: var(--pd-color-success);
+  border-color: var(--pd-color-success);
+}
+
+.octo-checkbox:checked::before {
+  transform: translateY(-1px) rotate(-45deg) scale(1);
+}
+
+.octo-checkbox:active {
+  transform: scale(0.92);
+}
+
+/* ---------- Reduced Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .octo-press,
+  .octo-lift,
+  .octo-progress-fill,
+  .octo-range::-webkit-slider-thumb,
+  .octo-checkbox,
+  .octo-checkbox::before,
+  .octo-capsule-thumb {
+    transition-duration: 1ms !important;
+    transform: none !important;
+  }
+
+  .octo-checkbox:checked::before {
+    transform: translateY(-1px) rotate(-45deg) scale(1) !important;
+  }
+
+  .octo-surface-enter,
+  .octo-modal-enter,
+  .octo-drawer-enter {
+    animation: none !important;
+  }
 }

@@ -1,3 +1,4 @@
+import { SegmentedCapsule } from '../../../components/SegmentedCapsule';
 import { READING_AID_LABELS } from '../../../domain/segments';
 import type { ReadingAidLevel, TranslationMode } from '../../../domain/types';
 
@@ -36,61 +37,32 @@ export function ReadingAidControl({
       data-testid="reading-aid-control"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium text-stone-500">注音档位</span>
-        <div
-          role="group"
-          aria-label="注音档位"
-          className="inline-flex rounded-xl border border-stone-200 bg-stone-100/80 p-0.5"
-        >
-          {READING_AID_OPTIONS.map((option) => {
-            const active = readingAid === option.value;
-            return (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={active}
-                title={option.hint}
-                onClick={() => onReadingAidChange(option.value)}
-                className={`min-h-10 rounded-lg px-3 py-1.5 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 sm:text-sm ${
-                  active
-                    ? 'bg-white text-stone-900 shadow-xs'
-                    : 'text-stone-600 hover:text-stone-900'
-                }`}
-              >
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
+        <span className="text-xs font-semibold text-[var(--pd-color-ink-muted)]">注音档位</span>
+        <SegmentedCapsule
+          ariaLabel="注音档位"
+          value={readingAid}
+          onChange={onReadingAidChange}
+          options={READING_AID_OPTIONS.map((o) => ({
+            value: o.value,
+            label: o.label,
+            title: o.hint,
+          }))}
+          variant="light"
+          compact={compact}
+        />
       </div>
 
       {showTranslationToggle && onTranslationModeChange && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-stone-500">译文</span>
-          <div
-            role="group"
-            aria-label="译文显示模式"
-            className="inline-flex rounded-xl border border-stone-200 bg-stone-100/80 p-0.5"
-          >
-            {TRANSLATION_OPTIONS.map((option) => {
-              const active = translationMode === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onTranslationModeChange(option.value)}
-                  className={`min-h-10 rounded-lg px-3 py-1.5 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 sm:text-sm ${
-                    active
-                      ? 'bg-white text-stone-900 shadow-xs'
-                      : 'text-stone-600 hover:text-stone-900'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
+          <span className="text-xs font-semibold text-[var(--pd-color-ink-muted)]">译文</span>
+          <SegmentedCapsule
+            ariaLabel="译文显示模式"
+            value={translationMode}
+            onChange={onTranslationModeChange}
+            options={TRANSLATION_OPTIONS}
+            variant="light"
+            compact={compact}
+          />
         </div>
       )}
     </div>

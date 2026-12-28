@@ -17,7 +17,7 @@ export function StageStepper({ stage, onSelectStage }: StageStepperProps) {
     <nav
       aria-label="学习闭环阶段"
       data-testid="stage-stepper"
-      className="grid grid-cols-2 gap-1.5 rounded-2xl border border-stone-200 bg-white p-1.5 shadow-xs sm:flex sm:gap-2"
+      className="octo-recessed grid grid-cols-2 gap-1.5 p-1.5 sm:flex sm:gap-1.5 sm:rounded-full"
     >
       {STAGES.map((item) => {
         const isActive = stage === item.id;
@@ -27,15 +27,17 @@ export function StageStepper({ stage, onSelectStage }: StageStepperProps) {
             type="button"
             onClick={() => onSelectStage(item.id)}
             aria-current={isActive ? 'step' : undefined}
-            className={`flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 sm:gap-2 sm:px-3 sm:text-sm ${
+            className={`octo-press flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-semibold sm:text-sm ${
               isActive
-                ? 'bg-stone-900 text-white shadow-xs'
-                : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
+                ? 'octo-dark-surface bg-[var(--pd-color-navy)] text-[var(--pd-color-accent-ink)] shadow-[var(--octo-shadow-pill)]'
+                : 'text-[var(--pd-color-ink-muted)] hover:bg-[var(--pd-color-surface)]/70 hover:text-[var(--pd-color-ink)]'
             }`}
           >
             <span
-              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
-                isActive ? 'bg-amber-400 text-stone-950' : 'bg-stone-200 text-stone-700'
+              className={`octo-nums flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                isActive
+                  ? 'bg-[var(--pd-color-coral)] text-[var(--pd-color-navy)]'
+                  : 'bg-[var(--pd-color-surface)] text-[var(--pd-color-ink)]'
               }`}
             >
               {item.number}

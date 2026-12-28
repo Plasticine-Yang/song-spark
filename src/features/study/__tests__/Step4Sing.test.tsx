@@ -50,8 +50,10 @@ describe('Step4SingCard', () => {
 
     render(<Step4SingCard pack={fixturePack} segment={chorus1} />);
 
-    // Teleprompter renders high-contrast dark container
-    expect(screen.getByTestId('step4-teleprompter')).toHaveClass('bg-slate-950');
+    // Teleprompter renders high-contrast dark Octopot container
+    const teleprompter = screen.getByTestId('step4-teleprompter');
+    expect(teleprompter).toHaveAttribute('data-surface', 'dark');
+    expect(teleprompter).toHaveClass('octo-teleprompter');
 
     // Warmup preset
     await user.click(screen.getByRole('button', { name: /0\.75x 原唱热身/ }));

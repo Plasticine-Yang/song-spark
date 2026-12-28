@@ -1,4 +1,10 @@
 import { useEffect } from 'react';
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconBookmark,
+  IconVolume,
+} from '../../../components/Icons';
 import { getAudioEngine } from '../../../audio/engineInstance';
 import { getReadingAidVisibility } from '../../../domain/segments';
 import type { SegmentV1, SongPackV1 } from '../../../domain/types';
@@ -39,12 +45,11 @@ export function Step2BreakdownCard({ pack, segment }: Step2BreakdownCardProps) {
 
   if (!currentLine) {
     return (
-      <section
-        data-testid="step2-breakdown-card"
-        className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm"
-      >
-        <h2 className="text-lg font-semibold text-stone-900">Step 2 · 精学拆解（{segment.title}）</h2>
-        <p className="mt-2 text-sm text-stone-500">当前乐段暂无可拆解的乐句。</p>
+      <section data-testid="step2-breakdown-card" className="octo-card p-6">
+        <h2 className="font-display text-lg font-bold text-[var(--pd-color-ink)]">
+          Step 2 · 精学拆解（{segment.title}）
+        </h2>
+        <p className="mt-2 text-sm text-[var(--pd-color-ink-muted)]">当前乐段暂无可拆解的乐句。</p>
       </section>
     );
   }
@@ -107,45 +112,41 @@ export function Step2BreakdownCard({ pack, segment }: Step2BreakdownCardProps) {
   };
 
   return (
-    <section
-      data-testid="step2-breakdown-card"
-      className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-100 pb-5">
+    <section data-testid="step2-breakdown-card" className="space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 max-w-2xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="rounded-full bg-[var(--pd-color-coral-soft)] px-2.5 py-0.5 font-semibold text-[var(--pd-color-accent)]">
               Step 2 · 精学拆解
             </span>
-            <span className="text-xs text-stone-500">{segment.title}</span>
+            <span className="text-[var(--pd-color-ink-muted)]">{segment.title}</span>
           </div>
-          <h2 className="mt-2.5 text-xl font-bold text-stone-900 sm:text-2xl">逐句拆解当前乐句</h2>
-          <p className="mt-1 text-sm text-stone-600">
+          <h2 className="font-display mt-2.5 text-2xl font-extrabold tracking-[-0.03em] text-[var(--pd-color-ink)]">
+            逐句拆解当前乐句
+          </h2>
+          <p className="mt-1 text-sm text-[var(--pd-color-ink-muted)]">
             先慢速听清纯人声咬字，再点击任意词块查看原型、词性与变形。
           </p>
         </div>
 
-        <ReadingAidControl
-          readingAid={readingAid}
-          onReadingAidChange={setReadingAid}
-          compact
-        />
+        <ReadingAidControl readingAid={readingAid} onReadingAidChange={setReadingAid} compact />
       </div>
 
-      <div className="mt-5 rounded-2xl border border-stone-200 bg-stone-50/60 p-5 sm:p-6">
+      <div className="octo-card p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handlePrevLine}
               disabled={isFirst}
-              className="min-h-10 rounded-xl border border-stone-200 bg-white px-3.5 text-xs font-medium text-stone-700 transition hover:border-stone-300 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
+              className="octo-press inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--pd-color-surface-recessed)] px-3.5 text-xs font-semibold text-[var(--pd-color-ink)] hover:bg-[var(--pd-color-border)] disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
             >
-              ← 上一句
+              <IconArrowLeft className="h-3.5 w-3.5" />
+              <span>上一句</span>
             </button>
             <span
               data-testid="line-carousel-index"
-              className="min-w-12 text-center text-xs font-semibold text-stone-600 sm:text-sm"
+              className="octo-nums min-w-14 text-center text-xs font-bold text-[var(--pd-color-ink)] sm:text-sm"
             >
               {currentIndex + 1} / {lines.length}
             </span>
@@ -153,9 +154,10 @@ export function Step2BreakdownCard({ pack, segment }: Step2BreakdownCardProps) {
               type="button"
               onClick={handleNextLine}
               disabled={isLast}
-              className="min-h-10 rounded-xl border border-stone-200 bg-white px-3.5 text-xs font-medium text-stone-700 transition hover:border-stone-300 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
+              className="octo-press inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--pd-color-surface-recessed)] px-3.5 text-xs font-semibold text-[var(--pd-color-ink)] hover:bg-[var(--pd-color-border)] disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
             >
-              下一句 →
+              <span>下一句</span>
+              <IconArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
@@ -163,26 +165,28 @@ export function Step2BreakdownCard({ pack, segment }: Step2BreakdownCardProps) {
             <button
               type="button"
               onClick={handleSlowVocalLoop}
-              className="min-h-10 rounded-xl border border-amber-300 bg-amber-50 px-3.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 sm:text-sm"
+              className="octo-press inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--pd-color-coral-soft)] px-4 text-xs font-semibold text-[var(--pd-color-accent)] hover:bg-[var(--pd-color-accent)] hover:text-[var(--pd-color-accent-ink)] sm:text-sm"
             >
-              0.75x 纯人声循环
+              <IconVolume className="h-4 w-4" />
+              <span>0.75x 纯人声循环</span>
             </button>
             <button
               type="button"
               aria-pressed={isLineSaved}
               onClick={handleToggleSaveLine}
-              className={`min-h-10 rounded-xl border px-3.5 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 sm:text-sm ${
+              className={`octo-press inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold sm:text-sm ${
                 isLineSaved
-                  ? 'border-amber-400 bg-amber-100 text-amber-900'
-                  : 'border-stone-200 bg-white text-stone-600 hover:border-amber-300 hover:text-amber-800'
+                  ? 'border-[var(--pd-color-accent)] bg-[var(--pd-color-accent)] text-[var(--pd-color-accent-ink)]'
+                  : 'border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-ink-muted)] hover:border-[var(--pd-color-accent)]/40 hover:text-[var(--pd-color-ink)]'
               }`}
             >
-              {isLineSaved ? '★ 已收藏本句' : '☆ 收藏本句'}
+              <IconBookmark filled={isLineSaved} className="h-3.5 w-3.5" />
+              <span>{isLineSaved ? '已收藏本句' : '收藏本句'}</span>
             </button>
           </div>
         </div>
 
-        <div className="mt-6 flex min-h-24 items-center justify-center rounded-xl border border-stone-200/80 bg-white px-4 py-6 sm:px-6">
+        <div className="mt-6 flex min-h-28 items-center justify-center rounded-[var(--pd-radius-md)] bg-[var(--pd-color-bg)] px-4 py-6 sm:px-6">
           <TokenLine
             tokens={currentLine.tokens}
             showFurigana={visibility.showFurigana}
@@ -196,26 +200,23 @@ export function Step2BreakdownCard({ pack, segment }: Step2BreakdownCardProps) {
         </div>
 
         {selectedToken && (
-          <TokenDetailPopover
-            token={selectedToken}
-            onClose={() => setSelectedTokenKey(null)}
-          />
+          <TokenDetailPopover token={selectedToken} onClose={() => setSelectedTokenKey(null)} />
         )}
 
-        <div className="mt-5 grid gap-3 rounded-xl border border-stone-200/80 bg-white p-4 sm:grid-cols-2">
+        <div className="mt-5 grid gap-4 border-t border-[var(--pd-color-border)] pt-5 sm:grid-cols-2">
           <div>
-            <span className="inline-block rounded bg-stone-100 px-2 py-0.5 text-[11px] font-semibold text-stone-600">
+            <span className="inline-block rounded-full bg-[var(--pd-color-surface-recessed)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--pd-color-ink-muted)]">
               自然意译
             </span>
-            <p className="mt-1.5 text-sm font-medium leading-relaxed text-stone-900">
+            <p className="mt-2 text-sm font-medium leading-relaxed text-[var(--pd-color-ink)]">
               {currentLine.naturalZh}
             </p>
           </div>
-          <div className="border-t border-stone-100 pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
-            <span className="inline-block rounded bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+          <div className="border-t border-[var(--pd-color-border)]/80 pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+            <span className="inline-block rounded-full bg-[var(--pd-color-coral-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--pd-color-accent)]">
               结构直译
             </span>
-            <div className="mt-1.5">
+            <div className="mt-2">
               <LiteralTranslation text={currentLine.literalZh} />
             </div>
           </div>
@@ -224,37 +225,38 @@ export function Step2BreakdownCard({ pack, segment }: Step2BreakdownCardProps) {
         {currentLine.lyricNotes && currentLine.lyricNotes.length > 0 && (
           <ul
             aria-label="歌词特殊现象说明"
-            className="mt-4 space-y-2"
+            className="mt-5 space-y-2 border-t border-[var(--pd-color-border)] pt-4"
           >
             {currentLine.lyricNotes.map((note, idx) => (
               <li
                 key={`${note.tag}-${idx}`}
-                className="flex flex-wrap items-baseline gap-2 rounded-xl border border-amber-200/80 bg-amber-50/60 px-3.5 py-2.5 text-xs text-stone-700 sm:text-sm"
+                className="flex flex-wrap items-baseline gap-2.5 rounded-[var(--pd-radius-sm)] bg-[var(--pd-color-bg)] px-3.5 py-2.5 text-xs text-[var(--pd-color-ink)] sm:text-sm"
               >
-                <span className="shrink-0 rounded-full bg-amber-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-amber-950">
+                <span className="shrink-0 rounded-full bg-[var(--pd-color-coral-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--pd-color-accent)]">
                   {note.tag}
                 </span>
-                <span className="leading-relaxed">{note.text}</span>
+                <span className="leading-relaxed text-[var(--pd-color-ink-muted)]">{note.text}</span>
               </li>
             ))}
           </ul>
         )}
       </div>
 
-      <ExpressionPanel
-        songId={pack.id}
-        segmentId={segment.id}
-        expressions={segment.expressions}
-      />
+      <ExpressionPanel songId={pack.id} segmentId={segment.id} expressions={segment.expressions} />
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-5">
-        <p className="text-xs text-stone-500">拆解完本段乐句与可迁移表达后，试试轻提取自测。</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <p className="text-xs text-[var(--pd-color-ink-muted)]">
+          拆解完本段乐句与可迁移表达后，试试轻提取自测。
+        </p>
         <button
           type="button"
           onClick={() => setStage('recall')}
-          className="min-h-11 rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+          className="octo-press octo-dark-surface inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--pd-color-navy)] py-1.5 pr-1.5 pl-5 text-sm font-semibold text-[var(--pd-color-accent-ink)] hover:bg-[var(--pd-color-navy-soft)]"
         >
-          进入轻提取自测 →
+          <span>进入轻提取自测</span>
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--pd-color-accent)] text-[var(--pd-color-accent-ink)]">
+            <IconArrowRight className="h-4 w-4" />
+          </span>
         </button>
       </div>
     </section>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { IconClose } from '../../components/Icons';
 import {
   buildExportGroups,
   downloadTextFile,
@@ -7,6 +8,7 @@ import {
   getLineSurfaceText,
 } from '../../domain/exporters';
 import { useAppStore } from '../../store/useAppStore';
+import { MoraRomaji } from '../study/components/MoraRomaji';
 
 export function CollectionDrawer() {
   const open = useAppStore((s) => s.collectionDrawerOpen);
@@ -90,7 +92,7 @@ export function CollectionDrawer() {
   return (
     <div
       data-testid="collection-drawer"
-      className="fixed inset-0 z-40 flex justify-end bg-stone-900/35 backdrop-blur-[1px]"
+      className="fixed inset-0 z-40 flex justify-end bg-[var(--pd-color-navy)]/42 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label="我的收藏"
@@ -100,28 +102,31 @@ export function CollectionDrawer() {
         }
       }}
     >
-      <div className="flex h-full w-full max-w-md flex-col bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-stone-200 px-6 py-4">
+      <div className="octo-drawer-enter flex h-full w-full max-w-md flex-col bg-[var(--pd-color-bg)] shadow-[var(--octo-shadow-stage)]">
+        <div className="flex items-center justify-between border-b border-[var(--pd-color-border)] bg-[var(--pd-color-surface)] px-6 py-4">
           <div>
-            <h2 className="text-lg font-semibold text-stone-900">我的收藏</h2>
-            <p className="mt-0.5 text-xs text-stone-500">
+            <h2 className="font-display text-lg font-extrabold tracking-[-0.02em] text-[var(--pd-color-ink)]">
+              我的收藏
+            </h2>
+            <p className="octo-nums mt-0.5 text-xs text-[var(--pd-color-ink-muted)]">
               共 {collections.expressions.length} 条可迁移表达 · {collections.lines.length} 个乐句
             </p>
           </div>
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="min-h-10 rounded-lg px-3 py-1.5 text-sm font-medium text-stone-600 transition hover:bg-stone-100"
+            className="octo-press inline-flex min-h-10 items-center gap-1 rounded-full bg-[var(--pd-color-surface-recessed)] px-3.5 py-1.5 text-sm font-semibold text-[var(--pd-color-ink)]"
           >
-            关闭
+            <IconClose className="h-3.5 w-3.5" />
+            <span>关闭</span>
           </button>
         </div>
 
-        <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+        <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
           {totalSaved === 0 ? (
-            <div className="rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-6 text-center text-sm text-stone-500">
-              <p className="font-medium text-stone-700">暂无已收藏内容</p>
-              <p className="mt-1 text-xs">
+            <div className="octo-card p-6 text-center text-sm text-[var(--pd-color-ink-muted)]">
+              <p className="font-semibold text-[var(--pd-color-ink)]">暂无已收藏内容</p>
+              <p className="mt-1.5 text-xs leading-relaxed">
                 在乐段「精学拆解」或「自由歌词台」中点击收藏，可在此跨歌曲汇总并一键导出。
               </p>
             </div>
@@ -140,14 +145,20 @@ export function CollectionDrawer() {
                   data-testid={`collection-song-${songId}`}
                   className="space-y-3"
                 >
-                  <div className="border-b border-stone-100 pb-2">
-                    <h3 className="font-jp text-sm font-bold text-stone-900">{title}</h3>
-                    {artist && <p className="text-xs text-stone-500">{artist}</p>}
+                  <div className="border-b border-[var(--pd-color-border)] pb-2">
+                    <h3 className="font-jp text-sm font-bold text-[var(--pd-color-ink)]">
+                      {title}
+                    </h3>
+                    {artist && (
+                      <p className="text-xs text-[var(--pd-color-ink-muted)]">{artist}</p>
+                    )}
                   </div>
 
                   {songExprRefs.length > 0 && (
-                    <div className="space-y-2">
-                      <h4 className="text-xs font-semibold text-stone-500">可迁移表达</h4>
+                    <div className="space-y-2.5">
+                      <h4 className="text-xs font-semibold text-[var(--pd-color-ink-muted)]">
+                        可迁移表达
+                      </h4>
                       {songExprRefs.map((ref) => {
                         const expr = pack?.segments
                           .find((seg) => seg.id === ref.segmentId)
@@ -156,33 +167,35 @@ export function CollectionDrawer() {
                         return (
                           <div
                             key={`${ref.songId}:${ref.segmentId}:${ref.exprId}`}
-                            className="rounded-xl border border-stone-200 bg-stone-50/70 p-3"
+                            className="octo-card p-4"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0">
-                                <p className="font-jp text-sm font-semibold text-stone-900">
+                                <p className="font-jp text-sm font-bold text-[var(--pd-color-ink)]">
                                   {expr ? expr.jp : ref.exprId}
                                 </p>
                                 {expr ? (
                                   <>
-                                    <p className="mt-0.5 text-xs text-stone-500">
-                                      {expr.reading} · {expr.romaji}
+                                    <p className="mt-0.5 text-xs text-[var(--pd-color-ink-muted)]">
+                                      <span className="font-jp">{expr.reading}</span>
+                                      <span className="mx-1.5 opacity-60">·</span>
+                                      <MoraRomaji romaji={expr.romaji} reading={expr.reading} />
                                     </p>
-                                    <p className="mt-1 text-xs font-medium text-stone-800">
+                                    <p className="mt-1.5 text-xs font-semibold text-[var(--pd-color-ink)]">
                                       {expr.meaningZh}
                                     </p>
-                                    <p className="mt-1 text-[11px] text-stone-600">
+                                    <p className="mt-1 text-[11px] leading-relaxed text-[var(--pd-color-ink-muted)]">
                                       {expr.usageNote}
                                     </p>
-                                    <p className="font-jp mt-1.5 rounded-lg bg-white px-2.5 py-1.5 text-[11px] text-stone-700 ring-1 ring-stone-200/70">
+                                    <p className="font-jp mt-2 rounded-[var(--pd-radius-sm)] bg-[var(--pd-color-bg)] px-3 py-2 text-[11px] text-[var(--pd-color-ink)]">
                                       {expr.dailyExampleJp}
-                                      <span className="mt-0.5 block font-sans text-stone-500">
+                                      <span className="mt-0.5 block font-sans text-[var(--pd-color-ink-muted)]">
                                         {expr.dailyExampleZh}
                                       </span>
                                     </p>
                                   </>
                                 ) : (
-                                  <p className="mt-1 text-xs text-stone-500">
+                                  <p className="mt-1 text-xs text-[var(--pd-color-ink-muted)]">
                                     正在加载或暂未获取歌曲学习包明细（{ref.exprId}）
                                   </p>
                                 )}
@@ -197,7 +210,7 @@ export function CollectionDrawer() {
                                     exprId: ref.exprId,
                                   })
                                 }
-                                className="shrink-0 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs text-stone-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                                className="octo-press min-h-9 shrink-0 rounded-full border border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] px-3 py-1 text-xs font-semibold text-[var(--pd-color-ink-muted)] hover:border-[var(--pd-color-danger)]/40 hover:text-[var(--pd-color-danger)]"
                               >
                                 取消收藏
                               </button>
@@ -209,8 +222,10 @@ export function CollectionDrawer() {
                   )}
 
                   {songLineRefs.length > 0 && (
-                    <div className="space-y-2">
-                      <h4 className="text-xs font-semibold text-stone-500">乐句</h4>
+                    <div className="space-y-2.5">
+                      <h4 className="text-xs font-semibold text-[var(--pd-color-ink-muted)]">
+                        乐句
+                      </h4>
                       {songLineRefs.map((ref) => {
                         const line = pack?.segments
                           .find((seg) => seg.id === ref.segmentId)
@@ -219,22 +234,24 @@ export function CollectionDrawer() {
                         return (
                           <div
                             key={`${ref.songId}:${ref.segmentId}:${ref.lineId}`}
-                            className="rounded-xl border border-stone-200 bg-stone-50/70 p-3"
+                            className="octo-card p-4"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0">
                                 {line ? (
                                   <>
-                                    <p className="font-jp text-sm font-semibold text-stone-900">
+                                    <p className="font-jp text-sm font-bold text-[var(--pd-color-ink)]">
                                       {getLineSurfaceText(line)}
                                     </p>
-                                    <p className="mt-1 text-xs text-stone-800">{line.naturalZh}</p>
-                                    <p className="mt-0.5 text-[11px] text-stone-500">
+                                    <p className="mt-1 text-xs text-[var(--pd-color-ink)]/85">
+                                      {line.naturalZh}
+                                    </p>
+                                    <p className="mt-0.5 text-[11px] text-[var(--pd-color-ink-muted)]">
                                       直译：{line.literalZh}
                                     </p>
                                   </>
                                 ) : (
-                                  <p className="text-xs text-stone-500">
+                                  <p className="text-xs text-[var(--pd-color-ink-muted)]">
                                     正在加载或暂未获取歌曲学习包明细（{ref.lineId}）
                                   </p>
                                 )}
@@ -249,7 +266,7 @@ export function CollectionDrawer() {
                                     lineId: ref.lineId,
                                   })
                                 }
-                                className="shrink-0 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs text-stone-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                                className="octo-press min-h-9 shrink-0 rounded-full border border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] px-3 py-1 text-xs font-semibold text-[var(--pd-color-ink-muted)] hover:border-[var(--pd-color-danger)]/40 hover:text-[var(--pd-color-danger)]"
                               >
                                 取消收藏
                               </button>
@@ -265,12 +282,12 @@ export function CollectionDrawer() {
           )}
         </div>
 
-        <div className="flex flex-wrap gap-2 border-t border-stone-200 bg-stone-50 px-6 py-4">
+        <div className="flex flex-wrap gap-2 border-t border-[var(--pd-color-border)] bg-[var(--pd-color-surface)] px-5 py-4">
           <button
             type="button"
             disabled={!canExport}
             onClick={handleExportMarkdown}
-            className="min-h-10 flex-1 rounded-xl bg-stone-900 px-3 py-2 text-xs font-medium text-white transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:bg-stone-300"
+            className="octo-press octo-dark-surface min-h-11 flex-1 rounded-full bg-[var(--pd-color-navy)] px-4 py-2 text-xs font-semibold text-[var(--pd-color-accent-ink)] disabled:cursor-not-allowed disabled:bg-[var(--pd-color-surface-recessed)] disabled:text-[var(--pd-color-ink-muted)]"
           >
             导出 Markdown (.md)
           </button>
@@ -278,7 +295,7 @@ export function CollectionDrawer() {
             type="button"
             disabled={!canExport}
             onClick={handleExportAnki}
-            className="min-h-10 flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-800 transition hover:border-amber-300 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="octo-press min-h-11 flex-1 rounded-full border border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] px-4 py-2 text-xs font-semibold text-[var(--pd-color-ink)] disabled:cursor-not-allowed disabled:opacity-45"
           >
             导出 Anki (.tsv)
           </button>

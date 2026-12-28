@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { IconPause, IconPlay } from '../../components/Icons';
 import type { DualStemAudioEngine, EngineSnapshot } from '../../audio/DualStemAudioEngine';
 import { getAudioEngine } from '../../audio/engineInstance';
 import { LISTENING_MODES, SPEED_PRESETS } from '../../audio/gainMap';
@@ -29,6 +30,16 @@ const PlayerProgress = memo(function PlayerProgress({ engine, durationSec }: Pla
   const isDraggingRef = useRef(false);
 
   useEffect(() => {
+    const clearDragging = () => {
+      isDraggingRef.current = false;
+    };
+    window.addEventListener('blur', clearDragging);
+    return () => {
+      window.removeEventListener('blur', clearDragging);
+    };
+  }, []);
+
+  useEffect(() => {
     const applyTime = (timeSec: number) => {
       if (isDraggingRef.current) {
         return;
@@ -42,8 +53,8 @@ const PlayerProgress = memo(function PlayerProgress({ engine, durationSec }: Pla
         rangeRef.current.value = clamped.toFixed(2);
       }
       if (fillRef.current) {
-        const pct = safeDuration > 0 ? (clamped / safeDuration) * 100 : 0;
-        fillRef.current.style.width = `${pct}%`;
+        const ratio = safeDuration > 0 ? clamped / safeDuration : 0;
+        fillRef.current.style.transform = `scaleX(${ratio})`;
       }
     };
 
@@ -58,13 +69,17 @@ const PlayerProgress = memo(function PlayerProgress({ engine, durationSec }: Pla
       <span
         ref={currentTimeRef}
         data-testid="player-current-time"
-        className="w-10 shrink-0 text-right font-mono text-xs tabular-nums text-stone-600"
+        className="octo-nums w-10 shrink-0 text-right text-xs font-semibold text-[var(--pd-color-coral)]"
       >
         0:00
       </span>
       <div className="relative flex h-8 flex-1 items-center">
-        <div className="pointer-events-none h-1.5 w-full overflow-hidden rounded-full bg-stone-200">
-          <div ref={fillRef} className="h-full bg-amber-500" style={{ width: '0%' }} />
+        <div className="pointer-events-none h-1.5 w-full overflow-hidden rounded-full bg-[var(--pd-color-accent-ink)]/18">
+          <div
+            ref={fillRef}
+            className="h-full w-full origin-left rounded-full bg-[var(--pd-color-coral)]"
+            style={{ transform: 'scaleX(0)' }}
+          />
         </div>
         <input
           ref={rangeRef}
@@ -85,22 +100,26 @@ const PlayerProgress = memo(function PlayerProgress({ engine, durationSec }: Pla
           onPointerCancel={() => {
             isDraggingRef.current = false;
           }}
+          onLostPointerCapture={() => {
+            isDraggingRef.current = false;
+          }}
           onChange={(e) => {
             const val = Number(e.target.value);
             if (currentTimeRef.current) {
               currentTimeRef.current.textContent = formatTimeSec(val);
             }
             if (fillRef.current && durationSec > 0) {
-              fillRef.current.style.width = `${Math.max(0, Math.min(100, (val / durationSec) * 100))}%`;
+              const ratio = Math.max(0, Math.min(1, val / durationSec));
+              fillRef.current.style.transform = `scaleX(${ratio})`;
             }
             if (!isDraggingRef.current) {
               engine.seek(val);
             }
           }}
-          className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+          className="octo-range-overlay appearance-none absolute inset-0 h-full w-full rounded-full disabled:cursor-not-allowed"
         />
       </div>
-      <span className="w-10 shrink-0 font-mono text-xs tabular-nums text-stone-500">
+      <span className="octo-nums w-10 shrink-0 text-xs text-[var(--pd-color-accent-ink)]/70">
         {formatTimeSec(durationSec)}
       </span>
     </div>
@@ -221,151 +240,161 @@ export function GlobalPlayerBar({ pack, engine: engineProp }: GlobalPlayerBarPro
   };
 
   return (
-    <footer
-      data-testid="global-player-bar"
-      className="sticky bottom-0 z-20 border-t border-stone-200 bg-white/95 px-3 py-2.5 shadow-[0_-4px_16px_rgba(28,25,23,0.06)] backdrop-blur sm:px-4"
-    >
-      <div className="mx-auto flex max-w-6xl flex-col gap-2">
-        {snapshot.status === 'degraded' && snapshot.degradedReason && (
-          <div
-            role="status"
-            className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-900"
-          >
-            {snapshot.degradedReason}
-          </div>
-        )}
+    <div className="sticky bottom-0 z-20 sm:px-6 sm:pb-4 min-[861px]:px-8">
+      <footer
+        data-testid="global-player-bar"
+        className="octo-player-dock octo-dark-surface mx-auto max-w-4xl px-4 pt-3 sm:px-5"
+      >
+        <div className="flex flex-col gap-2.5">
+          {snapshot.status === 'degraded' && snapshot.degradedReason && (
+            <div
+              role="status"
+              className="rounded-[var(--pd-radius-sm)] bg-[var(--pd-color-coral)]/20 px-3 py-1.5 text-xs font-medium text-[var(--pd-color-accent-ink)]"
+            >
+              {snapshot.degradedReason}
+            </div>
+          )}
 
-        {snapshot.status === 'error' && snapshot.errorMessage && (
-          <div
-            role="alert"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs text-red-900"
-          >
-            <span className="min-w-0 truncate">{snapshot.errorMessage}</span>
-            {import.meta.env.DEV && (
+          {snapshot.status === 'error' && snapshot.errorMessage && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--pd-radius-sm)] bg-[var(--pd-color-danger)]/25 px-3 py-1.5 text-xs text-[var(--pd-color-accent-ink)]"
+            >
+              <span className="min-w-0 truncate">{snapshot.errorMessage}</span>
+              {import.meta.env.DEV && (
+                <button
+                  type="button"
+                  onClick={() => void handleLoadSyntheticDemo()}
+                  className="octo-press shrink-0 rounded-full bg-[var(--pd-color-surface-raised)] px-3 py-1 font-semibold text-[var(--pd-color-ink)]"
+                >
+                  加载演示音轨
+                </button>
+              )}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Primary transport + scrubber */}
+            <div className="flex min-w-[220px] flex-1 items-center gap-3">
               <button
                 type="button"
-                onClick={() => void handleLoadSyntheticDemo()}
-                className="shrink-0 rounded-md border border-red-300 bg-white px-2.5 py-1 font-medium text-red-800 hover:bg-red-100"
+                aria-label={snapshot.isPlaying ? '暂停' : '播放'}
+                onClick={() => void engine.togglePlay()}
+                disabled={snapshot.status === 'loading' || snapshot.status === 'error'}
+                className={`octo-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-[var(--octo-shadow-pill)] disabled:cursor-not-allowed disabled:opacity-45 ${
+                  snapshot.isPlaying
+                    ? 'bg-[var(--pd-color-coral)] text-[var(--pd-color-navy)]'
+                    : 'bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-navy)]'
+                }`}
               >
-                加载演示音轨
+                {snapshot.isPlaying ? (
+                  <IconPause className="h-4 w-4" />
+                ) : (
+                  <IconPlay className="h-4 w-4 translate-x-px" />
+                )}
               </button>
-            )}
-          </div>
-        )}
+              <PlayerProgress engine={engine} durationSec={displayDuration} />
+            </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Primary transport + scrubber */}
-          <div className="flex min-w-[220px] flex-1 items-center gap-2.5">
-            <button
-              type="button"
-              aria-label={snapshot.isPlaying ? '暂停' : '播放'}
-              onClick={() => void engine.togglePlay()}
-              disabled={snapshot.status === 'loading' || snapshot.status === 'error'}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-stone-900 text-sm font-medium text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:bg-stone-300"
+            {/* Listening modes (4-tier crossfade, Octopot bright inner pill on navy dock) */}
+            <div
+              role="group"
+              aria-label="监听模式"
+              className="flex flex-wrap items-center gap-1 rounded-full bg-[var(--pd-color-accent-ink)]/10 p-1"
             >
-              {snapshot.isPlaying ? '❚❚' : '▶'}
-            </button>
-            <PlayerProgress engine={engine} durationSec={displayDuration} />
-          </div>
-
-          {/* Listening modes (4-tier crossfade) */}
-          <div
-            role="group"
-            aria-label="监听模式"
-            className="flex flex-wrap items-center gap-1 rounded-xl bg-stone-100 p-1"
-          >
-            {LISTENING_MODES.map((mode) => {
-              const active = snapshot.listeningMode === mode.id;
-              return (
-                <button
-                  key={mode.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => engine.setListeningMode(mode.id)}
-                  disabled={snapshot.status === 'degraded'}
-                  className={`min-h-[36px] rounded-lg px-2.5 text-xs font-medium transition sm:min-h-[32px] ${
-                    active
-                      ? 'bg-white text-stone-900 shadow-sm'
-                      : 'text-stone-600 hover:text-stone-900'
-                  } disabled:cursor-not-allowed disabled:opacity-50`}
-                >
-                  {mode.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          {/* Speed presets */}
-          <div role="group" aria-label="播放倍速" className="flex items-center gap-1">
-            <span className="mr-1 text-stone-500">倍速</span>
-            {SPEED_PRESETS.map((rate) => {
-              const active = Math.abs(snapshot.playbackRate - rate) < 0.001;
-              return (
-                <button
-                  key={rate}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => engine.setPlaybackRate(rate)}
-                  className={`min-h-[34px] rounded-lg border px-2 font-mono text-xs tabular-nums transition sm:min-h-[28px] ${
-                    active
-                      ? 'border-amber-400 bg-amber-50 font-semibold text-amber-900'
-                      : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:text-stone-900'
-                  }`}
-                >
-                  {formatPresetSpeed(rate)}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Loop selector */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <div role="group" aria-label="循环模式" className="flex items-center gap-1">
-              <span className="mr-1 text-stone-500">循环</span>
-              {LOOP_MODES.map((mode) => {
-                const active = snapshot.loop.mode === mode.id;
+              {LISTENING_MODES.map((mode) => {
+                const active = snapshot.listeningMode === mode.id;
                 return (
                   <button
                     key={mode.id}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => handleSelectLoop(mode.id)}
-                    className={`min-h-[34px] rounded-lg border px-2.5 text-xs transition sm:min-h-[28px] ${
+                    onClick={() => engine.setListeningMode(mode.id)}
+                    disabled={snapshot.status === 'degraded'}
+                    className={`octo-press min-h-9 rounded-full px-3 text-xs font-semibold sm:min-h-8 ${
                       active
-                        ? 'border-stone-900 bg-stone-900 font-medium text-white'
-                        : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:text-stone-900'
+                        ? 'bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-ink)] shadow-[var(--octo-shadow-pill)]'
+                        : 'text-[var(--pd-color-accent-ink)]/78 hover:text-[var(--pd-color-accent-ink)]'
+                    } disabled:cursor-not-allowed disabled:opacity-45`}
+                  >
+                    {mode.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            {/* Speed presets */}
+            <div role="group" aria-label="播放倍速" className="flex flex-wrap items-center gap-1">
+              <span className="mr-1 text-[var(--pd-color-accent-ink)]/65">倍速</span>
+              {SPEED_PRESETS.map((rate) => {
+                const active = Math.abs(snapshot.playbackRate - rate) < 0.001;
+                return (
+                  <button
+                    key={rate}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => engine.setPlaybackRate(rate)}
+                    className={`octo-press octo-nums min-h-9 rounded-full px-2.5 text-xs font-semibold sm:min-h-7 ${
+                      active
+                        ? 'bg-[var(--pd-color-accent)] text-[var(--pd-color-accent-ink)]'
+                        : 'bg-[var(--pd-color-accent-ink)]/8 text-[var(--pd-color-accent-ink)]/80 hover:bg-[var(--pd-color-accent-ink)]/16 hover:text-[var(--pd-color-accent-ink)]'
                     }`}
                   >
-                    {mode.shortLabel}
+                    {formatPresetSpeed(rate)}
                   </button>
                 );
               })}
             </div>
 
-            {snapshot.loop.mode === 'ab' && (
-              <div className="flex items-center gap-1 font-mono text-[11px] text-stone-600">
-                <button
-                  type="button"
-                  onClick={handleSetA}
-                  className="rounded border border-stone-300 bg-white px-1.5 py-1 hover:bg-stone-50"
-                >
-                  设A {formatTimeSec(snapshot.loop.startSec ?? abDraft.a)}
-                </button>
-                <span>–</span>
-                <button
-                  type="button"
-                  onClick={handleSetB}
-                  className="rounded border border-stone-300 bg-white px-1.5 py-1 hover:bg-stone-50"
-                >
-                  设B {formatTimeSec(snapshot.loop.endSec ?? abDraft.b)}
-                </button>
+            {/* Loop selector */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <div role="group" aria-label="循环模式" className="flex flex-wrap items-center gap-1">
+                <span className="mr-1 text-[var(--pd-color-accent-ink)]/65">循环</span>
+                {LOOP_MODES.map((mode) => {
+                  const active = snapshot.loop.mode === mode.id;
+                  return (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => handleSelectLoop(mode.id)}
+                      className={`octo-press min-h-9 rounded-full px-3 text-xs font-semibold sm:min-h-7 ${
+                        active
+                          ? 'bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-ink)]'
+                          : 'bg-[var(--pd-color-accent-ink)]/8 text-[var(--pd-color-accent-ink)]/80 hover:bg-[var(--pd-color-accent-ink)]/16 hover:text-[var(--pd-color-accent-ink)]'
+                      }`}
+                    >
+                      {mode.shortLabel}
+                    </button>
+                  );
+                })}
               </div>
-            )}
+
+              {snapshot.loop.mode === 'ab' && (
+                <div className="octo-nums flex items-center gap-1 text-[11px] text-[var(--pd-color-accent-ink)]/85">
+                  <button
+                    type="button"
+                    onClick={handleSetA}
+                    className="octo-press min-h-8 rounded-full bg-[var(--pd-color-accent-ink)]/14 px-2.5 py-1 font-semibold hover:bg-[var(--pd-color-accent-ink)]/24"
+                  >
+                    设A {formatTimeSec(snapshot.loop.startSec ?? abDraft.a)}
+                  </button>
+                  <span>–</span>
+                  <button
+                    type="button"
+                    onClick={handleSetB}
+                    className="octo-press min-h-8 rounded-full bg-[var(--pd-color-accent-ink)]/14 px-2.5 py-1 font-semibold hover:bg-[var(--pd-color-accent-ink)]/24"
+                  >
+                    设B {formatTimeSec(snapshot.loop.endSec ?? abDraft.b)}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </footer>
+      </footer>
+    </div>
   );
 }

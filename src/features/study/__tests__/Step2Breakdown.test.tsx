@@ -100,10 +100,14 @@ describe('Step2BreakdownCard', () => {
 
     // In-card quick ReadingAidControl switching updates store & rendered reading aids
     const aidControl = screen.getByTestId('reading-aid-control');
-    expect(screen.getByText('egao')).toBeInTheDocument(); // starter shows romaji
+    expect(
+      screen.getByText((_, el) => el?.getAttribute('data-romaji') === 'egao'),
+    ).toBeInTheDocument(); // starter shows romaji
     await user.click(within(aidControl).getByRole('button', { name: '进阶档' }));
     expect(useAppStore.getState().readingAid).toBe('intermediate');
-    expect(screen.queryByText('egao')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText((_, el) => el?.getAttribute('data-romaji') === 'egao'),
+    ).not.toBeInTheDocument();
 
     await user.click(within(aidControl).getByRole('button', { name: '原生档' }));
     expect(useAppStore.getState().readingAid).toBe('native');
@@ -197,7 +201,9 @@ describe('Step2BreakdownCard', () => {
     const [expr1, expr2, expr3] = chorus1.expressions;
     const panel = screen.getByRole('tabpanel');
     expect(within(panel).getByText(expr1.reading)).toBeInTheDocument();
-    expect(within(panel).getByText(expr1.romaji)).toBeInTheDocument();
+    expect(
+      within(panel).getByText((_, el) => el?.getAttribute('data-romaji') === expr1.romaji),
+    ).toBeInTheDocument();
     expect(within(panel).getByText(expr1.meaningZh)).toBeInTheDocument();
     expect(within(panel).getByText(expr1.usageNote)).toBeInTheDocument();
     expect(within(panel).getByText(expr1.dailyExampleJp)).toBeInTheDocument();

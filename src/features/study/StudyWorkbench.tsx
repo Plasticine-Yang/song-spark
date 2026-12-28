@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import { getDefaultSegment } from '../../domain/segments';
 import type { SongPackV1 } from '../../domain/types';
@@ -12,9 +13,10 @@ import { Step4SingCard } from './steps/Step4SingCard';
 
 export interface StudyWorkbenchProps {
   pack: SongPackV1;
+  player?: ReactNode;
 }
 
-export function StudyWorkbench({ pack }: StudyWorkbenchProps) {
+export function StudyWorkbench({ pack, player }: StudyWorkbenchProps) {
   const activeSegmentId = useAppStore((s) => s.activeSegmentId);
   const stage = useAppStore((s) => s.stage);
   const viewMode = useAppStore((s) => s.viewMode);
@@ -40,25 +42,32 @@ export function StudyWorkbench({ pack }: StudyWorkbenchProps) {
   return (
     <div
       data-testid="study-workbench"
-      className="flex flex-1 flex-col bg-stone-50 min-[861px]:flex-row"
+      className="flex flex-1 flex-col min-[861px]:flex-row"
     >
       <SegmentRail pack={pack} activeSegmentId={activeSegment.id} />
 
-      <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 min-[861px]:py-6">
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
-          {viewMode === 'free' ? (
-            <FreeLyricsView pack={pack} />
-          ) : (
-            <>
-              <StageStepper stage={stage} onSelectStage={setStage} />
-              {stage === 'hear' && <Step1HearCard pack={pack} segment={activeSegment} />}
-              {stage === 'breakdown' && <Step2BreakdownCard pack={pack} segment={activeSegment} />}
-              {stage === 'recall' && <Step3RecallCard pack={pack} segment={activeSegment} />}
-              {stage === 'sing' && <Step4SingCard pack={pack} segment={activeSegment} />}
-            </>
-          )}
-        </div>
-      </main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 min-[861px]:px-8 min-[861px]:py-7">
+          <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 pb-4">
+            {viewMode === 'free' ? (
+              <FreeLyricsView pack={pack} />
+            ) : (
+              <>
+                <StageStepper stage={stage} onSelectStage={setStage} />
+                <div key={`${activeSegment.id}-${stage}`} className="octo-surface-enter">
+                  {stage === 'hear' && <Step1HearCard pack={pack} segment={activeSegment} />}
+                  {stage === 'breakdown' && (
+                    <Step2BreakdownCard pack={pack} segment={activeSegment} />
+                  )}
+                  {stage === 'recall' && <Step3RecallCard pack={pack} segment={activeSegment} />}
+                  {stage === 'sing' && <Step4SingCard pack={pack} segment={activeSegment} />}
+                </div>
+              </>
+            )}
+          </div>
+        </main>
+        {player}
+      </div>
     </div>
   );
 }

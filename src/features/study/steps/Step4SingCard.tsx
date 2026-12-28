@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IconArrowLeft, IconAward, IconSparkles } from '../../../components/Icons';
 import { getAudioEngine } from '../../../audio/engineInstance';
 import type { EngineSnapshot } from '../../../audio/DualStemAudioEngine';
 import {
@@ -82,38 +83,36 @@ export function Step4SingCard({ pack, segment }: Step4SingCardProps) {
   };
 
   return (
-    <section
-      data-testid="step4-sing-card"
-      className="space-y-5 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7"
-    >
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-100 pb-4">
+    <section data-testid="step4-sing-card" className="space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 max-w-2xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="rounded-full bg-[var(--pd-color-coral-soft)] px-2.5 py-0.5 font-semibold text-[var(--pd-color-accent)]">
               Step 4 · 跟唱验收
             </span>
-            <span className="text-xs text-stone-500">{segment.lines.length} 个乐句</span>
+            <span className="octo-nums text-[var(--pd-color-ink-muted)]">
+              {segment.lines.length} 个乐句
+            </span>
             {segment.sharedProgressGroup && (
-              <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600">
-                重复乐段共享进度
-              </span>
+              <span className="text-[var(--pd-color-ink-muted)]">· 重复乐段共享进度</span>
             )}
           </div>
-          <h2 className="mt-2.5 text-xl font-bold text-stone-900 sm:text-2xl">{segment.title}</h2>
-          <p className="mt-1 text-sm text-stone-600">
+          <h2 className="font-display mt-2.5 text-2xl font-extrabold tracking-[-0.03em] text-[var(--pd-color-ink)]">
+            {segment.title}
+          </h2>
+          <p className="mt-1 text-sm text-[var(--pd-color-ink-muted)]">
             按自己的节奏从慢速原唱一路挑战到纯伴奏零注音，无分数压力，开口唱下来就算赢。
           </p>
         </div>
 
-        <div className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-right">
-          <div className="text-[11px] font-medium text-stone-500">本乐段状态</div>
-          <div className="mt-0.5 text-sm font-bold text-stone-900">
+        <div className="rounded-[var(--pd-radius-md)] bg-[var(--pd-color-surface-recessed)] px-4 py-3 text-right">
+          <div className="text-[11px] font-medium text-[var(--pd-color-ink-muted)]">本乐段状态</div>
+          <div className="octo-nums mt-0.5 text-sm font-bold text-[var(--pd-color-ink)]">
             {isCompleted ? '已通关' : `${checklist.filter(Boolean).length}/3 自检完成`}
           </div>
           {segProgress?.highestBadge && (
-            <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">
-              <span aria-hidden="true">🏅</span>
+            <div className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--pd-color-accent)]">
+              <IconAward className="h-3.5 w-3.5 shrink-0" />
               <span>{segProgress.highestBadge}</span>
             </div>
           )}
@@ -123,13 +122,18 @@ export function Step4SingCard({ pack, segment }: Step4SingCardProps) {
       {/* Three Challenge Presets */}
       <div>
         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-stone-900">三档一键挑战预设</h3>
-          <span className="text-xs text-stone-500">
-            当前组合可点亮：<strong className="text-amber-800">{candidateBadge.label}</strong>
+          <h3 className="font-display text-sm font-bold text-[var(--pd-color-ink)]">
+            三档一键挑战预设
+          </h3>
+          <span className="text-xs text-[var(--pd-color-ink-muted)]">
+            当前组合可点亮：
+            <strong className="ml-1 font-semibold text-[var(--pd-color-accent)]">
+              {candidateBadge.label}
+            </strong>
           </span>
         </div>
 
-        <div className="grid gap-2.5 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-3">
           {SING_PRESETS.map((preset) => {
             const isMatched =
               Math.abs(engineSnap.playbackRate - preset.rate) < 0.01 &&
@@ -142,14 +146,26 @@ export function Step4SingCard({ pack, segment }: Step4SingCardProps) {
                 type="button"
                 aria-pressed={isMatched}
                 onClick={() => handleApplyPreset(preset)}
-                className={`flex min-h-16 flex-col items-start rounded-xl border p-3.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                className={`octo-press flex min-h-20 flex-col items-start rounded-[var(--pd-radius-md)] border p-4 text-left ${
                   isMatched
-                    ? 'border-amber-500 bg-amber-50 shadow-xs ring-1 ring-amber-300'
-                    : 'border-stone-200 bg-stone-50/70 hover:border-amber-300 hover:bg-amber-50/40'
+                    ? 'octo-dark-surface border-[var(--pd-color-navy)] bg-[var(--pd-color-navy)] text-[var(--pd-color-accent-ink)] shadow-[var(--octo-shadow-pill)]'
+                    : 'border-[var(--pd-color-border)] bg-[var(--pd-color-surface)] text-[var(--pd-color-ink)] hover:border-[var(--pd-color-accent)]/40'
                 }`}
               >
-                <span className="text-sm font-bold text-stone-900">{preset.label}</span>
-                <span className="mt-1 text-xs leading-relaxed text-stone-600">
+                <span
+                  className={`text-sm font-bold ${
+                    isMatched ? 'text-[var(--pd-color-coral)]' : 'text-[var(--pd-color-ink)]'
+                  }`}
+                >
+                  {preset.label}
+                </span>
+                <span
+                  className={`mt-1 text-xs leading-relaxed ${
+                    isMatched
+                      ? 'text-[var(--pd-color-accent-ink)]/80'
+                      : 'text-[var(--pd-color-ink-muted)]'
+                  }`}
+                >
                   {preset.description}
                 </span>
               </button>
@@ -180,40 +196,39 @@ export function Step4SingCard({ pack, segment }: Step4SingCardProps) {
       />
 
       {/* 3-Item Scoreless Self-Check Checklist & Graduation */}
-      <div
-        data-testid="step4-checklist"
-        className="rounded-2xl border border-stone-200 bg-white p-4 sm:p-5"
-      >
+      <div data-testid="step4-checklist" className="octo-card p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-stone-900 sm:text-base">
+            <h3 className="font-display text-sm font-bold text-[var(--pd-color-ink)] sm:text-base">
               无分数毕业自检清单（3 项）
             </h3>
-            <p className="mt-0.5 text-xs text-stone-500">
+            <p className="mt-0.5 text-xs text-[var(--pd-color-ink-muted)]">
               无需满分或系统打分，自己觉得顺畅即可勾选通关。
             </p>
           </div>
-          <span className="text-xs font-medium text-stone-500">
+          <span className="octo-nums text-xs font-semibold text-[var(--pd-color-ink-muted)]">
             全曲进度：{completedGroups}/{totalGroups} 组乐段
           </span>
         </div>
 
-        <ul className="mt-3.5 space-y-2.5">
+        <ul className="mt-4 divide-y divide-[var(--pd-color-border)]/80">
           {SELF_CHECK_ITEMS.map((text, index) => {
             const idx = index as 0 | 1 | 2;
             const checked = Boolean(checklist[idx]);
             return (
               <li key={text}>
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-stone-200/90 bg-stone-50/60 px-3.5 py-2.5 transition hover:border-amber-300 hover:bg-amber-50/40">
+                <label className="flex min-h-12 cursor-pointer items-center gap-3 py-3 transition-colors hover:bg-[var(--pd-color-bg)]/50">
                   <input
                     type="checkbox"
                     checked={checked}
                     onChange={() => toggleChecklistItem(pack.id, progressKey, idx)}
-                    className="h-4 w-4 shrink-0 rounded accent-emerald-600"
+                    className="octo-checkbox appearance-none"
                   />
                   <span
                     className={`text-sm ${
-                      checked ? 'font-medium text-stone-900' : 'text-stone-700'
+                      checked
+                        ? 'font-semibold text-[var(--pd-color-ink)]'
+                        : 'text-[var(--pd-color-ink-muted)]'
                     }`}
                   >
                     {text}
@@ -224,23 +239,24 @@ export function Step4SingCard({ pack, segment }: Step4SingCardProps) {
           })}
         </ul>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--pd-color-border)] pt-4">
           <button
             type="button"
             onClick={() => setStage('recall')}
-            className="min-h-10 rounded-xl border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 sm:text-sm"
+            className="octo-press inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--pd-color-surface-recessed)] px-4 py-2 text-xs font-semibold text-[var(--pd-color-ink)] sm:text-sm"
           >
-            ← 回到轻提取自测
+            <IconArrowLeft className="h-3.5 w-3.5" />
+            <span>回到轻提取自测</span>
           </button>
 
           <div className="flex flex-wrap items-center gap-3">
             {!allChecked && (
-              <span className="text-xs font-medium text-amber-800">
+              <span className="text-xs font-semibold text-[var(--pd-color-accent)]">
                 请先勾选全部 3 项自检清单
               </span>
             )}
             {isCompleted && allChecked && (
-              <span className="text-xs font-medium text-emerald-700">
+              <span className="text-xs font-semibold text-[var(--pd-color-success)]">
                 已点亮：{segProgress?.highestBadge ?? candidateBadge.label}
               </span>
             )}
@@ -248,10 +264,10 @@ export function Step4SingCard({ pack, segment }: Step4SingCardProps) {
               type="button"
               disabled={!allChecked}
               onClick={handleConfirmGraduation}
-              className={`min-h-11 rounded-xl px-5 py-2.5 text-sm font-semibold shadow-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500 ${
+              className={`octo-press min-h-11 rounded-full px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:bg-[var(--pd-color-surface-recessed)] disabled:text-[var(--pd-color-ink-muted)] ${
                 allChecked
-                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                  : 'bg-stone-900 text-white hover:bg-stone-800'
+                  ? 'bg-[var(--pd-color-success)] text-[var(--pd-color-accent-ink)]'
+                  : 'bg-[var(--pd-color-navy)] text-[var(--pd-color-accent-ink)]'
               }`}
             >
               {isCompleted ? '更新最高徽标' : '确认本段通关'}
@@ -264,22 +280,24 @@ export function Step4SingCard({ pack, segment }: Step4SingCardProps) {
       {songGraduated && (
         <div
           data-testid="song-graduated-banner"
-          className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-300 bg-amber-50 p-5"
+          className="octo-navy-banner octo-dark-surface flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6"
         >
-          <div>
-            <h3 className="text-base font-bold text-amber-950">
-              🎉 恭喜！本曲全部 {totalGroups} 组乐段已通关
+          <div className="min-w-0 max-w-xl">
+            <h3 className="font-display flex items-center gap-2 text-base font-bold text-[var(--pd-color-accent-ink)]">
+              <IconSparkles className="h-5 w-5 shrink-0 text-[var(--pd-color-coral)]" />
+              <span>恭喜！本曲全部 {totalGroups} 组乐段已通关</span>
             </h3>
-            <p className="mt-1 text-xs leading-relaxed text-amber-900/90 sm:text-sm">
-              你已经把整首歌从理解拆解唱到了验收毕业。打开「单曲收获卡」回顾你攒下的可迁移表达与最高徽标吧。
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--pd-color-accent-ink)]/80 sm:text-sm">
+              你已经把整首歌从理解拆解唱到了验收毕业。打开「单曲收获卡」回顾攒下的可迁移表达与最高徽标吧。
             </p>
           </div>
           <button
             type="button"
             onClick={() => setTakeawayModalOpen(true)}
-            className="min-h-11 shrink-0 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-amber-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+            className="octo-press inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-[var(--pd-color-accent)] px-5 py-2.5 text-sm font-bold text-[var(--pd-color-accent-ink)]"
           >
-            ★ 单曲收获卡
+            <IconAward className="h-4 w-4" />
+            <span>单曲收获卡</span>
           </button>
         </div>
       )}

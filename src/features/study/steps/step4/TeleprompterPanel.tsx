@@ -6,7 +6,12 @@ import {
   getTranslationDisplay,
   READING_AID_LABELS,
 } from '../../../../domain/segments';
-import type { LyricLineV1, ReadingAidLevel, SegmentV1, TranslationMode } from '../../../../domain/types';
+import type {
+  LyricLineV1,
+  ReadingAidLevel,
+  SegmentV1,
+  TranslationMode,
+} from '../../../../domain/types';
 import { TokenLine } from '../../components/TokenLine';
 
 export interface TeleprompterPanelProps {
@@ -45,24 +50,24 @@ export function TeleprompterPanel({
   return (
     <div
       data-testid="step4-teleprompter"
-      className="rounded-2xl border border-slate-800 bg-slate-950 p-4 text-slate-50 shadow-inner sm:p-6"
+      data-surface="dark"
+      className="octo-teleprompter octo-dark-surface overflow-hidden p-4 sm:p-6"
     >
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/90 pb-3">
-        <div className="flex items-center gap-2">
-          <span className="inline-block h-2 w-2 rounded-full bg-amber-400" aria-hidden="true" />
-          <h3 className="text-sm font-semibold tracking-wide text-slate-100">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--pd-color-accent-ink)]/12 pb-3.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h3 className="font-display text-sm font-bold tracking-tight text-[var(--pd-color-accent-ink)]">
             高对比度跟唱提词器
           </h3>
-          <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300">
-            注音档位：{READING_AID_LABELS[readingAid]}
+          <span className="rounded-full bg-[var(--pd-color-accent-ink)]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--pd-color-coral)]">
+            {READING_AID_LABELS[readingAid]}
           </span>
         </div>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-[var(--pd-color-accent-ink)]/70">
           {canPeek ? '点击乐句跳播 · 可点按「偷看」临时浮现注音' : '点击任意乐句即可跳播跟唱'}
         </p>
       </div>
 
-      <ol className="space-y-3">
+      <ol className="divide-y divide-[var(--pd-color-accent-ink)]/10">
         {segment.lines.map((line, index) => {
           const isActive = activeLineId === line.id;
           const isPeeked = peekedLineIds.includes(line.id);
@@ -74,31 +79,31 @@ export function TeleprompterPanel({
               key={line.id}
               data-testid={`teleprompter-line-${line.id}`}
               data-active={isActive ? 'true' : 'false'}
-              className={`rounded-xl border transition ${
-                isActive
-                  ? 'border-amber-400/80 bg-slate-900 shadow-[0_0_0_1px_rgba(251,191,36,0.28)]'
-                  : 'border-slate-800/90 bg-slate-900/50 hover:border-slate-700 hover:bg-slate-900/80'
+              className={`rounded-[var(--pd-radius-md)] transition-colors duration-[var(--pd-motion-fast)] ${
+                isActive ? 'bg-[var(--pd-color-accent-ink)]/8' : 'hover:bg-[var(--pd-color-accent-ink)]/4'
               }`}
             >
-              <div className="flex flex-wrap items-start justify-between gap-3 p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3 px-3 py-4 sm:px-4">
                 <button
                   type="button"
                   onClick={() => handleLineClick(line)}
-                  className="min-w-0 flex-1 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  className="min-w-0 flex-1 rounded-[var(--pd-radius-sm)] text-left"
                 >
                   <div className="mb-2 flex flex-wrap items-center gap-2 text-[11px]">
                     <span
-                      className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-semibold ${
-                        isActive ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'
+                      className={`octo-nums inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-bold ${
+                        isActive
+                          ? 'bg-[var(--pd-color-coral)] text-[var(--pd-color-navy)]'
+                          : 'bg-[var(--pd-color-accent-ink)]/12 text-[var(--pd-color-accent-ink)]/80'
                       }`}
                     >
                       {index + 1}
                     </span>
-                    <span className="font-mono text-slate-400">
+                    <span className="octo-nums text-[var(--pd-color-accent-ink)]/65">
                       {formatTimeSec(line.startSec)} – {formatTimeSec(line.endSec)}
                     </span>
                     {isActive && (
-                      <span className="rounded bg-amber-400/20 px-1.5 py-0.5 font-semibold text-amber-300">
+                      <span className="font-semibold text-[var(--pd-color-coral)]">
                         {syncedLineId === line.id ? '正在跟唱' : '当前乐句'}
                       </span>
                     )}
@@ -115,15 +120,17 @@ export function TeleprompterPanel({
                   {translation.text && (
                     <p
                       className={`mt-2.5 text-sm leading-relaxed ${
-                        isActive ? 'text-slate-200' : 'text-slate-400'
+                        isActive
+                          ? 'text-[var(--pd-color-accent-ink)]/90'
+                          : 'text-[var(--pd-color-accent-ink)]/65'
                       }`}
                     >
                       {translation.label && (
                         <span
-                          className={`mr-2 rounded px-1.5 py-0.5 text-[11px] font-medium ${
+                          className={`mr-2 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                             translation.revealedByPeek
-                              ? 'bg-amber-400/20 text-amber-300'
-                              : 'bg-slate-800 text-slate-300'
+                              ? 'bg-[var(--pd-color-coral)]/20 text-[var(--pd-color-coral)]'
+                              : 'bg-[var(--pd-color-accent-ink)]/12 text-[var(--pd-color-accent-ink)]/80'
                           }`}
                         >
                           {translation.label}
@@ -139,10 +146,10 @@ export function TeleprompterPanel({
                     type="button"
                     aria-pressed={isPeeked}
                     onClick={() => onTogglePeekLine(line.id)}
-                    className={`min-h-10 shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                    className={`octo-press min-h-10 shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
                       isPeeked
-                        ? 'border-amber-400 bg-amber-400/20 text-amber-200'
-                        : 'border-slate-700 bg-slate-800/80 text-slate-200 hover:border-amber-400/70 hover:text-amber-200'
+                        ? 'border-[var(--pd-color-coral)] bg-[var(--pd-color-coral)] text-[var(--pd-color-navy)]'
+                        : 'border-[var(--pd-color-accent-ink)]/20 bg-[var(--pd-color-accent-ink)]/8 text-[var(--pd-color-accent-ink)] hover:border-[var(--pd-color-coral)]/70'
                     }`}
                   >
                     {isPeeked ? '收起偷看' : '偷看'}

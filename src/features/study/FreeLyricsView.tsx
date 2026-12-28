@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { IconArrowLeft } from '../../components/Icons';
 import { getAudioEngine } from '../../audio/engineInstance';
 import type { LoopConfig } from '../../audio/loopMath';
 import { useActiveLineId } from '../../audio/useActiveLineId';
@@ -105,60 +106,60 @@ export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyric
   };
 
   return (
-    <section
-      data-testid="free-lyrics-view"
-      className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-100 pb-5">
-        <div>
-          <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-700">
-            逃生舱 · 全曲浏览
+    <section data-testid="free-lyrics-view" className="octo-surface-enter space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 max-w-2xl">
+          <span className="inline-block rounded-full bg-[var(--pd-color-surface-recessed)] px-2.5 py-0.5 text-xs font-semibold text-[var(--pd-color-ink-muted)]">
+            全曲浏览
           </span>
-          <h2 className="mt-2 text-xl font-bold text-stone-900 sm:text-2xl">整曲自由歌词台</h2>
-          <p className="mt-1 text-sm text-stone-600">
+          <h2 className="font-display mt-2 text-2xl font-extrabold tracking-[-0.03em] text-[var(--pd-color-ink)]">
+            整曲自由歌词台
+          </h2>
+          <p className="mt-1 text-sm text-[var(--pd-color-ink-muted)]">
             按歌曲顺序展示全部乐句；点击任意词块查看原型、词性与释义，可随时单句循环或临时偷看。
           </p>
         </div>
         <button
           type="button"
           onClick={() => setViewMode('guided')}
-          className="min-h-10 shrink-0 rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-800 transition hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+          className="octo-press inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-[var(--pd-color-border)] bg-[var(--pd-color-surface)] px-4 py-2 text-sm font-semibold text-[var(--pd-color-ink)]"
         >
-          ← 返回微课引导
+          <IconArrowLeft className="h-4 w-4" />
+          <span>返回微课引导</span>
         </button>
       </div>
 
-      <div className="mt-4">
-        <ReadingAidControl
-          readingAid={readingAid}
-          onReadingAidChange={setReadingAid}
-          translationMode={translationMode}
-          onTranslationModeChange={setTranslationMode}
-          showTranslationToggle
-        />
-      </div>
+      <ReadingAidControl
+        readingAid={readingAid}
+        onReadingAidChange={setReadingAid}
+        translationMode={translationMode}
+        onTranslationModeChange={setTranslationMode}
+        showTranslationToggle
+      />
 
-      <div className="mt-6 space-y-6">
+      <div className="space-y-5">
         {pack.segments.map((segment) => (
           <section
             key={segment.id}
             data-testid={`free-segment-${segment.id}`}
-            className="space-y-2.5"
+            className="octo-card overflow-hidden"
           >
-            <div className="flex flex-wrap items-center gap-2 border-b border-stone-100 pb-2">
-              <span className="rounded-md bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-700">
+            <div className="flex flex-wrap items-center gap-2.5 border-b border-[var(--pd-color-border)] px-5 py-3.5 sm:px-6">
+              <span className="rounded-full bg-[var(--pd-color-navy)] px-2.5 py-0.5 text-xs font-semibold text-[var(--pd-color-accent-ink)]">
                 {segment.shortLabel}
               </span>
-              <h3 className="text-sm font-semibold text-stone-900">{segment.title}</h3>
+              <h3 className="font-display text-sm font-bold text-[var(--pd-color-ink)]">
+                {segment.title}
+              </h3>
               {segment.recommended && (
-                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-200">
-                  推荐首学
-                </span>
+                <span className="text-xs font-semibold text-[var(--pd-color-success)]">推荐首学</span>
               )}
-              <span className="text-xs text-stone-400">{segment.lines.length} 句</span>
+              <span className="octo-nums ml-auto text-xs text-[var(--pd-color-ink-muted)]">
+                {segment.lines.length} 句
+              </span>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="divide-y divide-[var(--pd-color-border)]/80">
               {segment.lines.map((line) => {
                 const isActive = highlightedLineId === line.id;
                 const isLooping =
@@ -184,10 +185,8 @@ export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyric
                     key={line.id}
                     data-testid={`free-line-${line.id}`}
                     data-active={isActive ? 'true' : 'false'}
-                    className={`rounded-xl border p-4 transition ${
-                      isActive
-                        ? 'border-amber-300 bg-amber-50/50'
-                        : 'border-stone-200/80 bg-stone-50/30 hover:border-stone-300'
+                    className={`px-5 py-4 transition-colors duration-[var(--pd-motion-fast)] sm:px-6 ${
+                      isActive ? 'bg-[var(--pd-color-coral-soft)]/50' : 'hover:bg-[var(--pd-color-bg)]/50'
                     }`}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -203,19 +202,19 @@ export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyric
                           }
                         />
                         {translation.text && (
-                          <p className="mt-2 flex flex-wrap items-baseline gap-2 text-sm text-stone-600">
+                          <p className="mt-2.5 flex flex-wrap items-baseline gap-2 text-sm text-[var(--pd-color-ink-muted)]">
                             {translation.label && (
                               <span
-                                className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
+                                className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                                   translation.revealedByPeek
-                                    ? 'bg-amber-100 text-amber-800'
-                                    : 'bg-stone-200/70 text-stone-600'
+                                    ? 'bg-[var(--pd-color-coral-soft)] text-[var(--pd-color-accent)]'
+                                    : 'bg-[var(--pd-color-surface-recessed)] text-[var(--pd-color-ink-muted)]'
                                 }`}
                               >
                                 {translation.label}
                               </span>
                             )}
-                            <span>{translation.text}</span>
+                            <span className="text-[var(--pd-color-ink)]/85">{translation.text}</span>
                           </p>
                         )}
                       </div>
@@ -225,10 +224,10 @@ export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyric
                           type="button"
                           onClick={() => handlePlayLine(segment.id, line)}
                           aria-pressed={isActive}
-                          className={`min-h-10 rounded-lg border px-3 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                          className={`octo-press min-h-10 rounded-full border px-3.5 text-xs font-semibold ${
                             isActive
-                              ? 'border-amber-400 bg-amber-100 text-amber-900'
-                              : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:text-stone-900'
+                              ? 'octo-dark-surface border-[var(--pd-color-navy)] bg-[var(--pd-color-navy)] text-[var(--pd-color-accent-ink)]'
+                              : 'border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-ink)] hover:border-[var(--pd-color-accent)]/40'
                           }`}
                         >
                           播放本句
@@ -237,10 +236,10 @@ export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyric
                           type="button"
                           onClick={() => handleToggleLoop(segment.id, line)}
                           aria-pressed={isLooping}
-                          className={`min-h-10 rounded-lg border px-3 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                          className={`octo-press min-h-10 rounded-full border px-3.5 text-xs font-semibold ${
                             isLooping
-                              ? 'border-emerald-400 bg-emerald-50 text-emerald-800'
-                              : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:text-stone-900'
+                              ? 'border-[var(--pd-color-success)] bg-[var(--pd-color-success)] text-[var(--pd-color-accent-ink)]'
+                              : 'border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-ink-muted)] hover:text-[var(--pd-color-ink)]'
                           }`}
                         >
                           {isLooping ? '循环中' : '单句循环'}
@@ -250,10 +249,10 @@ export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyric
                             type="button"
                             onClick={() => togglePeekLine(line.id)}
                             aria-pressed={isPeeked}
-                            className={`min-h-10 rounded-lg border px-3 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                            className={`octo-press min-h-10 rounded-full border px-3.5 text-xs font-semibold ${
                               isPeeked
-                                ? 'border-amber-400 bg-amber-100 text-amber-900'
-                                : 'border-stone-200 bg-white text-stone-600 hover:border-amber-300 hover:text-amber-800'
+                                ? 'border-[var(--pd-color-accent)]/45 bg-[var(--pd-color-coral-soft)] text-[var(--pd-color-accent)]'
+                                : 'border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-ink-muted)] hover:text-[var(--pd-color-ink)]'
                             }`}
                           >
                             {isPeeked ? '收起偷看' : '偷看'}

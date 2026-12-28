@@ -1,4 +1,5 @@
 import type { JaTokenV1 } from '../../../domain/types';
+import { MoraRomaji } from './MoraRomaji';
 
 export interface TokenLineProps {
   tokens: JaTokenV1[];
@@ -30,25 +31,30 @@ export function TokenLine({
 
   const surfaceClass = isDark
     ? emphasis === 'active'
-      ? 'text-2xl font-semibold text-amber-100 sm:text-[1.85rem]'
-      : 'text-xl font-semibold text-slate-100 sm:text-2xl'
+      ? 'text-2xl font-semibold text-[var(--pd-color-accent-ink)] sm:text-[1.9rem]'
+      : 'text-xl font-semibold text-[var(--pd-color-accent-ink)]/90 sm:text-2xl'
     : size === 'lg'
-      ? 'text-2xl font-medium leading-relaxed text-stone-900 sm:text-[1.75rem]'
-      : 'text-lg font-medium leading-relaxed text-stone-900 sm:text-xl';
+      ? 'text-2xl font-semibold leading-relaxed text-[var(--pd-color-ink)] sm:text-[1.8rem]'
+      : 'text-lg font-semibold leading-relaxed text-[var(--pd-color-ink)] sm:text-xl';
 
   const rtClass = isDark
-    ? 'text-xs font-normal tracking-normal text-amber-300/90'
-    : 'font-normal tracking-normal text-stone-500';
+    ? 'text-xs font-medium tracking-normal text-[var(--pd-color-coral)]'
+    : 'font-medium tracking-normal text-[var(--pd-color-ink-muted)]';
 
   const romajiClass = isDark
-    ? 'mt-1 font-sans text-[11px] font-normal leading-none tracking-normal text-slate-400'
-    : 'mt-0.5 font-sans text-[11px] font-normal leading-none tracking-normal text-stone-500';
+    ? 'mt-1.5 text-xs font-medium leading-none text-[var(--pd-color-accent-ink)]/80'
+    : 'mt-1 text-xs font-medium leading-none text-[var(--pd-color-ink-muted)]';
+
+  const highlightedRomajiClass = isDark
+    ? romajiClass
+    : 'mt-1 text-xs font-medium leading-none text-[var(--pd-color-ink)]/78';
 
   const atejiStarClass = isDark
-    ? 'ml-0.5 self-start font-sans text-xs font-bold text-amber-400'
-    : 'ml-0.5 self-start font-sans text-[10px] font-bold text-amber-600';
+    ? 'ml-0.5 self-start text-xs font-bold text-[var(--pd-color-coral)]'
+    : 'ml-0.5 self-start text-[11px] font-bold text-[var(--pd-color-accent)]';
 
-  const gapClass = isDark ? 'gap-x-2 gap-y-2.5' : 'gap-x-1.5 gap-y-2';
+  // Keep inter-word spacing visibly larger than intra-word mora dot margin (0.14em).
+  const gapClass = isDark ? 'gap-x-3 gap-y-3' : 'gap-x-2.5 gap-y-2.5';
 
   return (
     <div className={`font-jp flex flex-wrap items-end ${gapClass} ${className}`}>
@@ -72,16 +78,23 @@ export function TokenLine({
                 token.surface
               )}
             </span>
-            {showRomaji && <span className={romajiClass}>{token.romaji}</span>}
+            {showRomaji && (
+              <MoraRomaji
+                romaji={token.romaji}
+                reading={token.reading}
+                surface={surface}
+                className={isHighlighted || hasAteji ? highlightedRomajiClass : romajiClass}
+              />
+            )}
           </span>
         );
 
         const markerClasses = isDark
           ? ''
           : hasAteji
-            ? 'decoration-amber-500/80 underline decoration-dotted underline-offset-4'
+            ? 'underline decoration-[var(--pd-color-accent)]/75 decoration-dotted underline-offset-4'
             : isHighlighted
-              ? 'bg-amber-50/80'
+              ? 'bg-[var(--pd-color-coral-soft)]/70 px-2 py-1'
               : '';
 
         if (isClickable && onSelectToken) {
@@ -95,14 +108,14 @@ export function TokenLine({
               }}
               aria-pressed={isSelected}
               title={hasAteji ? `当て字：${token.atejiNote}` : `${token.glossZh}（点击查看词元详情）`}
-              className={`group relative inline-flex min-h-10 items-end rounded-lg border px-1.5 py-1 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+              className={`octo-press relative inline-flex min-h-10 items-end rounded-[var(--pd-radius-sm)] border px-2 py-1 text-left ${
                 isSelected
-                  ? 'border-amber-500 bg-amber-100/90 shadow-xs'
+                  ? 'border-[var(--pd-color-accent)] bg-[var(--pd-color-coral-soft)]'
                   : hasAteji
-                    ? 'border-amber-200 bg-amber-50/70 hover:border-amber-400 hover:bg-amber-100/70'
+                    ? 'border-[var(--pd-color-accent)]/35 bg-[var(--pd-color-coral-soft)]/60 hover:border-[var(--pd-color-accent)]/70'
                     : isHighlighted
-                      ? 'border-stone-200 bg-stone-50 hover:border-amber-300 hover:bg-amber-50/60'
-                      : 'border-transparent hover:border-stone-200 hover:bg-stone-100/80'
+                      ? 'border-[var(--pd-color-border)] bg-[var(--pd-color-bg)] hover:border-[var(--pd-color-accent)]/40'
+                      : 'border-transparent hover:border-[var(--pd-color-border)] hover:bg-[var(--pd-color-bg)]/80'
               }`}
             >
               {content}
@@ -119,7 +132,7 @@ export function TokenLine({
           <span
             key={`${index}-${token.surface}`}
             title={hasAteji ? `当て字：${token.atejiNote}` : undefined}
-            className={`inline-flex items-end rounded ${isDark ? '' : 'px-0.5'} ${markerClasses}`}
+            className={`inline-flex items-end rounded-[var(--pd-radius-sm)] ${isDark ? '' : 'px-1 py-0.5'} ${markerClasses}`}
           >
             {content}
             {hasAteji && (
