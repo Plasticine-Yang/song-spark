@@ -533,3 +533,58 @@ export function segmentRomajiMorae(romaji: string, reading?: string): RomajiPart
 export function flattenRomajiParts(parts: RomajiPart[]): string {
   return parts.map((p) => (p.type === 'literal' ? p.text : p.morae.join(''))).join('');
 }
+
+/**
+ * Deterministically converts a hiragana/katakana reading into Hepburn romaji
+ * (handling sokuon gemination, chōonpu lengthening, and nasal ん).
+ */
+export function kanaToRomaji(reading: string): string {
+  const morae = tokenizeKanaMorae(reading);
+  if (!morae) {
+    return '';
+  }
+
+  const out: string[] = [];
+  for (let i = 0; i < morae.length; i += 1) {
+    const mora = morae[i];
+    const next = morae[i + 1];
+
+    if (mora === 'っ') {
+      const nextForm = next ? KANA_ROMAJI_MAP[next]?.[0] : undefined;
+      if (nextForm) {
+        const first = nextForm[0];
+        if (first && /[bcdfghjklmnpqrstvwxyz]/.test(first)) {
+          out.push(nextForm.startsWith('ch') ? 't' : first);
+        }
+      }
+      continue;
+    }
+
+    if (mora === 'ー') {
+      const prev = out[out.length - 1];
+      const last = prev ? prev[prev.length - 1] : '';
+      const macron = LONG_VOWEL_CHARS[last];
+      if (prev && macron) {
+        out[out.length - 1] = `${prev.slice(0, -1)}${macron}`;
+      }
+      continue;
+    }
+
+    if (mora === 'ん') {
+      const nextForm = next ? KANA_ROMAJI_MAP[next]?.[0] : undefined;
+      if (nextForm && /^[aeiouyāīūēō]/.test(nextForm)) {
+        out.push("n'");
+      } else {
+        out.push('n');
+      }
+      continue;
+    }
+
+    const mapped = KANA_ROMAJI_MAP[mora]?.[0];
+    if (mapped) {
+      out.push(mapped);
+    }
+  }
+
+  return out.join('');
+}

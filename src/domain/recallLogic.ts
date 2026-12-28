@@ -31,16 +31,16 @@ export function clampRecallIndex(index: number, total: number): number {
   return Math.max(0, Math.min(total - 1, truncated));
 }
 
-export function shouldSuggestDropRomaji(readingAid: ReadingAidLevel): boolean {
-  return readingAid === 'starter';
-}
-
 export function getInitialRecallMode(item: Pick<RecallItemV1, 'type'> | undefined): RecallItemType {
   return item?.type === 'flip' ? 'flip' : 'choice';
 }
 
 export function shouldShowOptionReading(readingAid: ReadingAidLevel, hasAnswered: boolean): boolean {
-  return readingAid === 'starter' || hasAnswered;
+  return readingAid !== 'native' || hasAnswered;
+}
+
+export function shouldShowOptionRomaji(readingAid: ReadingAidLevel): boolean {
+  return readingAid === 'starter';
 }
 
 export function toggleFlipRevealed(revealed: boolean): boolean {

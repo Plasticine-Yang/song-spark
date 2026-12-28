@@ -1,14 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { IconClose } from '../../components/Icons';
-import {
-  buildExportGroups,
-  downloadTextFile,
-  exportToAnkiTsv,
-  exportToMarkdown,
-  getLineSurfaceText,
-} from '../../domain/exporters';
+import { IconClose, IconDownload, IconUpload } from '../../components/Icons';
+import { getLineSurfaceText } from '../../domain/exporters';
 import { useAppStore } from '../../store/useAppStore';
 import { MoraRomaji } from '../study/components/MoraRomaji';
+import { useBackupTransfer } from './useBackupTransfer';
 
 export function CollectionDrawer() {
   const open = useAppStore((s) => s.collectionDrawerOpen);
@@ -21,6 +16,15 @@ export function CollectionDrawer() {
   const toggleSavedLine = useAppStore((s) => s.toggleSavedLine);
 
   const attemptedIdsRef = useRef<Set<string>>(new Set());
+  const {
+    fileInputRef,
+    feedback,
+    importing,
+    exportBackup,
+    triggerImport,
+    handleFileChange,
+    clearFeedback,
+  } = useBackupTransfer();
 
   const referencedSongIds = useMemo(() => {
     const ids = new Set<string>();
@@ -36,6 +40,7 @@ export function CollectionDrawer() {
   useEffect(() => {
     if (!open) {
       attemptedIdsRef.current.clear();
+      clearFeedback();
       return;
     }
     for (const songId of referencedSongIds) {
@@ -44,7 +49,7 @@ export function CollectionDrawer() {
         void loadSongPack(songId);
       }
     }
-  }, [open, referencedSongIds, loadedPacks, loadSongPack]);
+  }, [open, referencedSongIds, loadedPacks, loadSongPack, clearFeedback]);
 
   useEffect(() => {
     if (!open) {
@@ -59,35 +64,11 @@ export function CollectionDrawer() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, setOpen]);
 
-  const exportGroups = useMemo(
-    () => buildExportGroups(referencedSongIds, loadedPacks, songIndex, collections),
-    [referencedSongIds, loadedPacks, songIndex, collections],
-  );
-
   if (!open) {
     return null;
   }
 
   const totalSaved = collections.expressions.length + collections.lines.length;
-  const canExport = exportGroups.length > 0;
-
-  const handleExportMarkdown = () => {
-    if (!canExport) return;
-    downloadTextFile(
-      'song-spark-collection.md',
-      exportToMarkdown(exportGroups),
-      'text/markdown;charset=utf-8',
-    );
-  };
-
-  const handleExportAnki = () => {
-    if (!canExport) return;
-    downloadTextFile(
-      'song-spark-collection.tsv',
-      exportToAnkiTsv(exportGroups),
-      'text/tab-separated-values;charset=utf-8',
-    );
-  };
 
   return (
     <div
@@ -127,7 +108,7 @@ export function CollectionDrawer() {
             <div className="octo-card p-6 text-center text-sm text-[var(--pd-color-ink-muted)]">
               <p className="font-semibold text-[var(--pd-color-ink)]">暂无已收藏内容</p>
               <p className="mt-1.5 text-xs leading-relaxed">
-                在乐段「精学拆解」或「自由歌词台」中点击收藏，可在此跨歌曲汇总并一键导出。
+                在「学」或「自由练习」中点击收藏，可在此跨歌曲汇总管理。
               </p>
             </div>
           ) : (
@@ -282,23 +263,47 @@ export function CollectionDrawer() {
           )}
         </div>
 
-        <div className="flex flex-wrap gap-2 border-t border-[var(--pd-color-border)] bg-[var(--pd-color-surface)] px-5 py-4">
-          <button
-            type="button"
-            disabled={!canExport}
-            onClick={handleExportMarkdown}
-            className="octo-press octo-dark-surface min-h-11 flex-1 rounded-full bg-[var(--pd-color-navy)] px-4 py-2 text-xs font-semibold text-[var(--pd-color-accent-ink)] disabled:cursor-not-allowed disabled:bg-[var(--pd-color-surface-recessed)] disabled:text-[var(--pd-color-ink-muted)]"
-          >
-            导出 Markdown (.md)
-          </button>
-          <button
-            type="button"
-            disabled={!canExport}
-            onClick={handleExportAnki}
-            className="octo-press min-h-11 flex-1 rounded-full border border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] px-4 py-2 text-xs font-semibold text-[var(--pd-color-ink)] disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            导出 Anki (.tsv)
-          </button>
+        <div className="space-y-2.5 border-t border-[var(--pd-color-border)] bg-[var(--pd-color-surface)] px-5 py-4">
+          {feedback && (
+            <div
+              role={feedback.kind === 'error' ? 'alert' : 'status'}
+              className={`rounded-[var(--pd-radius-sm)] border px-3 py-2 text-xs leading-relaxed ${
+                feedback.kind === 'error'
+                  ? 'border-[var(--pd-color-danger)]/35 bg-[var(--pd-color-danger)]/8 text-[var(--pd-color-danger)]'
+                  : 'border-[var(--pd-color-success)]/35 bg-[var(--pd-color-success)]/10 text-[var(--pd-color-success)]'
+              }`}
+            >
+              {feedback.message}
+            </div>
+          )}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={(event) => void handleFileChange(event)}
+            className="sr-only"
+            aria-label="选择备份 JSON 文件"
+            data-testid="drawer-backup-file-input"
+          />
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={exportBackup}
+              className="octo-press octo-dark-surface inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--pd-color-navy)] px-4 py-2 text-xs font-semibold text-[var(--pd-color-accent-ink)]"
+            >
+              <IconDownload className="h-3.5 w-3.5 text-[var(--pd-color-coral)]" />
+              <span>导出全部数据</span>
+            </button>
+            <button
+              type="button"
+              disabled={importing}
+              onClick={triggerImport}
+              className="octo-press inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] px-4 py-2 text-xs font-semibold text-[var(--pd-color-ink)] disabled:opacity-45"
+            >
+              <IconUpload className="h-3.5 w-3.5" />
+              <span>{importing ? '导入中…' : '导入数据备份'}</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

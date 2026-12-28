@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { IconArrowLeft } from '../../components/Icons';
 import { getAudioEngine } from '../../audio/engineInstance';
 import type { LoopConfig } from '../../audio/loopMath';
 import { useActiveLineId } from '../../audio/useActiveLineId';
 import { getReadingAidVisibility, getTranslationDisplay } from '../../domain/segments';
 import type { JaTokenV1, LyricLineV1, SongPackV1 } from '../../domain/types';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useAppStore } from '../../store/useAppStore';
-import { ReadingAidControl } from './components/ReadingAidControl';
+import { TranslationModeControl } from './components/ReadingAidControl';
 import { TokenDetailPopover } from './components/TokenDetailPopover';
 import { TokenLine } from './components/TokenLine';
 
@@ -21,6 +21,7 @@ function makeTokenKey(lineId: string, tokenIndex: number): string {
 }
 
 export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyricsViewProps) {
+  const isDesktop = useMediaQuery('(min-width: 861px)', true);
   const engine = getAudioEngine();
   const allLines = useMemo(() => pack.segments.flatMap((seg) => seg.lines), [pack.segments]);
   const syncedLineId = useActiveLineId(allLines, engine);
@@ -40,12 +41,17 @@ export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyric
   const selectedTokenKey = useAppStore((s) => s.selectedTokenKey);
 
   const setActiveLineId = useAppStore((s) => s.setActiveLineId);
+  const syncActiveLineId = useAppStore((s) => s.syncActiveLineId);
   const setActiveSegmentId = useAppStore((s) => s.setActiveSegmentId);
-  const setReadingAid = useAppStore((s) => s.setReadingAid);
   const setTranslationMode = useAppStore((s) => s.setTranslationMode);
   const setSelectedTokenKey = useAppStore((s) => s.setSelectedTokenKey);
   const togglePeekLine = useAppStore((s) => s.togglePeekLine);
-  const setViewMode = useAppStore((s) => s.setViewMode);
+
+  useEffect(() => {
+    if (syncedLineId) {
+      syncActiveLineId(syncedLineId);
+    }
+  }, [syncedLineId, syncActiveLineId]);
 
   const canPeek = readingAid !== 'starter' || translationMode === 'hidden';
 
@@ -106,36 +112,19 @@ export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyric
   };
 
   return (
-    <section data-testid="free-lyrics-view" className="octo-surface-enter space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 max-w-2xl">
-          <span className="inline-block rounded-full bg-[var(--pd-color-surface-recessed)] px-2.5 py-0.5 text-xs font-semibold text-[var(--pd-color-ink-muted)]">
-            全曲浏览
-          </span>
-          <h2 className="font-display mt-2 text-2xl font-extrabold tracking-[-0.03em] text-[var(--pd-color-ink)]">
-            整曲自由歌词台
+    <section data-testid="free-lyrics-view" className="octo-surface-enter space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {!isDesktop && (
+          <h2 className="font-display text-xl font-extrabold tracking-[-0.03em] text-[var(--pd-color-ink)]">
+            自由练习
           </h2>
-          <p className="mt-1 text-sm text-[var(--pd-color-ink-muted)]">
-            按歌曲顺序展示全部乐句；点击任意词块查看原型、词性与释义，可随时单句循环或临时偷看。
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setViewMode('guided')}
-          className="octo-press inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-[var(--pd-color-border)] bg-[var(--pd-color-surface)] px-4 py-2 text-sm font-semibold text-[var(--pd-color-ink)]"
-        >
-          <IconArrowLeft className="h-4 w-4" />
-          <span>返回微课引导</span>
-        </button>
+        )}
+        <TranslationModeControl
+          translationMode={translationMode}
+          onTranslationModeChange={setTranslationMode}
+          compact
+        />
       </div>
-
-      <ReadingAidControl
-        readingAid={readingAid}
-        onReadingAidChange={setReadingAid}
-        translationMode={translationMode}
-        onTranslationModeChange={setTranslationMode}
-        showTranslationToggle
-      />
 
       <div className="space-y-5">
         {pack.segments.map((segment) => (
@@ -148,9 +137,6 @@ export function FreeLyricsView({ pack, onPlayLine, onToggleLineLoop }: FreeLyric
               <span className="rounded-full bg-[var(--pd-color-navy)] px-2.5 py-0.5 text-xs font-semibold text-[var(--pd-color-accent-ink)]">
                 {segment.shortLabel}
               </span>
-              <h3 className="font-display text-sm font-bold text-[var(--pd-color-ink)]">
-                {segment.title}
-              </h3>
               {segment.recommended && (
                 <span className="text-xs font-semibold text-[var(--pd-color-success)]">推荐首学</span>
               )}

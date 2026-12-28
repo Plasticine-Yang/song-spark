@@ -87,7 +87,7 @@ describe('Step2BreakdownCard', () => {
     expect(screen.getByText(chorus1.lines[1].naturalZh)).toBeInTheDocument();
 
     // One-click 0.75x pure vocal line loop configures engine and starts at line.startSec
-    await user.click(screen.getByRole('button', { name: /0\.75x 纯人声循环/ }));
+    await user.click(screen.getByRole('button', { name: /0\.75x 人声循环/ }));
     expect(mockEngine.setListeningMode).toHaveBeenCalledWith('vocal');
     expect(mockEngine.setPlaybackRate).toHaveBeenCalledWith(0.75);
     expect(mockEngine.setLoop).toHaveBeenCalledWith({
@@ -98,20 +98,11 @@ describe('Step2BreakdownCard', () => {
     expect(mockEngine.seek).not.toHaveBeenCalled();
     expect(mockEngine.play).toHaveBeenCalledWith(chorus1.lines[1].startSec);
 
-    // In-card quick ReadingAidControl switching updates store & rendered reading aids
-    const aidControl = screen.getByTestId('reading-aid-control');
+    // Reading aid is now global (not duplicated inside Step 2 card)
+    expect(screen.queryByTestId('reading-aid-control')).not.toBeInTheDocument();
     expect(
       screen.getByText((_, el) => el?.getAttribute('data-romaji') === 'egao'),
     ).toBeInTheDocument(); // starter shows romaji
-    await user.click(within(aidControl).getByRole('button', { name: '进阶档' }));
-    expect(useAppStore.getState().readingAid).toBe('intermediate');
-    expect(
-      screen.queryByText((_, el) => el?.getAttribute('data-romaji') === 'egao'),
-    ).not.toBeInTheDocument();
-
-    await user.click(within(aidControl).getByRole('button', { name: '原生档' }));
-    expect(useAppStore.getState().readingAid).toBe('native');
-    expect(screen.queryByText('えがお')).not.toBeInTheDocument();
 
     // Save current line toggle
     const saveLineBtn = screen.getByRole('button', { name: /收藏本句/ });
@@ -136,7 +127,7 @@ describe('Step2BreakdownCard', () => {
     expect(prevBtn).toBeEnabled();
 
     // CTA transitions stage to recall
-    await user.click(screen.getByRole('button', { name: /进入轻提取自测/ }));
+    await user.click(screen.getByRole('button', { name: /下一步：测/ }));
     expect(useAppStore.getState().stage).toBe('recall');
   });
 

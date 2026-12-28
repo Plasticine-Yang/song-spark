@@ -3,7 +3,8 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import indexFixture from '../../../test/fixtures/index-fixture.json';
 import recipeFixture from '../../../test/fixtures/recipe-fixture-pack.json';
-import { STORAGE_KEY, loadPersistedState } from '../../../domain/persistence';
+import { serializeAppBackup } from '../../../domain/backup';
+import { STORAGE_KEY, STORAGE_VERSION, loadPersistedState } from '../../../domain/persistence';
 import type { SegmentProgressV1, SongIndexV1, SongPackV1 } from '../../../domain/types';
 import { CatalogPage } from '../../catalog/CatalogPage';
 import { CollectionDrawer } from '../CollectionDrawer';
@@ -55,7 +56,7 @@ function mockDownloadApis() {
   };
 }
 
-describe('persistence, collection drawer, takeaway card, and catalog progress', () => {
+describe('persistence, app backup, collection drawer, takeaway card, and catalog progress', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -125,7 +126,6 @@ describe('persistence, collection drawer, takeaway card, and catalog progress', 
 
   it('displays deduplicated progress and highest badge on CatalogPage when pack is loaded vs unloaded', () => {
     const { rerender } = render(<CatalogPage />);
-    // Unloaded with 0 completed: avoid misleading un-deduplicated "0/4 段已通关"
     expect(screen.queryByText(/0\/4 段已通关/)).not.toBeInTheDocument();
     expect(screen.getByText('共 4 乐段')).toBeInTheDocument();
 
@@ -142,11 +142,9 @@ describe('persistence, collection drawer, takeaway card, and catalog progress', 
       });
     });
     rerender(<CatalogPage />);
-    // Pack not loaded yet: safe persisted count + highest badge
     expect(screen.getByText('已完成 2 段')).toBeInTheDocument();
     expect(screen.getByText(/去罗马音 · 纯伴奏通关/)).toBeInTheDocument();
 
-    // Once pack is loaded: deduplicated by sharedProgressGroup (verse-1, chorus, bridge = 3)
     act(() => {
       useAppStore.setState({ loadedPacks: { 'recipe-fixture': fixturePack } });
     });
@@ -155,7 +153,91 @@ describe('persistence, collection drawer, takeaway card, and catalog progress', 
     expect(screen.getByText(/去罗马音 · 纯伴奏通关/)).toBeInTheDocument();
   });
 
-  it('renders CollectionDrawer grouped by song, loads missing pack, unsaves items, and exports md/tsv', async () => {
+  it('exports and imports full app-level backup JSON from CatalogPage modal and rejects invalid files safely', async () => {
+    const user = userEvent.setup();
+    const downloads = mockDownloadApis();
+
+    useAppStore.setState({
+      readingAid: 'native',
+      progress: {
+        'recipe-fixture': { segments: { chorus: makeDone('零注音 · 纯伴奏通关') } },
+        'other-song': { segments: { intro: makeDone('原唱通关') } },
+      },
+      collections: {
+        expressions: [
+          {
+            songId: 'recipe-fixture',
+            segmentId: 'chorus-1',
+            exprId: 'expr-tsukurou',
+            savedAt: '2026-12-27T10:00:00.000Z',
+          },
+        ],
+        lines: [],
+      },
+    });
+
+    render(<CatalogPage />);
+    await user.click(screen.getByRole('button', { name: '数据备份' }));
+
+    const modal = screen.getByTestId('data-backup-modal');
+    await user.click(within(modal).getByRole('button', { name: '导出全部数据' }));
+    expect(downloads.downloadedFiles[0]).toMatch(/^song-spark-backup-\d{4}-\d{2}-\d{2}\.json$/);
+    const exportedJson = downloads.getLastContent();
+    expect(exportedJson).toContain('other-song');
+    expect(exportedJson).toContain('零注音 · 纯伴奏通关');
+
+    // Reset state, then import invalid file first — must show alert without clobbering state
+    const fileInput = within(modal).getByTestId('backup-file-input') as HTMLInputElement;
+    const badFile = new File(['{bad-json'], 'broken.json', { type: 'application/json' });
+    await user.upload(fileInput, badFile);
+    expect(await within(modal).findByRole('alert')).toHaveTextContent('JSON');
+    expect(useAppStore.getState().progress['other-song']).toBeDefined();
+
+    // Clear state, then import valid backup
+    act(() => {
+      useAppStore.setState({
+        readingAid: 'starter',
+        progress: {},
+        collections: { expressions: [], lines: [] },
+      });
+    });
+
+    const backupText = serializeAppBackup({
+      storageVersion: STORAGE_VERSION,
+      preferences: {
+        readingAid: 'intermediate',
+        translationMode: 'hidden',
+        headphoneMode: false,
+        recordingOffsetMs: -40,
+      },
+      progress: {
+        'song-1': { segments: { s1: makeDone('去罗马音 · 纯伴奏通关') } },
+        'song-2': { segments: { s2: makeDone('原唱通关') } },
+      },
+      collections: {
+        expressions: [
+          { songId: 'song-1', segmentId: 's1', exprId: 'e1', savedAt: '2026-12-29T00:00:00.000Z' },
+        ],
+        lines: [
+          { songId: 'song-2', segmentId: 's2', lineId: 'l2', savedAt: '2026-12-29T00:00:00.000Z' },
+        ],
+      },
+    });
+    const goodFile = new File([backupText], 'backup.json', { type: 'application/json' });
+    await user.upload(fileInput, goodFile);
+
+    expect(await within(modal).findByRole('status')).toHaveTextContent('导入成功');
+    expect(useAppStore.getState().readingAid).toBe('intermediate');
+    expect(useAppStore.getState().translationMode).toBe('hidden');
+    expect(useAppStore.getState().headphoneMode).toBe(false);
+    expect(useAppStore.getState().recordingOffsetMs).toBe(-40);
+    expect(useAppStore.getState().progress['song-1']).toBeDefined();
+    expect(useAppStore.getState().progress['song-2']).toBeDefined();
+    expect(useAppStore.getState().collections.expressions).toHaveLength(1);
+    expect(useAppStore.getState().collections.lines).toHaveLength(1);
+  });
+
+  it('renders CollectionDrawer grouped by song, unsaves items, and replaces md/anki exports with app-level backup controls', async () => {
     const user = userEvent.setup();
     const downloads = mockDownloadApis();
 
@@ -197,21 +279,14 @@ describe('persistence, collection drawer, takeaway card, and catalog progress', 
     expect(within(drawer).getByText('ふたりの魔法作ろう')).toBeInTheDocument();
     expect(within(drawer).getByText('一起做一道属于我们的料理吧')).toBeInTheDocument();
 
-    // Export Markdown
-    await user.click(within(drawer).getByRole('button', { name: /导出 Markdown/ }));
-    expect(downloads.downloadedFiles[0]).toMatch(/\.md$/);
-    expect(downloads.getLastContent()).toContain('## ふたりのレシピ（测试夹具曲）');
-    expect(downloads.getLastContent()).toContain('一緒に作ろう');
-    expect(downloads.getLastContent()).toContain('ふたりの魔法作ろう');
+    // No Markdown / Anki buttons remain
+    expect(within(drawer).queryByRole('button', { name: /Markdown/i })).not.toBeInTheDocument();
+    expect(within(drawer).queryByRole('button', { name: /Anki/i })).not.toBeInTheDocument();
 
-    // Export Anki TSV
-    await user.click(within(drawer).getByRole('button', { name: /导出 Anki/ }));
-    expect(downloads.downloadedFiles[1]).toMatch(/\.tsv$/);
-    const tsvRows = downloads.getLastContent().split('\n');
-    expect(tsvRows).toHaveLength(2);
-    for (const row of tsvRows) {
-      expect(row.split('\t')).toHaveLength(2);
-    }
+    // App-level backup export works from drawer
+    await user.click(within(drawer).getByRole('button', { name: '导出全部数据' }));
+    expect(downloads.downloadedFiles[0]).toMatch(/\.json$/);
+    expect(downloads.getLastContent()).toContain('song-spark-backup');
 
     // Unsave expression
     const unsaveButtons = within(drawer).getAllByRole('button', { name: /取消收藏/ });
@@ -226,9 +301,8 @@ describe('persistence, collection drawer, takeaway card, and catalog progress', 
     expect(useAppStore.getState().collectionDrawerOpen).toBe(false);
   });
 
-  it('renders TakeawayCardModal with deduplicated segments, graduation highlight, and song-scoped exports', async () => {
+  it('renders TakeawayCardModal with deduplicated segments and zero md/anki export buttons', async () => {
     const user = userEvent.setup();
-    const downloads = mockDownloadApis();
 
     useAppStore.setState({
       takeawayModalOpen: true,
@@ -277,25 +351,15 @@ describe('persistence, collection drawer, takeaway card, and catalog progress', 
     expect(within(modal).getByText('去罗马音 · 微导唱通关')).toBeInTheDocument();
     expect(within(modal).getByText('原唱热身通关')).toBeInTheDocument();
 
-    // Shared chorus deduplicated: chorus-2 should NOT appear as a separate segment row
     const segRows = within(modal).getAllByTestId(/^takeaway-segment-/);
     expect(segRows).toHaveLength(3);
 
-    // Song-scoped saved items only
     expect(within(modal).getByText('一緒に作ろう')).toBeInTheDocument();
     expect(within(modal).queryByText('other-expr')).not.toBeInTheDocument();
 
-    // Export Markdown & Anki TSV for this song
-    await user.click(within(modal).getByRole('button', { name: /导出本曲 Markdown/ }));
-    expect(downloads.downloadedFiles[0]).toMatch(/recipe-fixture.*\.md$/);
-    expect(downloads.getLastContent()).toContain('一緒に作ろう');
-    expect(downloads.getLastContent()).not.toContain('other-expr');
+    expect(within(modal).queryByRole('button', { name: /Markdown/i })).not.toBeInTheDocument();
+    expect(within(modal).queryByRole('button', { name: /Anki/i })).not.toBeInTheDocument();
 
-    await user.click(within(modal).getByRole('button', { name: /导出本曲 Anki/ }));
-    expect(downloads.downloadedFiles[1]).toMatch(/recipe-fixture.*\.tsv$/);
-    expect(downloads.getLastContent().split('\n')).toHaveLength(2);
-
-    // Unsave line inside modal
     const unsaveLineBtn = within(modal).getByRole('button', { name: /取消收藏乐句/ });
     await user.click(unsaveLineBtn);
     expect(useAppStore.getState().collections.lines).toHaveLength(0);

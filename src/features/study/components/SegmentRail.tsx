@@ -38,24 +38,23 @@ export function SegmentRail({ pack, activeSegmentId }: SegmentRailProps) {
     <aside
       data-testid="segment-rail"
       aria-label="乐段导航"
-      className="flex shrink-0 flex-col border-b border-[var(--pd-color-border)] bg-[var(--pd-color-surface)]/75 min-[861px]:w-[264px] min-[861px]:rounded-tl-[var(--pd-radius-xl)] min-[861px]:border-r min-[861px]:border-b-0"
+      className="flex h-full min-h-0 w-[264px] shrink-0 flex-col overflow-hidden rounded-tl-[var(--pd-radius-xl)] border-r border-[var(--pd-color-border)] bg-[var(--pd-color-surface)]/75"
     >
-      <div className="border-b border-[var(--pd-color-border)]/80 px-4 py-4 min-[861px]:px-5 min-[861px]:py-5">
-        <div className="flex items-center gap-2.5">
-          <OctopotBrandMark className="h-8 w-8 shrink-0" />
-          <span className="inline-flex rounded-full bg-[var(--pd-color-coral-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--pd-color-accent)]">
-            {pack.levelHint}
-          </span>
+      <div className="shrink-0 border-b border-[var(--pd-color-border)]/80 px-5 py-5">
+        <div className="flex items-center gap-3">
+          <OctopotBrandMark className="h-9 w-9 shrink-0" />
+          <div className="min-w-0">
+            <h1 className="font-jp truncate text-base font-bold tracking-[-0.02em] text-[var(--pd-color-ink)]">
+              {pack.title}
+            </h1>
+            <p className="mt-0.5 truncate text-xs text-[var(--pd-color-ink-muted)]">
+              {pack.artist}
+            </p>
+          </div>
         </div>
-        <h1 className="font-jp mt-3 truncate text-lg font-bold tracking-[-0.02em] text-[var(--pd-color-ink)]">
-          {pack.title}
-        </h1>
-        <p className="mt-0.5 truncate text-xs text-[var(--pd-color-ink-muted)]">
-          {pack.artist} · {pack.segments.length} 个乐段
-        </p>
       </div>
 
-      <nav className="flex gap-2 overflow-x-auto px-3 py-3 min-[861px]:flex-1 min-[861px]:flex-col min-[861px]:overflow-y-auto min-[861px]:p-3.5">
+      <nav className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-3.5">
         {orderedSegments.map((segment) => {
           const isActive = viewMode === 'guided' && segment.id === activeSegmentId;
           const segProgress = songProgress?.[getSegmentProgressKey(segment)];
@@ -68,7 +67,7 @@ export function SegmentRail({ pack, activeSegmentId }: SegmentRailProps) {
               data-testid={`segment-nav-${segment.id}`}
               onClick={() => handleSelectSegment(segment)}
               aria-current={isActive ? 'true' : undefined}
-              className={`octo-press flex min-h-11 shrink-0 flex-col items-start rounded-[var(--pd-radius-md)] border px-3.5 py-2.5 text-left max-[860px]:min-w-[152px] min-[861px]:w-full ${
+              className={`octo-press flex min-h-11 w-full shrink-0 flex-col items-start rounded-[var(--pd-radius-md)] border px-3.5 py-2.5 text-left ${
                 isActive
                   ? 'octo-dark-surface border-[var(--pd-color-navy)] bg-[var(--pd-color-navy)] text-[var(--pd-color-accent-ink)] shadow-[var(--octo-shadow-pill)]'
                   : 'border-[var(--pd-color-border)] bg-[var(--pd-color-surface)] text-[var(--pd-color-ink)] hover:border-[var(--pd-color-accent)]/40'
@@ -139,12 +138,12 @@ export function SegmentRail({ pack, activeSegmentId }: SegmentRailProps) {
         })}
       </nav>
 
-      <div className="flex flex-wrap gap-2 border-t border-[var(--pd-color-border)]/80 p-3 min-[861px]:flex-col min-[861px]:p-3.5">
+      <div className="flex shrink-0 flex-col gap-2 border-t border-[var(--pd-color-border)]/80 p-3.5">
         <button
           type="button"
           onClick={() => setViewMode(viewMode === 'free' ? 'guided' : 'free')}
           aria-pressed={viewMode === 'free'}
-          className={`octo-press flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold min-[861px]:min-h-10 min-[861px]:w-full min-[861px]:flex-none min-[861px]:justify-start min-[861px]:text-sm ${
+          className={`octo-press flex min-h-10 w-full items-center justify-start gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold ${
             viewMode === 'free'
               ? 'octo-dark-surface border-[var(--pd-color-navy)] bg-[var(--pd-color-navy)] text-[var(--pd-color-accent-ink)]'
               : 'border-[var(--pd-color-border)] bg-[var(--pd-color-surface)] text-[var(--pd-color-ink)] hover:border-[var(--pd-color-accent)]/40'
@@ -152,14 +151,14 @@ export function SegmentRail({ pack, activeSegmentId }: SegmentRailProps) {
         >
           <IconList className="h-4 w-4 shrink-0" />
           <span className="whitespace-nowrap">
-            {viewMode === 'free' ? '返回微课引导' : '整曲自由歌词台'}
+            {viewMode === 'free' ? '四步走' : '自由练习'}
           </span>
         </button>
 
         <button
           type="button"
           onClick={() => setTakeawayModalOpen(true)}
-          className="octo-press flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-[var(--pd-color-accent)]/25 bg-[var(--pd-color-coral-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--pd-color-accent)] hover:border-[var(--pd-color-accent)]/45 min-[861px]:min-h-10 min-[861px]:w-full min-[861px]:flex-none min-[861px]:justify-start min-[861px]:text-sm"
+          className="octo-press flex min-h-10 w-full items-center justify-start gap-2 rounded-full border border-[var(--pd-color-accent)]/25 bg-[var(--pd-color-coral-soft)] px-3.5 py-2 text-sm font-semibold text-[var(--pd-color-accent)] hover:border-[var(--pd-color-accent)]/45"
         >
           <IconAward className="h-4 w-4 shrink-0" />
           <span className="whitespace-nowrap">单曲收获卡</span>
@@ -168,7 +167,7 @@ export function SegmentRail({ pack, activeSegmentId }: SegmentRailProps) {
         <button
           type="button"
           onClick={goToCatalog}
-          className="octo-press flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-[var(--pd-color-border)] bg-[var(--pd-color-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--pd-color-ink-muted)] hover:text-[var(--pd-color-ink)] min-[861px]:min-h-10 min-[861px]:w-full min-[861px]:flex-none min-[861px]:justify-start min-[861px]:text-sm"
+          className="octo-press flex min-h-10 w-full items-center justify-start gap-2 rounded-full border border-[var(--pd-color-border)] bg-[var(--pd-color-surface)] px-3.5 py-2 text-sm font-semibold text-[var(--pd-color-ink-muted)] hover:text-[var(--pd-color-ink)]"
         >
           <IconArrowLeft className="h-4 w-4 shrink-0" />
           <span className="whitespace-nowrap">返回曲库</span>

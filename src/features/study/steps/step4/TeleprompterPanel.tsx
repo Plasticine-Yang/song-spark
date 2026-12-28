@@ -1,17 +1,15 @@
+import { useEffect } from 'react';
 import { getAudioEngine } from '../../../../audio/engineInstance';
 import { formatTimeSec } from '../../../../audio/loopMath';
 import { useActiveLineId } from '../../../../audio/useActiveLineId';
-import {
-  getReadingAidVisibility,
-  getTranslationDisplay,
-  READING_AID_LABELS,
-} from '../../../../domain/segments';
+import { getReadingAidVisibility, getTranslationDisplay } from '../../../../domain/segments';
 import type {
   LyricLineV1,
   ReadingAidLevel,
   SegmentV1,
   TranslationMode,
 } from '../../../../domain/types';
+import { useAppStore } from '../../../../store/useAppStore';
 import { TokenLine } from '../../components/TokenLine';
 
 export interface TeleprompterPanelProps {
@@ -35,8 +33,15 @@ export function TeleprompterPanel({
 }: TeleprompterPanelProps) {
   const engine = getAudioEngine();
   const syncedLineId = useActiveLineId(segment.lines, engine);
+  const syncActiveLineId = useAppStore((s) => s.syncActiveLineId);
   const activeLineId = syncedLineId ?? selectedLineId;
   const canPeek = readingAid !== 'starter' || translationMode === 'hidden';
+
+  useEffect(() => {
+    if (syncedLineId) {
+      syncActiveLineId(syncedLineId);
+    }
+  }, [syncedLineId, syncActiveLineId]);
 
   const handleLineClick = (line: LyricLineV1) => {
     onSelectLine(line);
@@ -53,20 +58,6 @@ export function TeleprompterPanel({
       data-surface="dark"
       className="octo-teleprompter octo-dark-surface overflow-hidden p-4 sm:p-6"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--pd-color-accent-ink)]/12 pb-3.5">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h3 className="font-display text-sm font-bold tracking-tight text-[var(--pd-color-accent-ink)]">
-            高对比度跟唱提词器
-          </h3>
-          <span className="rounded-full bg-[var(--pd-color-accent-ink)]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--pd-color-coral)]">
-            {READING_AID_LABELS[readingAid]}
-          </span>
-        </div>
-        <p className="text-xs text-[var(--pd-color-accent-ink)]/70">
-          {canPeek ? '点击乐句跳播 · 可点按「偷看」临时浮现注音' : '点击任意乐句即可跳播跟唱'}
-        </p>
-      </div>
-
       <ol className="divide-y divide-[var(--pd-color-accent-ink)]/10">
         {segment.lines.map((line, index) => {
           const isActive = activeLineId === line.id;

@@ -1,12 +1,6 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import { IconAward, IconCheck, IconClose, IconSparkles } from '../../components/Icons';
-import {
-  buildExportGroups,
-  downloadTextFile,
-  exportToAnkiTsv,
-  exportToMarkdown,
-  getLineSurfaceText,
-} from '../../domain/exporters';
+import { getLineSurfaceText } from '../../domain/exporters';
 import { countCompletedUniqueSegments, isSongGraduated } from '../../domain/graduation';
 import { getSegmentProgressKey, orderSegmentsForNavigation } from '../../domain/segments';
 import type { SegmentV1, SongPackV1 } from '../../domain/types';
@@ -37,8 +31,6 @@ export function TakeawayCardModal({ pack }: TakeawayCardModalProps) {
   const setOpen = useAppStore((s) => s.setTakeawayModalOpen);
   const progress = useAppStore((s) => s.progress);
   const collections = useAppStore((s) => s.collections);
-  const loadedPacks = useAppStore((s) => s.loadedPacks);
-  const songIndex = useAppStore((s) => s.songIndex);
   const toggleSavedExpression = useAppStore((s) => s.toggleSavedExpression);
   const toggleSavedLine = useAppStore((s) => s.toggleSavedLine);
 
@@ -55,12 +47,6 @@ export function TakeawayCardModal({ pack }: TakeawayCardModalProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, setOpen]);
 
-  const exportGroups = useMemo(
-    () =>
-      buildExportGroups([pack.id], { ...loadedPacks, [pack.id]: pack }, songIndex, collections),
-    [pack, loadedPacks, songIndex, collections],
-  );
-
   if (!open) {
     return null;
   }
@@ -72,26 +58,6 @@ export function TakeawayCardModal({ pack }: TakeawayCardModalProps) {
 
   const songExprRefs = collections.expressions.filter((r) => r.songId === pack.id);
   const songLineRefs = collections.lines.filter((r) => r.songId === pack.id);
-  const canExport = exportGroups.length > 0;
-  const safeBaseName = pack.id.replace(/[^a-zA-Z0-9_-]/g, '_') || 'song';
-
-  const handleExportMarkdown = () => {
-    if (!canExport) return;
-    downloadTextFile(
-      `${safeBaseName}-notes.md`,
-      exportToMarkdown(exportGroups),
-      'text/markdown;charset=utf-8',
-    );
-  };
-
-  const handleExportAnki = () => {
-    if (!canExport) return;
-    downloadTextFile(
-      `${safeBaseName}-anki.tsv`,
-      exportToAnkiTsv(exportGroups),
-      'text/tab-separated-values;charset=utf-8',
-    );
-  };
 
   return (
     <div
@@ -135,7 +101,7 @@ export function TakeawayCardModal({ pack }: TakeawayCardModalProps) {
                     <span>全曲核心乐段已全部通关！</span>
                   </p>
                   <p className="mt-1 text-xs text-[var(--pd-color-accent-ink)]/80">
-                    已完成全部核心乐段跟唱验收，随时可以导出本曲学习笔记长期巩固。
+                    已完成全部核心乐段跟唱验收。
                   </p>
                 </div>
                 <span className="octo-nums shrink-0 rounded-full bg-[var(--pd-color-coral)] px-3 py-1 text-xs font-bold text-[var(--pd-color-navy)]">
@@ -285,25 +251,6 @@ export function TakeawayCardModal({ pack }: TakeawayCardModalProps) {
               </div>
             )}
           </section>
-        </div>
-
-        <div className="flex flex-wrap gap-2 border-t border-[var(--pd-color-border)] bg-[var(--pd-color-surface)] px-5 py-4 sm:px-6">
-          <button
-            type="button"
-            disabled={!canExport}
-            onClick={handleExportMarkdown}
-            className="octo-press octo-dark-surface min-h-11 flex-1 rounded-full bg-[var(--pd-color-navy)] px-4 py-2 text-xs font-semibold text-[var(--pd-color-accent-ink)] disabled:cursor-not-allowed disabled:bg-[var(--pd-color-surface-recessed)] disabled:text-[var(--pd-color-ink-muted)]"
-          >
-            导出本曲 Markdown (.md)
-          </button>
-          <button
-            type="button"
-            disabled={!canExport}
-            onClick={handleExportAnki}
-            className="octo-press min-h-11 flex-1 rounded-full border border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] px-4 py-2 text-xs font-semibold text-[var(--pd-color-ink)] disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            导出本曲 Anki (.tsv)
-          </button>
         </div>
       </div>
     </div>

@@ -7,27 +7,26 @@ import {
   getInitialRecallMode,
   gradeChoiceSelection,
   shouldShowOptionReading,
-  shouldSuggestDropRomaji,
+  shouldShowOptionRomaji,
   toggleFlipRevealed,
 } from '../../../domain/recallLogic';
+import { kanaToRomaji } from '../../../domain/romajiMora';
 import type { RecallItemType, SegmentV1, SongPackV1 } from '../../../domain/types';
 import { useAppStore } from '../../../store/useAppStore';
+import { MoraRomaji } from '../components/MoraRomaji';
 
 export interface Step3RecallCardProps {
   pack: SongPackV1;
   segment: SegmentV1;
 }
 
-type FlipEvaluation = 'mastered' | 'retry';
-
 const RECALL_MODE_OPTIONS: ReadonlyArray<{ value: RecallItemType; label: string }> = [
-  { value: 'choice', label: '听音点选 (Choice)' },
-  { value: 'flip', label: '遮挡翻牌 (Flip)' },
+  { value: 'choice', label: '听音点选' },
+  { value: 'flip', label: '遮挡翻牌' },
 ];
 
 export function Step3RecallCard({ segment }: Step3RecallCardProps) {
   const readingAid = useAppStore((s) => s.readingAid);
-  const setReadingAid = useAppStore((s) => s.setReadingAid);
   const setActiveLineId = useAppStore((s) => s.setActiveLineId);
   const setStage = useAppStore((s) => s.setStage);
 
@@ -38,14 +37,12 @@ export function Step3RecallCard({ segment }: Step3RecallCardProps) {
   const [mode, setMode] = useState<RecallItemType>(() => getInitialRecallMode(items[0]));
   const [selectedOptionByItem, setSelectedOptionByItem] = useState<Record<string, number>>({});
   const [flippedByItem, setFlippedByItem] = useState<Record<string, boolean>>({});
-  const [flipEvalByItem, setFlipEvalByItem] = useState<Record<string, FlipEvaluation>>({});
 
   useEffect(() => {
     setItemIndex(0);
     setMode(getInitialRecallMode(segment.recallItems[0]));
     setSelectedOptionByItem({});
     setFlippedByItem({});
-    setFlipEvalByItem({});
   }, [segment.id]);
 
   const safeIndex = clampRecallIndex(itemIndex, total);
@@ -59,9 +56,8 @@ export function Step3RecallCard({ segment }: Step3RecallCardProps) {
   const gradeResult =
     currentItem && hasAnswered ? gradeChoiceSelection(currentItem, selectedOptionIndex) : null;
   const showOptionReading = shouldShowOptionReading(readingAid, hasAnswered);
+  const showOptionRomaji = shouldShowOptionRomaji(readingAid);
   const isFlipped = currentItem ? Boolean(flippedByItem[currentItem.id]) : false;
-  const currentFlipEval = currentItem ? flipEvalByItem[currentItem.id] : undefined;
-  const showStarterBanner = shouldSuggestDropRomaji(readingAid);
 
   const handleReplayLine = () => {
     if (!linkedLine) {
@@ -94,34 +90,16 @@ export function Step3RecallCard({ segment }: Step3RecallCardProps) {
     }));
   };
 
-  const handleFlipEval = (value: FlipEvaluation) => {
-    if (!currentItem) {
-      return;
-    }
-    setFlipEvalByItem((prev) => ({ ...prev, [currentItem.id]: value }));
-  };
-
   const handleNavigate = (delta: number) => {
     setItemIndex((prev) => clampRecallIndex(prev + delta, total));
   };
 
   return (
-    <section data-testid="step3-recall-card" className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 max-w-2xl">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-full bg-[var(--pd-color-coral-soft)] px-2.5 py-0.5 font-semibold text-[var(--pd-color-accent)]">
-              Step 3 · 轻提取自测
-            </span>
-            <span className="text-[var(--pd-color-ink-muted)]">无需日文输入法 · 轻松回忆</span>
-          </div>
-          <h2 className="font-display mt-2.5 text-2xl font-extrabold tracking-[-0.03em] text-[var(--pd-color-ink)]">
-            {segment.title}
-          </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-[var(--pd-color-ink-muted)]">
-            通过听音点选或遮挡翻牌，快速确认自己是否真正听懂并记住了关键表达。
-          </p>
-        </div>
+    <section data-testid="step3-recall-card" className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-display text-2xl font-extrabold tracking-[-0.03em] text-[var(--pd-color-ink)]">
+          {segment.title}
+        </h2>
 
         <SegmentedCapsule
           ariaLabel="自测模式"
@@ -132,42 +110,19 @@ export function Step3RecallCard({ segment }: Step3RecallCardProps) {
         />
       </div>
 
-      {showStarterBanner && (
-        <div
-          data-testid="starter-romaji-banner"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--pd-radius-md)] bg-[var(--pd-color-coral-soft)] px-4 py-3 text-sm text-[var(--pd-color-ink)]"
-        >
-          <p className="leading-relaxed">
-            当前注音档位为「起步档」。听熟这段后，不妨试试去掉罗马音，检验真正记住的读音。
-          </p>
-          <button
-            type="button"
-            onClick={() => setReadingAid('intermediate')}
-            className="octo-press min-h-10 shrink-0 rounded-full bg-[var(--pd-color-accent)] px-4 py-1.5 text-xs font-semibold text-[var(--pd-color-accent-ink)]"
-          >
-            切换到进阶档（去罗马音）
-          </button>
-        </div>
-      )}
-
       {!currentItem ? (
         <div className="octo-card p-8 text-center text-sm text-[var(--pd-color-ink-muted)]">
-          本乐段暂未配置轻提取自测题，可直接进入跟唱验收。
+          本乐段暂无自测题，可直接进入下一步验收。
         </div>
       ) : (
-        <div className="octo-card space-y-5 p-5 sm:p-6">
+        <div className="octo-card space-y-4 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span
-                data-testid="recall-progress"
-                className="octo-nums rounded-full bg-[var(--pd-color-surface-recessed)] px-3 py-1 text-xs font-bold text-[var(--pd-color-ink)]"
-              >
-                {safeIndex + 1} / {total}
-              </span>
-              <span className="text-xs text-[var(--pd-color-ink-muted)]">
-                {mode === 'choice' ? '听原声后点选空缺处表达' : '先尝试回忆，再点击卡片翻面核对'}
-              </span>
-            </div>
+            <span
+              data-testid="recall-progress"
+              className="octo-nums rounded-full bg-[var(--pd-color-surface-recessed)] px-3 py-1 text-xs font-bold text-[var(--pd-color-ink)]"
+            >
+              {safeIndex + 1} / {total}
+            </span>
 
             <button
               type="button"
@@ -176,20 +131,17 @@ export function Step3RecallCard({ segment }: Step3RecallCardProps) {
               className="octo-press inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--pd-color-coral-soft)] px-4 py-1.5 text-xs font-semibold text-[var(--pd-color-accent)] hover:bg-[var(--pd-color-accent)] hover:text-[var(--pd-color-accent-ink)] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
             >
               <IconVolume className="h-4 w-4" />
-              <span>重听该句原声</span>
+              <span>重听</span>
             </button>
           </div>
 
-          <div className="rounded-[var(--pd-radius-md)] bg-[var(--pd-color-bg)] px-5 py-7 text-center">
-            <p className="text-xs font-semibold text-[var(--pd-color-ink-muted)]">
-              请补全乐句中的关键表达
-            </p>
-            <p className="font-jp mt-3 text-xl font-bold tracking-wide text-[var(--pd-color-ink)] sm:text-2xl">
+          <div className="rounded-[var(--pd-radius-md)] bg-[var(--pd-color-bg)] px-5 py-5 text-center">
+            <p className="font-jp text-xl font-bold tracking-wide text-[var(--pd-color-ink)] sm:text-2xl">
               {currentItem.promptJpWithBlank}
             </p>
             {linkedLine && (
               <p className="mt-2.5 text-sm text-[var(--pd-color-ink-muted)]">
-                语境提示：{linkedLine.naturalZh}
+                {linkedLine.naturalZh}
               </p>
             )}
           </div>
@@ -206,6 +158,8 @@ export function Step3RecallCard({ segment }: Step3RecallCardProps) {
               >
                 {currentItem.options.map((option, idx) => {
                   const isSelected = selectedOptionIndex === idx;
+                  const optionRomaji = showOptionRomaji ? kanaToRomaji(option.reading) : '';
+                  const showKana = showOptionReading && option.reading !== option.label;
                   let stateStyle =
                     'border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-ink)] hover:border-[var(--pd-color-accent)]/50';
                   if (hasAnswered) {
@@ -230,8 +184,15 @@ export function Step3RecallCard({ segment }: Step3RecallCardProps) {
                       className={`octo-press flex min-h-16 flex-col items-center justify-center rounded-[var(--pd-radius-md)] border px-4 py-3 text-center ${stateStyle}`}
                     >
                       <span className="font-jp text-base font-bold">{option.label}</span>
-                      {showOptionReading && (
+                      {showKana && (
                         <span className="font-jp mt-0.5 text-xs opacity-80">{option.reading}</span>
+                      )}
+                      {optionRomaji && (
+                        <MoraRomaji
+                          romaji={optionRomaji}
+                          reading={option.reading}
+                          className="mt-0.5 text-xs opacity-75"
+                        />
                       )}
                     </button>
                   );
@@ -270,87 +231,43 @@ export function Step3RecallCard({ segment }: Step3RecallCardProps) {
               )}
             </div>
           ) : (
-            <div className="space-y-4">
-              <button
-                type="button"
-                data-testid="recall-flip-card"
-                aria-expanded={isFlipped}
-                onClick={handleToggleFlip}
-                className={`octo-press flex min-h-40 w-full flex-col items-center justify-center rounded-[var(--pd-radius-md)] border-2 border-dashed px-6 py-6 text-center ${
-                  isFlipped
-                    ? 'border-[var(--pd-color-accent)]/45 bg-[var(--pd-color-coral-soft)]/55 text-[var(--pd-color-ink)]'
-                    : 'border-[var(--pd-color-border)] bg-[var(--pd-color-bg)] text-[var(--pd-color-ink-muted)] hover:border-[var(--pd-color-accent)]/45'
-                }`}
-              >
-                {isFlipped ? (
-                  <div className="octo-surface-enter space-y-2">
-                    <p className="text-xs font-semibold text-[var(--pd-color-accent)]">
-                      点击可重新遮挡
-                    </p>
-                    <p className="font-jp text-2xl font-bold text-[var(--pd-color-ink)]">
-                      {currentItem.targetSurface}
-                    </p>
-                    <p className="text-sm font-medium text-[var(--pd-color-ink)]">
-                      读音：{currentItem.targetReading}
-                    </p>
-                    <p className="text-sm text-[var(--pd-color-ink-muted)]">
-                      含义：{currentItem.targetMeaningZh}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-1.5">
-                    <p className="text-base font-bold text-[var(--pd-color-ink)]">
-                      点击翻牌查看答案
-                    </p>
-                    <p className="text-xs text-[var(--pd-color-ink-muted)]">
-                      先在心里读出假名并回想意思，再核对
-                    </p>
-                  </div>
-                )}
-              </button>
-
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    aria-pressed={currentFlipEval === 'mastered'}
-                    onClick={() => handleFlipEval('mastered')}
-                    className={`octo-press min-h-10 rounded-full border px-4 py-2 text-xs font-semibold sm:text-sm ${
-                      currentFlipEval === 'mastered'
-                        ? 'border-[var(--pd-color-success)] bg-[var(--pd-color-success)] text-[var(--pd-color-accent-ink)]'
-                        : 'border-[var(--pd-color-success)]/35 bg-[var(--pd-color-success)]/10 text-[var(--pd-color-success)]'
-                    }`}
-                  >
-                    已掌握
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={currentFlipEval === 'retry'}
-                    onClick={() => handleFlipEval('retry')}
-                    className={`octo-press min-h-10 rounded-full border px-4 py-2 text-xs font-semibold sm:text-sm ${
-                      currentFlipEval === 'retry'
-                        ? 'border-[var(--pd-color-accent)] bg-[var(--pd-color-accent)] text-[var(--pd-color-accent-ink)]'
-                        : 'border-[var(--pd-color-accent)]/35 bg-[var(--pd-color-coral-soft)] text-[var(--pd-color-accent)]'
-                    }`}
-                  >
-                    再练一次
-                  </button>
+            <button
+              type="button"
+              data-testid="recall-flip-card"
+              aria-expanded={isFlipped}
+              onClick={handleToggleFlip}
+              className={`octo-press flex min-h-40 w-full flex-col items-center justify-center rounded-[var(--pd-radius-md)] border-2 border-dashed px-6 py-6 text-center ${
+                isFlipped
+                  ? 'border-[var(--pd-color-accent)]/45 bg-[var(--pd-color-coral-soft)]/55 text-[var(--pd-color-ink)]'
+                  : 'border-[var(--pd-color-border)] bg-[var(--pd-color-bg)] text-[var(--pd-color-ink-muted)] hover:border-[var(--pd-color-accent)]/45'
+              }`}
+            >
+              {isFlipped ? (
+                <div className="octo-surface-enter space-y-2">
+                  <p className="text-xs font-semibold text-[var(--pd-color-accent)]">
+                    点击可重新遮挡
+                  </p>
+                  <p className="font-jp text-2xl font-bold text-[var(--pd-color-ink)]">
+                    {currentItem.targetSurface}
+                  </p>
+                  <p className="text-sm font-medium text-[var(--pd-color-ink)]">
+                    读音：{currentItem.targetReading}
+                  </p>
+                  <p className="text-sm text-[var(--pd-color-ink-muted)]">
+                    含义：{currentItem.targetMeaningZh}
+                  </p>
                 </div>
-
-                {currentFlipEval && (
-                  <span
-                    data-testid="recall-flip-status"
-                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                      currentFlipEval === 'mastered'
-                        ? 'bg-[var(--pd-color-success)]/12 text-[var(--pd-color-success)]'
-                        : 'bg-[var(--pd-color-coral-soft)] text-[var(--pd-color-accent)]'
-                    }`}
-                  >
-                    已标记：{currentFlipEval === 'mastered' ? '已掌握' : '再练一次'}
-                  </span>
-                )}
-              </div>
-            </div>
+              ) : (
+                <div className="space-y-1.5">
+                  <p className="text-base font-bold text-[var(--pd-color-ink)]">
+                    点击翻牌查看答案
+                  </p>
+                  <p className="text-xs text-[var(--pd-color-ink-muted)]">
+                    先在心里读出假名并回想意思，再核对
+                  </p>
+                </div>
+              )}
+            </button>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--pd-color-border)] pt-4">
@@ -376,16 +293,13 @@ export function Step3RecallCard({ segment }: Step3RecallCardProps) {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <p className="text-xs text-[var(--pd-color-ink-muted)]">
-          自测不计分，随时可以去下一步跟唱巩固。
-        </p>
+      <div className="flex justify-end pt-1">
         <button
           type="button"
           onClick={() => setStage('sing')}
           className="octo-press octo-dark-surface inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--pd-color-navy)] py-1.5 pr-1.5 pl-5 text-sm font-semibold text-[var(--pd-color-accent-ink)] hover:bg-[var(--pd-color-navy-soft)]"
         >
-          <span>进入跟唱验收</span>
+          <span>下一步：验</span>
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--pd-color-accent)] text-[var(--pd-color-accent-ink)]">
             <IconArrowRight className="h-4 w-4" />
           </span>

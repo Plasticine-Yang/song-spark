@@ -138,6 +138,17 @@
   }
 }
 
+.octo-stage-locked {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.octo-stage-locked > .octo-canvas {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .octo-card {
   background-color: var(--pd-color-surface);
   border: 1px solid var(--pd-color-border);
@@ -182,7 +193,7 @@
   );
   color: var(--pd-color-accent-ink);
   box-shadow: var(--octo-shadow-dock);
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
 }
 
 @media (min-width: 640px) {
@@ -396,6 +407,28 @@ ruby rt {
   box-shadow: var(--octo-shadow-pill);
 }
 
+.octo-scrubber:has(:focus-visible) .octo-scrubber-track {
+  box-shadow: var(--octo-focus-ring-dark);
+}
+
+.octo-scrubber-thumb {
+  opacity: 0;
+  transition: opacity var(--pd-motion-fast) var(--pd-motion-ease),
+    transform var(--pd-motion-fast) var(--pd-motion-ease);
+}
+
+.octo-scrubber:hover .octo-scrubber-thumb,
+.octo-scrubber:has(:focus-visible) .octo-scrubber-thumb,
+.octo-scrubber:active .octo-scrubber-thumb {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .octo-scrubber-thumb {
+    opacity: 1;
+  }
+}
+
 .octo-range-overlay {
   -webkit-appearance: none;
   appearance: none;
@@ -411,29 +444,17 @@ ruby rt {
 .octo-range-overlay::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: var(--pd-radius-full);
-  background-color: var(--pd-color-surface-raised);
-  border: 2px solid var(--pd-color-coral);
-  box-shadow: var(--octo-shadow-pill);
-  opacity: 0;
-  transition: opacity var(--pd-motion-fast) var(--pd-motion-ease);
-}
-
-.octo-range-overlay:hover::-webkit-slider-thumb,
-.octo-range-overlay:focus-visible::-webkit-slider-thumb,
-.octo-range-overlay:active::-webkit-slider-thumb {
-  opacity: 1;
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border: 0;
 }
 
 .octo-range-overlay::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: var(--pd-radius-full);
-  background-color: var(--pd-color-surface-raised);
-  border: 2px solid var(--pd-color-coral);
-  box-shadow: var(--octo-shadow-pill);
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border: 0;
 }
 
 .octo-checkbox {

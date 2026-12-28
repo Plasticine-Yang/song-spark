@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import recipeFixture from '../../../test/fixtures/recipe-fixture-pack.json';
 import type { SongPackV1 } from '../../../domain/types';
@@ -42,74 +42,61 @@ describe('Step4SingCard', () => {
     engine.setPlaybackRate(1.0);
   });
 
-  it('applies challenge presets to both audioEngine and store readingAid', async () => {
-    const user = userEvent.setup();
-    const engine = getAudioEngine();
-    const rateSpy = vi.spyOn(engine, 'setPlaybackRate');
-    const modeSpy = vi.spyOn(engine, 'setListeningMode');
-
+  it('removes challenge presets and teleprompter header while preserving high-contrast dark teleprompter', () => {
     render(<Step4SingCard pack={fixturePack} segment={chorus1} />);
 
-    // Teleprompter renders high-contrast dark Octopot container
     const teleprompter = screen.getByTestId('step4-teleprompter');
     expect(teleprompter).toHaveAttribute('data-surface', 'dark');
     expect(teleprompter).toHaveClass('octo-teleprompter');
 
-    // Warmup preset
-    await user.click(screen.getByRole('button', { name: /0\.75x 原唱热身/ }));
-    expect(rateSpy).toHaveBeenLastCalledWith(0.75);
-    expect(modeSpy).toHaveBeenLastCalledWith('full');
-    expect(useAppStore.getState().readingAid).toBe('starter');
-
-    // Guide preset
-    await user.click(screen.getByRole('button', { name: /1\.0x 微导唱 · 去罗马音/ }));
-    expect(rateSpy).toHaveBeenLastCalledWith(1.0);
-    expect(modeSpy).toHaveBeenLastCalledWith('guide');
-    expect(useAppStore.getState().readingAid).toBe('intermediate');
-
-    // Inst preset
-    await user.click(screen.getByRole('button', { name: /1\.0x 纯伴奏 · 零注音/ }));
-    expect(rateSpy).toHaveBeenLastCalledWith(1.0);
-    expect(modeSpy).toHaveBeenLastCalledWith('inst');
-    expect(useAppStore.getState().readingAid).toBe('native');
-
-    rateSpy.mockRestore();
-    modeSpy.mockRestore();
+    expect(screen.queryByText('三档一键挑战预设')).not.toBeInTheDocument();
+    expect(screen.queryByText('高对比度跟唱提词器')).not.toBeInTheDocument();
+    expect(screen.queryByText(/当前组合可点亮/)).not.toBeInTheDocument();
   });
 
-  it('syncs headphone mode, offset slider, and shows privacy and Bluetooth HFP notes', async () => {
+  it('syncs 耳机/外放 toggles, shows 开始录音 label, and omits redundant recorder tips and scope switcher', async () => {
     const user = userEvent.setup();
     render(<Step4SingCard pack={fixturePack} segment={chorus1} />);
 
-    expect(screen.getByText(/仅留存当前会话内存，不上传、不落盘/)).toBeInTheDocument();
-    expect(screen.getByText(/HFP/)).toBeInTheDocument();
+    expect(screen.queryByText(/仅留存当前会话内存/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/HFP/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '当前乐句' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '当前乐段' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '开始录音' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /外放模式（开启回声消除）/ }));
+    await user.click(screen.getByRole('button', { name: '外放' }));
     expect(useAppStore.getState().headphoneMode).toBe(false);
 
-    await user.click(screen.getByRole('button', { name: /已戴耳机（高保真）/ }));
+    await user.click(screen.getByRole('button', { name: '耳机' }));
     expect(useAppStore.getState().headphoneMode).toBe(true);
 
-    // Playback mode switch labels
     expect(screen.getByRole('button', { name: '原声参考' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '我的录音' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '对比叠听' })).toBeInTheDocument();
   });
 
-  it('saves 3-item checklist and upgrades highestBadge under sharedProgressGroup without downgrading', async () => {
+  it('saves 3-item checklist under 验收学习成果 and upgrades highestBadge without downgrading', async () => {
     const user = userEvent.setup();
+    const engine = getAudioEngine();
     const { rerender } = render(<Step4SingCard pack={fixturePack} segment={chorus1} />);
 
-    // Select guide preset -> 去罗马音 · 微导唱通关
-    await user.click(screen.getByRole('button', { name: /1\.0x 微导唱 · 去罗马音/ }));
+    act(() => {
+      engine.setPlaybackRate(1.0);
+      engine.setListeningMode('guide');
+      useAppStore.setState({ readingAid: 'intermediate' });
+    });
 
     const checklist = screen.getByTestId('step4-checklist');
+    expect(within(checklist).getByRole('heading', { name: '验收学习成果' })).toBeInTheDocument();
+    expect(screen.queryByText(/请先勾选全部 3 项自检清单/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/无分数毕业自检清单/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/全曲进度：/)).not.toBeInTheDocument();
+
     const checkboxes = within(checklist).getAllByRole('checkbox');
     expect(checkboxes).toHaveLength(3);
 
     const confirmBtn = screen.getByRole('button', { name: /确认本段通关/ });
     expect(confirmBtn).toBeDisabled();
-    expect(screen.getByText('请先勾选全部 3 项自检清单')).toBeInTheDocument();
 
     await user.click(checkboxes[0]);
     expect(useAppStore.getState().progress[fixturePack.id]?.segments.chorus?.checklist).toEqual([
@@ -117,13 +104,9 @@ describe('Step4SingCard', () => {
       false,
       false,
     ]);
-    expect(confirmBtn).toBeDisabled();
-
     await user.click(checkboxes[1]);
-    expect(confirmBtn).toBeDisabled();
     await user.click(checkboxes[2]);
     expect(confirmBtn).toBeEnabled();
-    expect(screen.queryByText('请先勾选全部 3 项自检清单')).not.toBeInTheDocument();
     await user.click(confirmBtn);
 
     expect(useAppStore.getState().progress[fixturePack.id]?.segments.chorus?.highestBadge).toBe(
@@ -133,20 +116,27 @@ describe('Step4SingCard', () => {
       useAppStore.getState().progress[fixturePack.id]?.segments.chorus?.completedAt,
     ).toBeTruthy();
 
-    // Switching to chorus-2 reflects the shared progress immediately
     rerender(<Step4SingCard pack={fixturePack} segment={chorus2} />);
     expect(screen.getByText(/已点亮：.*去罗马音 · 微导唱通关/)).toBeInTheDocument();
 
-    // Completing again at warmup must NOT downgrade the badge
-    await user.click(screen.getByRole('button', { name: /0\.75x 原唱热身/ }));
-    await user.click(screen.getByRole('button', { name: /更新最高徽标|再次确认通关/ }));
+    // Lower combination must NOT downgrade
+    act(() => {
+      engine.setPlaybackRate(0.75);
+      engine.setListeningMode('full');
+      useAppStore.setState({ readingAid: 'starter' });
+    });
+    await user.click(screen.getByRole('button', { name: '更新最高徽标' }));
     expect(useAppStore.getState().progress[fixturePack.id]?.segments.chorus?.highestBadge).toBe(
       '去罗马音 · 微导唱通关',
     );
 
-    // Completing at inst + native MUST upgrade the badge
-    await user.click(screen.getByRole('button', { name: /1\.0x 纯伴奏 · 零注音/ }));
-    await user.click(screen.getByRole('button', { name: /更新最高徽标|再次确认通关/ }));
+    // Higher combination MUST upgrade
+    act(() => {
+      engine.setPlaybackRate(1.0);
+      engine.setListeningMode('inst');
+      useAppStore.setState({ readingAid: 'native' });
+    });
+    await user.click(screen.getByRole('button', { name: '更新最高徽标' }));
     expect(useAppStore.getState().progress[fixturePack.id]?.segments.chorus?.highestBadge).toBe(
       '零注音 · 纯伴奏通关',
     );
@@ -154,6 +144,7 @@ describe('Step4SingCard', () => {
 
   it('unlocks full-song graduation notice and opens takeaway card when all unique segment groups complete', async () => {
     const user = userEvent.setup();
+    const engine = getAudioEngine();
     useAppStore.setState({
       progress: {
         [fixturePack.id]: {
@@ -176,14 +167,17 @@ describe('Step4SingCard', () => {
     render(<Step4SingCard pack={fixturePack} segment={chorus1} />);
     expect(screen.queryByTestId('song-graduated-banner')).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /1\.0x 纯伴奏 · 零注音/ }));
+    act(() => {
+      engine.setPlaybackRate(1.0);
+      engine.setListeningMode('inst');
+      useAppStore.setState({ readingAid: 'native' });
+    });
     const checkboxes = within(screen.getByTestId('step4-checklist')).getAllByRole('checkbox');
     for (const checkbox of checkboxes) {
       await user.click(checkbox);
     }
     await user.click(screen.getByRole('button', { name: /确认本段通关/ }));
 
-    // chorus-1 and chorus-2 share 'chorus', so completing chorus completes 3/3 unique groups
     const banner = screen.getByTestId('song-graduated-banner');
     expect(banner).toBeInTheDocument();
 

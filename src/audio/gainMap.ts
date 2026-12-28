@@ -19,10 +19,10 @@ export const MAX_PLAYBACK_RATE = 1.25;
 export const SPEED_PRESETS = [0.6, 0.75, 0.9, 1.0] as const;
 
 export const LISTENING_MODES: readonly ListeningModeMeta[] = [
-  { id: 'full', label: '完整原唱', shortLabel: '原唱' },
-  { id: 'vocal', label: '纯人声清唱', shortLabel: '纯人声' },
-  { id: 'guide', label: '微原声导唱', shortLabel: '微导唱' },
-  { id: 'inst', label: '纯伴奏验收', shortLabel: '纯伴奏' },
+  { id: 'full', label: '原唱', shortLabel: '原唱' },
+  { id: 'vocal', label: '人声', shortLabel: '人声' },
+  { id: 'guide', label: '微人声', shortLabel: '微人声' },
+  { id: 'inst', label: '伴奏', shortLabel: '伴奏' },
 ] as const;
 
 const MODE_GAINS: Record<ListeningMode, StemGains> = {

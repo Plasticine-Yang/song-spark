@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import recipePack from '../../../content/songs/recipe-tatsuro-yamashita/pack.json';
 import recipeFixture from '../../test/fixtures/recipe-fixture-pack.json';
-import { flattenRomajiParts, segmentRomajiMorae, splitRomajiWordMorae } from '../romajiMora';
+import {
+  flattenRomajiParts,
+  kanaToRomaji,
+  segmentRomajiMorae,
+  splitRomajiWordMorae,
+} from '../romajiMora';
 
 describe('romajiMora', () => {
   it('splits key multi-mora words using reading-guided alignment', () => {
@@ -88,5 +93,15 @@ describe('romajiMora', () => {
         }
       }
     }
+  });
+
+  it('deterministically converts kana readings to Hepburn romaji', () => {
+    expect(kanaToRomaji('つくろう')).toBe('tsukurou');
+    expect(kanaToRomaji('つくった')).toBe('tsukutta');
+    expect(kanaToRomaji('まざりあって')).toBe('mazariatte');
+    expect(kanaToRomaji('こんや')).toBe("kon'ya");
+    expect(kanaToRomaji('えらんだ')).toBe('eranda');
+    expect(kanaToRomaji('すーぷ')).toBe('sūpu');
+    expect(kanaToRomaji('レシピ')).toBe('reshipi');
   });
 });

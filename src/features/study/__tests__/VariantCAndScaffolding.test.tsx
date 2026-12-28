@@ -130,19 +130,26 @@ describe('TokenLine and Step1HearCard reading aid scaffolding', () => {
     expect(container).toHaveTextContent('作ろう');
   });
 
-  it('supports switching reading aid, translation mode, per-line Peek, and advancing to Step 2 in Step1HearCard', async () => {
+  it('supports switching global reading aid, translation mode, per-line Peek, and advancing to Step 2 in Step1HearCard', async () => {
     const user = userEvent.setup();
     const onPlayLine = vi.fn();
 
-    render(<Step1HearCard pack={fixturePack} segment={chorus1} onPlayLine={onPlayLine} />);
+    const { rerender } = render(
+      <Step1HearCard pack={fixturePack} segment={chorus1} onPlayLine={onPlayLine} />,
+    );
 
     const firstLine = screen.getByTestId(`hear-line-${atejiLine.id}`);
     expect(firstLine.querySelectorAll('rt')).toHaveLength(2);
     expect(firstLine).toHaveTextContent('reshipi');
     expect(firstLine).toHaveTextContent(atejiLine.naturalZh);
+    expect(screen.queryByText(/Step 1 ·/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/本段进度/)).not.toBeInTheDocument();
 
-    // Switch to native reading aid and hidden translation
-    await user.click(screen.getByRole('button', { name: '原生档' }));
+    // Switch global reading aid to native and translation mode to hidden
+    act(() => {
+      useAppStore.setState({ readingAid: 'native' });
+    });
+    rerender(<Step1HearCard pack={fixturePack} segment={chorus1} onPlayLine={onPlayLine} />);
     await user.click(screen.getByRole('button', { name: '隐藏' }));
 
     expect(firstLine.querySelectorAll('rt')).toHaveLength(0);
@@ -161,7 +168,6 @@ describe('TokenLine and Step1HearCard reading aid scaffolding', () => {
     expect(firstLine).toHaveTextContent('reshipi');
     expect(firstLine).toHaveTextContent('结构直译（偷看）');
     expect(firstLine).toHaveTextContent(atejiLine.literalZh);
-    // Other line stays hidden
     expect(secondLine.querySelectorAll('rt')).toHaveLength(0);
     expect(secondLine).not.toHaveTextContent(chorus1.lines[1].literalZh);
 
@@ -171,7 +177,7 @@ describe('TokenLine and Step1HearCard reading aid scaffolding', () => {
     expect(useAppStore.getState().activeLineId).toBe(chorus1.lines[1].id);
 
     // Primary CTA moves stage to breakdown
-    await user.click(screen.getByRole('button', { name: /听完了，开始逐句拆解/ }));
+    await user.click(screen.getByRole('button', { name: /下一步：学/ }));
     expect(useAppStore.getState().stage).toBe('breakdown');
   });
 });
@@ -203,33 +209,35 @@ describe('StudyWorkbench Variant C navigation, stages, FreeLyricsView, and share
 
     expect(screen.getByTestId('step1-hear-card')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /4.*跟唱验收/ }));
+    await user.click(screen.getByRole('button', { name: /4.*验/ }));
     expect(useAppStore.getState().stage).toBe('sing');
     expect(screen.getByTestId('step4-sing-card')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /2.*精学拆解/ }));
+    await user.click(screen.getByRole('button', { name: /2.*学/ }));
     expect(useAppStore.getState().stage).toBe('breakdown');
     expect(screen.getByTestId('step2-breakdown-card')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /3.*轻提取自测/ }));
+    await user.click(screen.getByRole('button', { name: /3.*测/ }));
     expect(useAppStore.getState().stage).toBe('recall');
     expect(screen.getByTestId('step3-recall-card')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /1.*听感入场/ }));
+    await user.click(screen.getByRole('button', { name: /1.*听/ }));
     expect(useAppStore.getState().stage).toBe('hear');
     expect(screen.getByTestId('step1-hear-card')).toBeInTheDocument();
+
+    // Pinned global ReadingAidControl stays mounted in the exact same position across all stages
+    expect(screen.getByTestId('reading-aid-control')).toBeInTheDocument();
   });
 
   it('toggles between Guided flow and Free Lyrics workbench and opens TokenDetailPopover on token click', async () => {
     const user = userEvent.setup();
     render(<StudyWorkbench pack={fixturePack} />);
 
-    await user.click(screen.getByRole('button', { name: /整曲自由歌词台/ }));
+    await user.click(screen.getByRole('button', { name: /自由练习/ }));
     expect(useAppStore.getState().viewMode).toBe('free');
 
     const freeView = screen.getByTestId('free-lyrics-view');
     const sections = within(freeView).getAllByTestId(/^free-segment-/);
-    // Song order preserved in free lyrics view
     expect(sections.map((el) => el.getAttribute('data-testid'))).toEqual([
       'free-segment-verse-1',
       'free-segment-chorus-1',
@@ -237,7 +245,6 @@ describe('StudyWorkbench Variant C navigation, stages, FreeLyricsView, and share
       'free-segment-chorus-2',
     ]);
 
-    // Click the ateji token in chorus-1 line 1
     const chorusSection = screen.getByTestId('free-segment-chorus-1');
     const line1 = within(chorusSection).getByTestId('free-line-c1-l1');
     await user.click(within(line1).getByRole('button', { name: /魔法/ }));
@@ -252,12 +259,12 @@ describe('StudyWorkbench Variant C navigation, stages, FreeLyricsView, and share
     expect(popover).toHaveTextContent('食谱（义训唱音）');
     expect(popover).toHaveTextContent('当て字');
 
-    // Close popover
     await user.click(within(popover).getByRole('button', { name: /关闭/ }));
     expect(screen.queryByTestId('token-detail-popover')).not.toBeInTheDocument();
 
-    // Return to guided flow
-    await user.click(within(freeView).getByRole('button', { name: /返回微课引导/ }));
+    // Return to guided flow via 四步走
+    const backButtons = screen.getAllByRole('button', { name: /四步走/ });
+    await user.click(backButtons[0]);
     expect(useAppStore.getState().viewMode).toBe('guided');
     expect(screen.getByTestId('step1-hear-card')).toBeInTheDocument();
   });
@@ -339,7 +346,7 @@ describe('StudyWorkbench Variant C navigation, stages, FreeLyricsView, and share
       expect(screen.getByTestId(`hear-line-${line2.id}`)).toHaveAttribute('data-active', 'false');
 
       // Switch to FreeLyricsView
-      await user.click(screen.getByRole('button', { name: /整曲自由歌词台/ }));
+      await user.click(screen.getByRole('button', { name: /自由练习/ }));
       const verse1 = fixturePack.segments.find((s) => s.id === 'verse-1')!;
       const v1Line1 = verse1.lines[0];
       const freeV1Line1 = screen.getByTestId(`free-line-${v1Line1.id}`);
@@ -406,5 +413,130 @@ describe('StudyWorkbench Variant C navigation, stages, FreeLyricsView, and share
     expect(chorus2Nav).toHaveTextContent('去罗马音 · 纯伴奏通关');
     expect(verse1Nav).not.toHaveTextContent('已通关');
     expect(bridgeNav).not.toHaveTextContent('已通关');
+  });
+
+  it('holds highlight smoothly from line 3 through inter-line gap into line 4 without flickering back to line 1', async () => {
+    const user = userEvent.setup();
+    const gappedPack: SongPackV1 = {
+      ...fixturePack,
+      defaultSegmentId: 'gapped',
+      segments: [
+        {
+          ...chorus1,
+          id: 'gapped',
+          sharedProgressGroup: undefined,
+          lines: [
+            { ...chorus1.lines[0], id: 'g1', startSec: 1, endSec: 5 },
+            { ...chorus1.lines[1], id: 'g2', startSec: 5.5, endSec: 9 },
+            { ...chorus1.lines[2], id: 'g3', startSec: 9.5, endSec: 13 },
+            { ...chorus1.lines[3], id: 'g4', startSec: 13.6, endSec: 17 },
+          ],
+        },
+      ],
+    };
+
+    let currentTime = 0;
+    const timeListeners = new Set<(t: number) => void>();
+    const emitTime = (t: number) => {
+      currentTime = t;
+      for (const cb of timeListeners) cb(t);
+    };
+
+    const fakeEngine = {
+      getSnapshot: () => ({
+        status: 'ready',
+        songId: gappedPack.id,
+        durationSec: 20,
+        isPlaying: true,
+        listeningMode: 'full',
+        playbackRate: 1.0,
+        loop: { mode: 'sequence' },
+        degradedReason: null,
+        errorMessage: null,
+        loadProgress: null,
+        pendingPlay: false,
+        audioSource: null,
+      }),
+      getCurrentTime: () => currentTime,
+      subscribeState: () => () => undefined,
+      subscribeTime: (cb: (t: number) => void) => {
+        timeListeners.add(cb);
+        return () => timeListeners.delete(cb);
+      },
+      play: vi.fn(async (offsetSec?: number) => {
+        if (typeof offsetSec === 'number') emitTime(offsetSec);
+      }),
+      seek: vi.fn((t: number) => emitTime(t)),
+      setLoop: vi.fn(),
+    };
+
+    const spy = vi
+      .spyOn(engineInstance, 'getAudioEngine')
+      .mockReturnValue(fakeEngine as unknown as DualStemAudioEngine);
+
+    try {
+      useAppStore.setState({ activeSegmentId: 'gapped', activeLineId: 'g1', stage: 'hear' });
+      render(<StudyWorkbench pack={gappedPack} />);
+
+      await user.click(within(screen.getByTestId('hear-line-g1')).getByRole('button', { name: /播放本句/ }));
+      expect(screen.getByTestId('hear-line-g1')).toHaveAttribute('data-active', 'true');
+
+      act(() => emitTime(6.0));
+      expect(screen.getByTestId('hear-line-g2')).toHaveAttribute('data-active', 'true');
+
+      act(() => emitTime(10.0));
+      expect(screen.getByTestId('hear-line-g3')).toHaveAttribute('data-active', 'true');
+
+      // Inter-line gap between g3 (13.0) and g4 (13.6): MUST hold g3, NEVER flash to g1
+      act(() => emitTime(13.3));
+      expect(screen.getByTestId('hear-line-g3')).toHaveAttribute('data-active', 'true');
+      expect(screen.getByTestId('hear-line-g1')).toHaveAttribute('data-active', 'false');
+
+      // Now enter g4 cleanly
+      act(() => emitTime(13.7));
+      expect(screen.getByTestId('hear-line-g4')).toHaveAttribute('data-active', 'true');
+      expect(screen.getByTestId('hear-line-g3')).toHaveAttribute('data-active', 'false');
+      expect(screen.getByTestId('hear-line-g1')).toHaveAttribute('data-active', 'false');
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('renders pinned mobile header with segment picker sheet and global reading aid trigger below 861px', async () => {
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    try {
+      const user = userEvent.setup();
+      render(<StudyWorkbench pack={fixturePack} />);
+
+      const mobileHeader = screen.getByTestId('mobile-study-header');
+      expect(mobileHeader).toBeInTheDocument();
+      expect(screen.queryByTestId('segment-rail')).not.toBeInTheDocument();
+
+      // Switch reading aid from pinned mobile header
+      await user.click(screen.getByTestId('mobile-reading-aid-trigger'));
+      const aidPanel = screen.getByTestId('mobile-reading-aid-panel');
+      await user.click(within(aidPanel).getByRole('button', { name: '原生档' }));
+      expect(useAppStore.getState().readingAid).toBe('native');
+
+      // Open segment picker sheet and switch segment
+      await user.click(screen.getByTestId('mobile-segment-trigger'));
+      const sheet = screen.getByTestId('mobile-segment-sheet');
+      await user.click(within(sheet).getByTestId('segment-nav-bridge'));
+      expect(useAppStore.getState().activeSegmentId).toBe('bridge');
+      expect(screen.queryByTestId('mobile-segment-sheet')).not.toBeInTheDocument();
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
   });
 });

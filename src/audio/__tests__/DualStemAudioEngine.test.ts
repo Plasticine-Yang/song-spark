@@ -314,6 +314,26 @@ describe('DualStemAudioEngine', () => {
     unsubscribeState();
   });
 
+  it('never drops sequence-mode getCurrentTime below anchorOffsetSec during initial latency priming', async () => {
+    const env = createMockAudioEnv({ stretchLatencySec: 0.15, baseLatency: 0.02, outputLatency: 0.03 });
+    const engine = new DualStemAudioEngine({
+      createAudioContext: () => env.ctx,
+      createStretchNode: async () => env.stretchNode,
+      requestAnimationFrameFn: env.requestAnimationFrameFn,
+      cancelAnimationFrameFn: env.cancelAnimationFrameFn,
+    });
+    const { vocal, inst } = createSyntheticDualStemWavBuffers({ durationSec: 20, sampleRate: 8000 });
+    await engine.loadFromBuffers('song-seq', vocal, inst);
+
+    await engine.play(10.0);
+    // Immediately after starting (elapsed = 0.05 < total latency 0.20), must stay at anchorOffsetSec (10.0)
+    env.advanceTime(0.05);
+    expect(engine.getCurrentTime()).toBe(10.0);
+    // Once elapsed exceeds latency (elapsed = 0.50), advances smoothly
+    env.advanceTime(0.45);
+    expect(engine.getCurrentTime()).toBeCloseTo(10.3, 4);
+  });
+
   it('releases source nodes and nulls AudioBuffers on unload()', async () => {
     const env = createMockAudioEnv();
     const engine = new DualStemAudioEngine({

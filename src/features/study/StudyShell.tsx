@@ -84,8 +84,8 @@ export function StudyShell({ songId }: StudyShellProps) {
   }
 
   return (
-    <div className="octo-stage">
-      <div className="octo-canvas mx-auto flex max-w-7xl flex-col overflow-x-clip">
+    <div className="octo-stage octo-stage-locked">
+      <div className="octo-canvas mx-auto flex h-full min-h-0 max-w-7xl flex-col overflow-hidden">
         <StudyWorkbench pack={pack} player={<GlobalPlayerBar pack={pack} />} />
       </div>
       <TakeawayCardModal pack={pack} />

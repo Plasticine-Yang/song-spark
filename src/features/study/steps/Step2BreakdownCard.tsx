@@ -9,7 +9,6 @@ import { getAudioEngine } from '../../../audio/engineInstance';
 import { getReadingAidVisibility } from '../../../domain/segments';
 import type { SegmentV1, SongPackV1 } from '../../../domain/types';
 import { useAppStore } from '../../../store/useAppStore';
-import { ReadingAidControl } from '../components/ReadingAidControl';
 import { TokenDetailPopover } from '../components/TokenDetailPopover';
 import { TokenLine } from '../components/TokenLine';
 import { ExpressionPanel } from './step2/ExpressionPanel';
@@ -27,7 +26,6 @@ export function Step2BreakdownCard({ pack, segment }: Step2BreakdownCardProps) {
   const savedLines = useAppStore((s) => s.collections.lines);
 
   const setActiveLineId = useAppStore((s) => s.setActiveLineId);
-  const setReadingAid = useAppStore((s) => s.setReadingAid);
   const setSelectedTokenKey = useAppStore((s) => s.setSelectedTokenKey);
   const toggleSavedLine = useAppStore((s) => s.toggleSavedLine);
   const setStage = useAppStore((s) => s.setStage);
@@ -47,7 +45,7 @@ export function Step2BreakdownCard({ pack, segment }: Step2BreakdownCardProps) {
     return (
       <section data-testid="step2-breakdown-card" className="octo-card p-6">
         <h2 className="font-display text-lg font-bold text-[var(--pd-color-ink)]">
-          Step 2 · 精学拆解（{segment.title}）
+          {segment.title}
         </h2>
         <p className="mt-2 text-sm text-[var(--pd-color-ink-muted)]">当前乐段暂无可拆解的乐句。</p>
       </section>
@@ -112,24 +110,14 @@ export function Step2BreakdownCard({ pack, segment }: Step2BreakdownCardProps) {
   };
 
   return (
-    <section data-testid="step2-breakdown-card" className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 max-w-2xl">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-full bg-[var(--pd-color-coral-soft)] px-2.5 py-0.5 font-semibold text-[var(--pd-color-accent)]">
-              Step 2 · 精学拆解
-            </span>
-            <span className="text-[var(--pd-color-ink-muted)]">{segment.title}</span>
-          </div>
-          <h2 className="font-display mt-2.5 text-2xl font-extrabold tracking-[-0.03em] text-[var(--pd-color-ink)]">
-            逐句拆解当前乐句
-          </h2>
-          <p className="mt-1 text-sm text-[var(--pd-color-ink-muted)]">
-            先慢速听清纯人声咬字，再点击任意词块查看原型、词性与变形。
-          </p>
-        </div>
-
-        <ReadingAidControl readingAid={readingAid} onReadingAidChange={setReadingAid} compact />
+    <section data-testid="step2-breakdown-card" className="space-y-4">
+      <div className="min-w-0 max-w-2xl">
+        <h2 className="font-display text-2xl font-extrabold tracking-[-0.03em] text-[var(--pd-color-ink)]">
+          {segment.title}
+        </h2>
+        <p className="mt-1 text-sm text-[var(--pd-color-ink-muted)]">
+          先慢速听清人声咬字，再点击任意词块查看原型、词性与变形。
+        </p>
       </div>
 
       <div className="octo-card p-5 sm:p-6">
@@ -168,7 +156,7 @@ export function Step2BreakdownCard({ pack, segment }: Step2BreakdownCardProps) {
               className="octo-press inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--pd-color-coral-soft)] px-4 text-xs font-semibold text-[var(--pd-color-accent)] hover:bg-[var(--pd-color-accent)] hover:text-[var(--pd-color-accent-ink)] sm:text-sm"
             >
               <IconVolume className="h-4 w-4" />
-              <span>0.75x 纯人声循环</span>
+              <span>0.75x 人声循环</span>
             </button>
             <button
               type="button"
@@ -244,16 +232,13 @@ export function Step2BreakdownCard({ pack, segment }: Step2BreakdownCardProps) {
 
       <ExpressionPanel songId={pack.id} segmentId={segment.id} expressions={segment.expressions} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <p className="text-xs text-[var(--pd-color-ink-muted)]">
-          拆解完本段乐句与可迁移表达后，试试轻提取自测。
-        </p>
+      <div className="flex justify-end pt-1">
         <button
           type="button"
           onClick={() => setStage('recall')}
           className="octo-press octo-dark-surface inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--pd-color-navy)] py-1.5 pr-1.5 pl-5 text-sm font-semibold text-[var(--pd-color-accent-ink)] hover:bg-[var(--pd-color-navy-soft)]"
         >
-          <span>进入轻提取自测</span>
+          <span>下一步：测</span>
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--pd-color-accent)] text-[var(--pd-color-accent-ink)]">
             <IconArrowRight className="h-4 w-4" />
           </span>

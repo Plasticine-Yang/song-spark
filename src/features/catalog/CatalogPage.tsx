@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   IconArrowRight,
   IconAward,
   IconBookmark,
-  IconClock,
+  IconDownload,
   IconLoader,
   OctopotBrandMark,
   OctopotSoundDisc,
@@ -15,6 +15,7 @@ import {
 } from '../../domain/graduation';
 import type { SegmentProgressV1 } from '../../domain/types';
 import { useAppStore } from '../../store/useAppStore';
+import { DataBackupModal } from '../collection/DataBackupModal';
 
 function getHighestUnlockedBadge(
   segments: Record<string, SegmentProgressV1> | undefined,
@@ -38,13 +39,14 @@ function getHighestUnlockedBadge(
 }
 
 const LOOP_PILLARS = [
-  { num: '1', label: '听感入场' },
-  { num: '2', label: '精学拆解' },
-  { num: '3', label: '轻提取自测' },
-  { num: '4', label: '跟唱验收' },
+  { num: '1', label: '听' },
+  { num: '2', label: '学' },
+  { num: '3', label: '测' },
+  { num: '4', label: '验' },
 ];
 
 export function CatalogPage() {
+  const [backupModalOpen, setBackupModalOpen] = useState(false);
   const songIndex = useAppStore((s) => s.songIndex);
   const loadedPacks = useAppStore((s) => s.loadedPacks);
   const loadingCatalog = useAppStore((s) => s.loadingCatalog);
@@ -81,19 +83,29 @@ export function CatalogPage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setCollectionDrawerOpen(true)}
-            className="octo-press octo-dark-surface inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--pd-color-navy)] px-4 py-2 text-sm font-semibold text-[var(--pd-color-accent-ink)] shadow-[var(--octo-shadow-pill)] hover:bg-[var(--pd-color-navy-soft)]"
-          >
-            <IconBookmark className="h-4 w-4 text-[var(--pd-color-coral)]" />
-            <span>我的收藏</span>
-            {totalSaved > 0 && (
-              <span className="octo-nums inline-flex min-w-6 items-center justify-center rounded-full bg-[var(--pd-color-accent)] px-1.5 py-0.5 text-xs font-bold text-[var(--pd-color-accent-ink)]">
-                {totalSaved}
-              </span>
-            )}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setBackupModalOpen(true)}
+              className="octo-press inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--pd-color-border)] bg-[var(--pd-color-surface)] px-4 py-2 text-sm font-semibold text-[var(--pd-color-ink)] hover:border-[var(--pd-color-accent)]/40"
+            >
+              <IconDownload className="h-4 w-4 text-[var(--pd-color-accent)]" />
+              <span>数据备份</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setCollectionDrawerOpen(true)}
+              className="octo-press octo-dark-surface inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--pd-color-navy)] px-4 py-2 text-sm font-semibold text-[var(--pd-color-accent-ink)] shadow-[var(--octo-shadow-pill)] hover:bg-[var(--pd-color-navy-soft)]"
+            >
+              <IconBookmark className="h-4 w-4 text-[var(--pd-color-coral)]" />
+              <span>我的收藏</span>
+              {totalSaved > 0 && (
+                <span className="octo-nums inline-flex min-w-6 items-center justify-center rounded-full bg-[var(--pd-color-accent)] px-1.5 py-0.5 text-xs font-bold text-[var(--pd-color-accent-ink)]">
+                  {totalSaved}
+                </span>
+              )}
+            </button>
+          </div>
         </header>
 
         <main className="flex-1 px-5 py-7 sm:px-8 sm:py-9">
@@ -105,9 +117,6 @@ export function CatalogPage() {
                   .
                 </span>
               </h1>
-              <p className="mt-2 text-sm text-[var(--pd-color-ink-muted)]">
-                从记忆点最强的副歌乐段切入，5–10 分钟跑完四步微课闭环。
-              </p>
             </div>
             {songIndex && (
               <span className="octo-nums shrink-0 rounded-full bg-[var(--pd-color-surface-recessed)] px-3 py-1.5 text-xs font-semibold text-[var(--pd-color-ink)]">
@@ -125,9 +134,6 @@ export function CatalogPage() {
                 <h2 className="font-display text-xl leading-[1.15] font-bold tracking-[-0.025em] text-[var(--pd-color-accent-ink)] sm:text-2xl">
                   听熟一段旋律，<span className="text-[var(--pd-color-coral)]">顺便学会怎么说</span>
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--pd-color-accent-ink)]/80">
-                  双轨变速不变调、逐拍分音罗马音与零分数跟唱提词器，全部在浏览器本地完成。
-                </p>
                 <ol className="mt-4 flex flex-wrap gap-2">
                   {LOOP_PILLARS.map((step) => (
                     <li
@@ -223,17 +229,7 @@ export function CatalogPage() {
                       className="octo-card octo-lift flex flex-col justify-between p-5"
                     >
                       <div>
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <span className="rounded-full bg-[var(--pd-color-coral-soft)] px-2.5 py-1 font-semibold text-[var(--pd-color-accent)]">
-                            {song.levelHint}
-                          </span>
-                          <span className="octo-nums inline-flex items-center gap-1 text-[var(--pd-color-ink-muted)]">
-                            <IconClock className="h-3.5 w-3.5" />
-                            <span>约 {song.estimatedMinutes} 分钟</span>
-                          </span>
-                        </div>
-
-                        <h2 className="font-jp mt-4 text-xl font-bold tracking-[-0.02em] text-[var(--pd-color-ink)]">
+                        <h2 className="font-jp text-xl font-bold tracking-[-0.02em] text-[var(--pd-color-ink)]">
                           {song.title}
                         </h2>
                         <p className="mt-1 text-sm text-[var(--pd-color-ink-muted)]">
@@ -266,10 +262,11 @@ export function CatalogPage() {
 
                       <button
                         type="button"
+                        aria-label={`开始学习 ${song.title}`}
                         onClick={() => openSong(song.id)}
                         className="octo-press octo-dark-surface mt-6 flex min-h-11 w-full items-center justify-between gap-2 rounded-full bg-[var(--pd-color-navy)] py-1.5 pr-1.5 pl-4 text-sm font-semibold text-[var(--pd-color-accent-ink)] hover:bg-[var(--pd-color-navy-soft)]"
                       >
-                        <span className="truncate">开始学习 · {song.title}</span>
+                        <span className="truncate">开始学习</span>
                         <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--pd-color-accent)] text-[var(--pd-color-accent-ink)]">
                           <IconArrowRight className="h-4 w-4" />
                         </span>
@@ -282,6 +279,7 @@ export function CatalogPage() {
           </div>
         </main>
       </div>
+      <DataBackupModal open={backupModalOpen} onClose={() => setBackupModalOpen(false)} />
     </div>
   );
 }

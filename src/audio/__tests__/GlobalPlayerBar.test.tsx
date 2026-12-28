@@ -120,11 +120,11 @@ describe('GlobalPlayerBar', () => {
     await user.click(screen.getByRole('button', { name: '0.75x' }));
     expect(fake.setPlaybackRate).toHaveBeenCalledWith(0.75);
 
-    // 4 listening modes (GLOSSARY.md terms)
-    for (const label of ['完整原唱', '纯人声清唱', '微原声导唱', '纯伴奏验收']) {
+    // 4 listening modes
+    for (const label of ['原唱', '人声', '微人声', '伴奏']) {
       expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
     }
-    await user.click(screen.getByRole('button', { name: '纯伴奏验收' }));
+    await user.click(screen.getByRole('button', { name: '伴奏' }));
     expect(fake.setListeningMode).toHaveBeenCalledWith('inst');
 
     // Loop selector
@@ -251,6 +251,46 @@ describe('GlobalPlayerBar', () => {
     unmount();
     expect(fake.unload).toHaveBeenCalledTimes(1);
   });
+
+  it('renders a compact collapsible mini-player on mobile viewports and expands controls on demand', async () => {
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    try {
+      const user = userEvent.setup();
+      const fake = createFakeEngine();
+      render(<GlobalPlayerBar pack={pack} engine={fake as unknown as DualStemAudioEngine} />);
+
+      const expandBtn = screen.getByRole('button', { name: '展开播放设置' });
+      expect(expandBtn).toHaveAttribute('aria-expanded', 'false');
+      expect(screen.queryByTestId('mobile-player-expanded')).not.toBeInTheDocument();
+      expect(screen.getByTestId('player-progress-thumb')).toBeInTheDocument();
+
+      await user.click(expandBtn);
+      expect(screen.getByTestId('mobile-player-expanded')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: '收起播放设置' })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
+
+      await user.click(screen.getByRole('button', { name: '微人声' }));
+      expect(fake.setListeningMode).toHaveBeenCalledWith('guide');
+
+      await user.click(screen.getByRole('button', { name: '收起播放设置' }));
+      expect(screen.queryByTestId('mobile-player-expanded')).not.toBeInTheDocument();
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
+  });
 });
 
 describe('useActiveLineId', () => {
@@ -296,5 +336,37 @@ describe('useActiveLineId', () => {
     });
     expect(screen.getByTestId('active-line')).toHaveTextContent('l2');
     expect(renderSpy).toHaveBeenCalledTimes(3);
+  });
+
+  it('holds the finished lyric line across inter-line gaps instead of resetting to null', () => {
+    const fake = createFakeEngine();
+    const lines = [
+      { id: 'l1', startSec: 1, endSec: 5 },
+      { id: 'l2', startSec: 5.5, endSec: 9 },
+      { id: 'l3', startSec: 9.5, endSec: 13 },
+      { id: 'l4', startSec: 13.5, endSec: 17 },
+    ];
+
+    function Probe() {
+      const id = useActiveLineId(lines, fake as unknown as DualStemAudioEngine);
+      return <div data-testid="held-line">{id ?? 'none'}</div>;
+    }
+
+    render(<Probe />);
+
+    act(() => {
+      fake.emitTime(10.0);
+    });
+    expect(screen.getByTestId('held-line')).toHaveTextContent('l3');
+
+    act(() => {
+      fake.emitTime(13.2);
+    });
+    expect(screen.getByTestId('held-line')).toHaveTextContent('l3');
+
+    act(() => {
+      fake.emitTime(13.6);
+    });
+    expect(screen.getByTestId('held-line')).toHaveTextContent('l4');
   });
 });

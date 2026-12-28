@@ -313,7 +313,7 @@ export class DualStemAudioEngine {
       readOutputLatency(this.ctx),
       bounds ? Number.POSITIVE_INFINITY : this.durationSec,
     );
-    return bounds ? wrapLoopTime(compensated, bounds) : compensated;
+    return bounds ? wrapLoopTime(compensated, bounds) : Math.max(this.anchorOffsetSec, compensated);
   }
 
   private ensureAudioContext(): AudioContext {

@@ -12,23 +12,15 @@ import {
   type SelfCheckPlaybackMode,
   type SelfCheckRecorderSnapshot,
 } from '../../../../audio/selfCheckRecorder';
-import type { LyricLineV1, SegmentV1 } from '../../../../domain/types';
+import type { SegmentV1 } from '../../../../domain/types';
 
 export interface SelfCheckStudioPanelProps {
   segment: SegmentV1;
-  activeLine: LyricLineV1 | undefined;
   headphoneMode: boolean;
   recordingOffsetMs: number;
   onHeadphoneModeChange: (enabled: boolean) => void;
   onOffsetMsChange: (offsetMs: number) => void;
 }
-
-type RecordScope = 'line' | 'segment';
-
-const SCOPE_OPTIONS: ReadonlyArray<{ value: RecordScope; label: string }> = [
-  { value: 'line', label: '当前乐句' },
-  { value: 'segment', label: '当前乐段' },
-];
 
 const PLAYBACK_MODE_LABELS: ReadonlyArray<{ id: SelfCheckPlaybackMode; label: string }> = [
   { id: 'original', label: '原声参考' },
@@ -62,13 +54,11 @@ const INITIAL_SNAPSHOT: SelfCheckRecorderSnapshot = {
 
 export function SelfCheckStudioPanel({
   segment,
-  activeLine,
   headphoneMode,
   recordingOffsetMs,
   onHeadphoneModeChange,
   onOffsetMsChange,
 }: SelfCheckStudioPanelProps) {
-  const [scope, setScope] = useState<RecordScope>('segment');
   const [snapshot, setSnapshot] = useState<SelfCheckRecorderSnapshot>(INITIAL_SNAPSHOT);
   const recorderRef = useRef<SelfCheckRecorder | null>(null);
 
@@ -84,10 +74,7 @@ export function SelfCheckStudioPanel({
     };
   }, []);
 
-  const targetRange =
-    scope === 'line' && activeLine
-      ? { startSec: activeLine.startSec, endSec: activeLine.endSec }
-      : { startSec: segment.startSec, endSec: segment.endSec };
+  const targetRange = { startSec: segment.startSec, endSec: segment.endSec };
 
   const isRecording = snapshot.status === 'recording';
   const isDecoding = snapshot.status === 'decoding';
@@ -136,61 +123,40 @@ export function SelfCheckStudioPanel({
       aria-label="本地自查录音对比"
       className="octo-card p-5 sm:p-6"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 className="font-display text-sm font-bold text-[var(--pd-color-ink)] sm:text-base">
-            本地自查录音对比
-          </h3>
-          <p className="mt-0.5 text-xs text-[var(--pd-color-ink-muted)]">
-            无打分、不上传：仅用于跟原曲对照回放，听清咬字与节奏。
-          </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="font-display text-sm font-bold text-[var(--pd-color-ink)] sm:text-base">
+          本地自查录音对比
+        </h3>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            aria-pressed={headphoneMode}
+            onClick={() => onHeadphoneModeChange(true)}
+            className={`octo-press inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold ${
+              headphoneMode
+                ? 'border-[var(--pd-color-success)] bg-[var(--pd-color-success)]/12 text-[var(--pd-color-success)]'
+                : 'border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-ink-muted)] hover:text-[var(--pd-color-ink)]'
+            }`}
+          >
+            <IconHeadphones className="h-4 w-4" />
+            <span>耳机</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={!headphoneMode}
+            onClick={() => onHeadphoneModeChange(false)}
+            className={`octo-press inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold ${
+              !headphoneMode
+                ? 'border-[var(--pd-color-accent)]/50 bg-[var(--pd-color-coral-soft)] text-[var(--pd-color-accent)]'
+                : 'border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-ink-muted)] hover:text-[var(--pd-color-ink)]'
+            }`}
+          >
+            <IconSpeaker className="h-4 w-4" />
+            <span>外放</span>
+          </button>
         </div>
-
-        <SegmentedCapsule
-          ariaLabel="录音范围"
-          options={SCOPE_OPTIONS}
-          value={scope}
-          onChange={setScope}
-          variant="navy"
-          compact
-        />
       </div>
-
-      {/* Headphone / Speaker Toggle */}
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          aria-pressed={headphoneMode}
-          onClick={() => onHeadphoneModeChange(true)}
-          className={`octo-press inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold ${
-            headphoneMode
-              ? 'border-[var(--pd-color-success)] bg-[var(--pd-color-success)]/12 text-[var(--pd-color-success)]'
-              : 'border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-ink-muted)] hover:text-[var(--pd-color-ink)]'
-          }`}
-        >
-          <IconHeadphones className="h-4 w-4" />
-          <span>已戴耳机（高保真）</span>
-        </button>
-        <button
-          type="button"
-          aria-pressed={!headphoneMode}
-          onClick={() => onHeadphoneModeChange(false)}
-          className={`octo-press inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold ${
-            !headphoneMode
-              ? 'border-[var(--pd-color-accent)]/50 bg-[var(--pd-color-coral-soft)] text-[var(--pd-color-accent)]'
-              : 'border-[var(--pd-color-border)] bg-[var(--pd-color-surface-raised)] text-[var(--pd-color-ink-muted)] hover:text-[var(--pd-color-ink)]'
-          }`}
-        >
-          <IconSpeaker className="h-4 w-4" />
-          <span>外放模式（开启回声消除）</span>
-        </button>
-      </div>
-
-      {/* Bluetooth HFP Tip */}
-      <p className="mt-3 rounded-[var(--pd-radius-sm)] bg-[var(--pd-color-bg)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--pd-color-ink-muted)]">
-        <strong className="font-semibold text-[var(--pd-color-ink)]">蓝牙提示：</strong>
-        若同时使用蓝牙耳机播放与录音，系统会触发 HFP 电话音质降级导致伴奏发闷，建议改用设备内置麦克风作为输入。
-      </p>
 
       {/* Error Alert */}
       {snapshot.errorMessage && (
@@ -221,12 +187,12 @@ export function SelfCheckStudioPanel({
           )}
           <span>
             {isRecording
-              ? '停止并解码'
+              ? '停止录音'
               : isDecoding
                 ? '正在解码…'
                 : snapshot.hasRecording
                   ? '重新录制'
-                  : '开始自查录音'}
+                  : '开始录音'}
           </span>
         </button>
 
@@ -249,7 +215,6 @@ export function SelfCheckStudioPanel({
             </button>
             <span className="octo-nums text-xs font-medium text-[var(--pd-color-ink-muted)]">
               已录制 {formatDuration(snapshot.durationSec)}
-              {snapshot.mimeType ? ` · ${snapshot.mimeType}` : ''}
             </span>
           </>
         )}
@@ -301,11 +266,6 @@ export function SelfCheckStudioPanel({
           )}
         </div>
       </div>
-
-      {/* Memory-only Privacy Note */}
-      <p className="mt-3 text-xs leading-relaxed text-[var(--pd-color-ink-muted)]">
-        隐私说明：自查录音仅留存当前会话内存，不上传、不落盘；刷新页面或点击「清除录音」后立即释放。
-      </p>
     </section>
   );
 }

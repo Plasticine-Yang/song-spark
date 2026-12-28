@@ -64,6 +64,7 @@ export interface AppState {
 
   setActiveSegmentId: (segmentId: string | null) => void;
   setActiveLineId: (lineId: string | null) => void;
+  syncActiveLineId: (lineId: string) => void;
   setStage: (stage: LearningStage) => void;
   setViewMode: (mode: StudyViewMode) => void;
   setSelectedTokenKey: (key: string | null) => void;
@@ -294,6 +295,9 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   setActiveLineId: (lineId) => set({ activeLineId: lineId, selectedTokenKey: null }),
 
+  syncActiveLineId: (lineId) =>
+    set((state) => (state.activeLineId === lineId ? state : { activeLineId: lineId })),
+
   setStage: (stage) => set({ stage, selectedTokenKey: null }),
 
   setViewMode: (viewMode) => set({ viewMode, selectedTokenKey: null }),
@@ -405,15 +409,30 @@ export const useAppStore = create<AppState>((set, get) => ({
       };
     }),
 
-  hydratePersistedState: (persisted) =>
-    set({
-      readingAid: persisted.preferences.readingAid,
-      translationMode: persisted.preferences.translationMode,
-      headphoneMode: persisted.preferences.headphoneMode,
-      recordingOffsetMs: clampRecordingOffsetMs(persisted.preferences.recordingOffsetMs),
+  hydratePersistedState: (persisted) => {
+    const clean: PersistedStateV1 = {
+      storageVersion: STORAGE_VERSION,
+      preferences: {
+        readingAid: persisted.preferences.readingAid,
+        translationMode: persisted.preferences.translationMode,
+        headphoneMode: persisted.preferences.headphoneMode,
+        recordingOffsetMs: clampRecordingOffsetMs(persisted.preferences.recordingOffsetMs),
+      },
       progress: persisted.progress,
       collections: persisted.collections,
-    }),
+    };
+    set({
+      readingAid: clean.preferences.readingAid,
+      translationMode: clean.preferences.translationMode,
+      headphoneMode: clean.preferences.headphoneMode,
+      recordingOffsetMs: clean.preferences.recordingOffsetMs,
+      progress: clean.progress,
+      collections: clean.collections,
+    });
+    if (typeof window !== 'undefined') {
+      savePersistedState(clean);
+    }
+  },
 }));
 
 if (typeof window !== 'undefined') {

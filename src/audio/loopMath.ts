@@ -98,6 +98,38 @@ export function findActiveLineId(lines: readonly TimedLine[], timeSec: number): 
   return null;
 }
 
+/**
+ * Resolves the active lyric line while holding cleanly through inter-line gaps
+ * so sequential playback never flickers back to a fallback line (e.g. Line 1).
+ */
+export function findHoldingLineId(
+  lines: readonly TimedLine[],
+  timeSec: number,
+  previousLineId: string | null,
+): string | null {
+  if (lines.length === 0) {
+    return null;
+  }
+  const exact = findActiveLineId(lines, timeSec);
+  if (exact !== null) {
+    return exact;
+  }
+  if (timeSec < lines[0].startSec || timeSec >= lines[lines.length - 1].endSec) {
+    return null;
+  }
+  for (let i = 0; i < lines.length - 1; i += 1) {
+    const current = lines[i];
+    const next = lines[i + 1];
+    if (timeSec >= current.endSec && timeSec < next.startSec) {
+      if (previousLineId === next.id) {
+        return next.id;
+      }
+      return current.id;
+    }
+  }
+  return null;
+}
+
 export function formatTimeSec(sec: number): string {
   if (!Number.isFinite(sec) || sec <= 0) {
     return '0:00';

@@ -177,25 +177,86 @@ export function IconLoader({ className = 'h-4 w-4' }: IconProps) {
   );
 }
 
+export function IconChevronDown({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg {...baseProps} className={className}>
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+export function IconChevronUp({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg {...baseProps} className={className}>
+      <path d="m18 15-6-6-6 6" />
+    </svg>
+  );
+}
+
+export function IconSliders({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg {...baseProps} className={className}>
+      <path d="M4 6h9" />
+      <path d="M17 6h3" />
+      <circle cx="15" cy="6" r="2" />
+      <path d="M4 12h3" />
+      <path d="M11 12h9" />
+      <circle cx="9" cy="12" r="2" />
+      <path d="M4 18h11" />
+      <path d="M19 18h1" />
+      <circle cx="17" cy="18" r="2" />
+    </svg>
+  );
+}
+
+export function IconDownload({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg {...baseProps} className={className}>
+      <path d="M12 4v11" />
+      <path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
+      <path d="M5 19.5h14" />
+    </svg>
+  );
+}
+
+export function IconUpload({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg {...baseProps} className={className}>
+      <path d="M12 15V4" />
+      <path d="m7.5 8.5 4.5-4.5 4.5 4.5" />
+      <path d="M5 19.5h14" />
+    </svg>
+  );
+}
+
 /**
- * Octopot-style brand mark: obsidian-navy rounded square with glossy coral-clay note arc.
+ * Brand mark matching public/favicon.svg (vinyl disc with four-point coral spark).
  */
 export function OctopotBrandMark({ className = 'h-9 w-9' }: IconProps) {
   return (
-    <svg viewBox="0 0 40 40" fill="none" aria-hidden="true" className={className}>
-      <rect width="40" height="40" rx="12" fill="var(--pd-color-navy)" />
-      <circle cx="28" cy="11" r="9" fill="var(--pd-color-navy-soft)" opacity="0.65" />
-      <path
-        d="M17 26.2V14.4c0-.9.62-1.68 1.5-1.88l8.6-1.95a1.5 1.5 0 0 1 1.83 1.46V23.2"
-        stroke="var(--pd-color-coral)"
-        strokeWidth="2.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
+      <circle cx="32" cy="32" r="30" fill="var(--pd-color-navy)" />
+      <circle
+        cx="32"
+        cy="32"
+        r="23.5"
+        stroke="var(--pd-color-accent-ink)"
+        strokeOpacity="0.18"
+        strokeWidth="2"
       />
-      <circle cx="13.8" cy="26.5" r="3.4" fill="var(--pd-color-coral)" />
-      <circle cx="25.8" cy="23.5" r="3.4" fill="var(--pd-color-coral)" />
-      <circle cx="12.9" cy="25.4" r="1.05" fill="var(--pd-color-accent-ink)" opacity="0.65" />
-      <circle cx="24.9" cy="22.4" r="1.05" fill="var(--pd-color-accent-ink)" opacity="0.65" />
+      <path
+        d="M16 17a22 22 0 0 1 20-8"
+        stroke="var(--pd-color-accent-ink)"
+        strokeOpacity="0.42"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <circle cx="32" cy="32" r="14" fill="var(--pd-color-coral)" />
+      <path
+        d="M32 22.5l2.3 7.2 7.2 2.3-7.2 2.3L32 41.5l-2.3-7.2-7.2-2.3 7.2-2.3L32 22.5Z"
+        fill="var(--pd-color-accent-ink)"
+      />
+      <circle cx="32" cy="32" r="2.6" fill="var(--pd-color-navy)" />
     </svg>
   );
 }

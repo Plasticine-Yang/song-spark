@@ -53,8 +53,8 @@ describe('App catalog to study shell flow', () => {
 
     expect(await screen.findByText('ふたりのレシピ（测试夹具曲）')).toBeInTheDocument();
     expect(screen.getByText('Song Spark Fixture')).toBeInTheDocument();
-    expect(screen.getByText(/N5–N4 · 抒情中慢板/)).toBeInTheDocument();
-    expect(screen.getByText(/8 分钟/)).toBeInTheDocument();
+    expect(screen.queryByText(/N5–N4 · 抒情中慢板/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/8 分钟/)).not.toBeInTheDocument();
     expect(screen.getByText('共 4 乐段')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /开始学习.*ふたりのレシピ/ }));
@@ -86,6 +86,21 @@ describe('App catalog to study shell flow', () => {
     await user.click(screen.getByRole('button', { name: /我的收藏/ }));
     expect(useAppStore.getState().collectionDrawerOpen).toBe(true);
     expect(await screen.findByTestId('collection-drawer')).toBeInTheDocument();
+  });
+
+  it('opens app-level data backup modal from catalog header', async () => {
+    const user = userEvent.setup();
+    mockFetchJson({
+      'content/songs/index.json': indexFixture,
+    });
+
+    render(<App />);
+    await screen.findByText('ふたりのレシピ（测试夹具曲）');
+
+    await user.click(screen.getByRole('button', { name: /数据备份/ }));
+    expect(await screen.findByTestId('data-backup-modal')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '导出全部数据' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '导入数据备份' })).toBeInTheDocument();
   });
 
   it('displays clear error state when song pack fails validation', async () => {

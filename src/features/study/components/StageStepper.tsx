@@ -6,10 +6,10 @@ export interface StageStepperProps {
 }
 
 const STAGES: Array<{ id: LearningStage; number: number; label: string }> = [
-  { id: 'hear', number: 1, label: '听感入场' },
-  { id: 'breakdown', number: 2, label: '精学拆解' },
-  { id: 'recall', number: 3, label: '轻提取自测' },
-  { id: 'sing', number: 4, label: '跟唱验收' },
+  { id: 'hear', number: 1, label: '听' },
+  { id: 'breakdown', number: 2, label: '学' },
+  { id: 'recall', number: 3, label: '测' },
+  { id: 'sing', number: 4, label: '验' },
 ];
 
 export function StageStepper({ stage, onSelectStage }: StageStepperProps) {
@@ -17,7 +17,7 @@ export function StageStepper({ stage, onSelectStage }: StageStepperProps) {
     <nav
       aria-label="学习闭环阶段"
       data-testid="stage-stepper"
-      className="octo-recessed grid grid-cols-2 gap-1.5 p-1.5 sm:flex sm:gap-1.5 sm:rounded-full"
+      className="octo-recessed grid grid-cols-4 gap-1 rounded-full p-1 sm:inline-flex sm:gap-1.5"
     >
       {STAGES.map((item) => {
         const isActive = stage === item.id;
@@ -27,7 +27,7 @@ export function StageStepper({ stage, onSelectStage }: StageStepperProps) {
             type="button"
             onClick={() => onSelectStage(item.id)}
             aria-current={isActive ? 'step' : undefined}
-            className={`octo-press flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-semibold sm:text-sm ${
+            className={`octo-press flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold sm:min-h-10 sm:px-4 sm:text-sm ${
               isActive
                 ? 'octo-dark-surface bg-[var(--pd-color-navy)] text-[var(--pd-color-accent-ink)] shadow-[var(--octo-shadow-pill)]'
                 : 'text-[var(--pd-color-ink-muted)] hover:bg-[var(--pd-color-surface)]/70 hover:text-[var(--pd-color-ink)]'

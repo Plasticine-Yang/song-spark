@@ -129,6 +129,7 @@ function sanitizeSavedExpressions(raw: unknown): SavedExpressionRef[] {
   if (!Array.isArray(raw)) {
     return [];
   }
+  const seen = new Set<string>();
   const out: SavedExpressionRef[] = [];
   for (const item of raw) {
     if (
@@ -138,6 +139,11 @@ function sanitizeSavedExpressions(raw: unknown): SavedExpressionRef[] {
       isNonEmptyString(item.exprId) &&
       isNonEmptyString(item.savedAt)
     ) {
+      const key = `${item.songId}:${item.segmentId}:${item.exprId}`;
+      if (seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
       out.push({
         songId: item.songId,
         segmentId: item.segmentId,
@@ -153,6 +159,7 @@ function sanitizeSavedLines(raw: unknown): SavedLineRef[] {
   if (!Array.isArray(raw)) {
     return [];
   }
+  const seen = new Set<string>();
   const out: SavedLineRef[] = [];
   for (const item of raw) {
     if (
@@ -162,6 +169,11 @@ function sanitizeSavedLines(raw: unknown): SavedLineRef[] {
       isNonEmptyString(item.lineId) &&
       isNonEmptyString(item.savedAt)
     ) {
+      const key = `${item.songId}:${item.segmentId}:${item.lineId}`;
+      if (seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
       out.push({
         songId: item.songId,
         segmentId: item.segmentId,
@@ -173,7 +185,7 @@ function sanitizeSavedLines(raw: unknown): SavedLineRef[] {
   return out;
 }
 
-function sanitizePersistedState(raw: unknown): PersistedStateV1 {
+export function sanitizePersistedState(raw: unknown): PersistedStateV1 {
   if (!isPlainRecord(raw) || raw.storageVersion !== STORAGE_VERSION) {
     return createDefaultPersistedState();
   }

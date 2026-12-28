@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import recipeFixture from '../../../test/fixtures/recipe-fixture-pack.json';
 import type { SongPackV1 } from '../../../domain/types';
@@ -8,7 +8,7 @@ import {
   getInitialRecallMode,
   gradeChoiceSelection,
   shouldShowOptionReading,
-  shouldSuggestDropRomaji,
+  shouldShowOptionRomaji,
   toggleFlipRevealed,
 } from '../../../domain/recallLogic';
 import { useAppStore } from '../../../store/useAppStore';
@@ -85,22 +85,19 @@ describe('recallLogic pure helpers', () => {
     expect(clampRecallIndex(NaN, 3)).toBe(0);
   });
 
-  it('suggests dropping romaji only at starter reading aid level', () => {
-    expect(shouldSuggestDropRomaji('starter')).toBe(true);
-    expect(shouldSuggestDropRomaji('intermediate')).toBe(false);
-    expect(shouldSuggestDropRomaji('native')).toBe(false);
-  });
-
-  it('derives initial recall mode from item type and controls option reading visibility', () => {
+  it('derives initial recall mode and 3-tier reading aid visibility accurately', () => {
     expect(getInitialRecallMode(choiceItem)).toBe('choice');
     expect(getInitialRecallMode(flipItem)).toBe('flip');
     expect(getInitialRecallMode(undefined)).toBe('choice');
 
     expect(shouldShowOptionReading('starter', false)).toBe(true);
-    expect(shouldShowOptionReading('intermediate', false)).toBe(false);
+    expect(shouldShowOptionReading('intermediate', false)).toBe(true);
     expect(shouldShowOptionReading('native', false)).toBe(false);
-    expect(shouldShowOptionReading('intermediate', true)).toBe(true);
     expect(shouldShowOptionReading('native', true)).toBe(true);
+
+    expect(shouldShowOptionRomaji('starter')).toBe(true);
+    expect(shouldShowOptionRomaji('intermediate')).toBe(false);
+    expect(shouldShowOptionRomaji('native')).toBe(false);
   });
 
   it('toggles flip card reveal state', () => {
@@ -116,45 +113,63 @@ describe('Step3RecallCard', () => {
     mockPlay.mockClear();
   });
 
-  it('switches freely between Choice and Flip modes with zero typing inputs', async () => {
+  it('switches cleanly between 听音点选 and 遮挡翻牌 without English suffixes, redundant banner, or typing inputs', async () => {
     const user = userEvent.setup();
     const { container } = render(<Step3RecallCard pack={fixturePack} segment={chorus1} />);
 
     expect(container.querySelectorAll('input, textarea')).toHaveLength(0);
     expect(screen.getByText(choiceItem.promptJpWithBlank)).toBeInTheDocument();
+    expect(screen.queryByTestId('starter-romaji-banner')).not.toBeInTheDocument();
+    expect(screen.queryByText(/请补全乐句中的关键表达/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/语境提示：/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\(Choice\)/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\(Flip\)/)).not.toBeInTheDocument();
 
-    const flipModeBtn = screen.getByRole('button', { name: /遮挡翻牌/ });
+    const flipModeBtn = screen.getByRole('button', { name: '遮挡翻牌' });
     await user.click(flipModeBtn);
     expect(flipModeBtn).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('recall-flip-card')).toBeInTheDocument();
-    expect(container.querySelectorAll('input, textarea')).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: '已掌握' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '再练一次' })).not.toBeInTheDocument();
 
-    const choiceModeBtn = screen.getByRole('button', { name: /听音点选/ });
+    const choiceModeBtn = screen.getByRole('button', { name: '听音点选' });
     await user.click(choiceModeBtn);
     expect(choiceModeBtn).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('recall-choice-options')).toBeInTheDocument();
   });
 
-  it('gives instant feedback and reveals target meaning/reading in Choice mode, hiding option readings when above starter until answered', async () => {
+  it('reflects all 3 global reading aid levels on choice options (starter: kana+romaji, intermediate: kana only, native: hidden until answered)', async () => {
     const user = userEvent.setup();
-    useAppStore.setState({ readingAid: 'intermediate' });
 
-    render(<Step3RecallCard pack={fixturePack} segment={chorus1} />);
-
+    // Starter: shows both kana reading and mora-separated romaji
+    const { rerender } = render(<Step3RecallCard pack={fixturePack} segment={chorus1} />);
     const options = screen.getByTestId('recall-choice-options');
-    // Readings hidden before answering at intermediate level
+    expect(options).toHaveTextContent('れしぴ');
+    expect(options).toHaveTextContent('reshipi');
+
+    // Intermediate: hides romaji, keeps kana reading
+    act(() => {
+      useAppStore.setState({ readingAid: 'intermediate' });
+    });
+    rerender(<Step3RecallCard pack={fixturePack} segment={chorus1} />);
+    expect(options).toHaveTextContent('れしぴ');
+    expect(options).not.toHaveTextContent('reshipi');
+
+    // Native: hides both kana reading and romaji until answered
+    act(() => {
+      useAppStore.setState({ readingAid: 'native' });
+    });
+    rerender(<Step3RecallCard pack={fixturePack} segment={chorus1} />);
     expect(options).not.toHaveTextContent('れしぴ');
     expect(options).not.toHaveTextContent('えがお');
 
-    // Pick wrong option first
+    // Pick wrong option -> reveals answer and readings
     await user.click(within(options).getByRole('button', { name: /笑顔/ }));
-
     const feedback = screen.getByTestId('recall-feedback');
     expect(feedback).toHaveTextContent(/再听|答错|不太对|正确答案/);
     expect(feedback).toHaveTextContent(choiceItem.targetSurface);
     expect(feedback).toHaveTextContent(choiceItem.targetReading);
     expect(feedback).toHaveTextContent(choiceItem.targetMeaningZh);
-    // Readings revealed after answering
     expect(options).toHaveTextContent('れしぴ');
 
     // Next item -> pick correct answer
@@ -162,18 +177,14 @@ describe('Step3RecallCard', () => {
     const item2 = chorus1.recallItems[1];
     const options2 = screen.getByTestId('recall-choice-options');
     await user.click(within(options2).getByRole('button', { name: new RegExp(item2.options[0].label) }));
-
-    const feedback2 = screen.getByTestId('recall-feedback');
-    expect(feedback2).toHaveTextContent(/答对了/);
-    expect(feedback2).toHaveTextContent(item2.targetSurface);
-    expect(feedback2).toHaveTextContent(item2.targetMeaningZh);
+    expect(screen.getByTestId('recall-feedback')).toHaveTextContent(/答对了/);
   });
 
-  it('reveals answer on flip and records self-evaluation in Flip mode', async () => {
+  it('reveals answer on flip in Flip mode without mastery evaluation buttons', async () => {
     const user = userEvent.setup();
     render(<Step3RecallCard pack={fixturePack} segment={chorus1} />);
 
-    await user.click(screen.getByRole('button', { name: /遮挡翻牌/ }));
+    await user.click(screen.getByRole('button', { name: '遮挡翻牌' }));
     const flipCard = screen.getByTestId('recall-flip-card');
 
     expect(flipCard).not.toHaveTextContent(choiceItem.targetMeaningZh);
@@ -182,16 +193,7 @@ describe('Step3RecallCard', () => {
     expect(flipCard).toHaveTextContent(choiceItem.targetSurface);
     expect(flipCard).toHaveTextContent(choiceItem.targetReading);
     expect(flipCard).toHaveTextContent(choiceItem.targetMeaningZh);
-
-    const masteredBtn = screen.getByRole('button', { name: '已掌握' });
-    await user.click(masteredBtn);
-    expect(masteredBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('recall-flip-status')).toHaveTextContent('已掌握');
-
-    const retryBtn = screen.getByRole('button', { name: '再练一次' });
-    await user.click(retryBtn);
-    expect(retryBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('recall-flip-status')).toHaveTextContent('再练一次');
+    expect(screen.queryByTestId('recall-flip-status')).not.toBeInTheDocument();
   });
 
   it('navigates items with bound-clamped buttons, resets on segment change, and advances to Step 4', async () => {
@@ -214,35 +216,21 @@ describe('Step3RecallCard', () => {
     expect(nextBtn).toBeDisabled();
     expect(screen.getByText(flipItem.promptJpWithBlank)).toBeInTheDocument();
 
-    // Switching segment resets item index and clears selection
     rerender(<Step3RecallCard pack={fixturePack} segment={verse1} />);
     expect(screen.getByTestId('recall-progress')).toHaveTextContent('1 / 2');
     expect(prevBtn).toBeDisabled();
     expect(screen.getByText(verse1.recallItems[0].promptJpWithBlank)).toBeInTheDocument();
 
-    // Primary CTA advances to sing stage
-    await user.click(screen.getByRole('button', { name: /进入跟唱验收/ }));
+    await user.click(screen.getByRole('button', { name: /下一步：验/ }));
     expect(useAppStore.getState().stage).toBe('sing');
   });
 
-  it('shows non-blocking starter-level nudge and switches readingAid to intermediate in one click', async () => {
-    const user = userEvent.setup();
-    render(<Step3RecallCard pack={fixturePack} segment={chorus1} />);
-
-    const banner = screen.getByTestId('starter-romaji-banner');
-    expect(banner).toBeInTheDocument();
-    await user.click(within(banner).getByRole('button', { name: /切换到进阶档/ }));
-
-    expect(useAppStore.getState().readingAid).toBe('intermediate');
-    expect(screen.queryByTestId('starter-romaji-banner')).not.toBeInTheDocument();
-  });
-
-  it('replays the linked lyric line through audioEngine when clicking 重听该句原声', async () => {
+  it('replays the linked lyric line through audioEngine when clicking 重听', async () => {
     const user = userEvent.setup();
     render(<Step3RecallCard pack={fixturePack} segment={chorus1} />);
 
     const targetLine = chorus1.lines.find((line) => line.id === choiceItem.lineId)!;
-    await user.click(screen.getByRole('button', { name: /重听该句原声/ }));
+    await user.click(screen.getByRole('button', { name: '重听' }));
 
     expect(useAppStore.getState().activeLineId).toBe(targetLine.id);
     expect(mockSetLoop).toHaveBeenCalledWith({

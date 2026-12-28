@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   computeCompensatedTime,
   findActiveLineId,
+  findHoldingLineId,
   formatTimeSec,
   resolveLoopBounds,
   wrapLoopTime,
@@ -57,6 +58,27 @@ describe('loopMath', () => {
     expect(findActiveLineId(lines, 20)).toBeNull();
     expect(findActiveLineId(lines, 24.5)).toBe('l3');
     expect(findActiveLineId(lines, 25)).toBeNull();
+  });
+
+  it('holds the previous lyric line across inter-line gaps and avoids backward flicker on latency dip', () => {
+    const lines = [
+      { id: 'l1', startSec: 1, endSec: 5 },
+      { id: 'l2', startSec: 5.5, endSec: 9 },
+      { id: 'l3', startSec: 9.4, endSec: 13 },
+      { id: 'l4', startSec: 13.6, endSec: 17 },
+    ];
+    expect(findHoldingLineId([], 5, null)).toBeNull();
+    expect(findHoldingLineId(lines, 0.5, null)).toBeNull();
+    expect(findHoldingLineId(lines, 1.2, null)).toBe('l1');
+    expect(findHoldingLineId(lines, 12.8, 'l2')).toBe('l3');
+    // Gap between l3 and l4 holds l3 forward instead of dropping to null (or falling back to l1)
+    expect(findHoldingLineId(lines, 13.2, 'l3')).toBe('l3');
+    // Even if latency briefly dips just before just-selected l4, hold l4
+    expect(findHoldingLineId(lines, 13.4, 'l4')).toBe('l4');
+    // Enters l4 cleanly
+    expect(findHoldingLineId(lines, 13.7, 'l3')).toBe('l4');
+    // Past final line end returns null
+    expect(findHoldingLineId(lines, 17.5, 'l4')).toBeNull();
   });
 
   it('formats seconds as m:ss safely', () => {
